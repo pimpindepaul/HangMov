@@ -222,6 +222,24 @@
       .online-hint{ margin:11px 0 0; font-size:13px; color:#5d5b6a; line-height:1.55; }
       .pcard input:disabled{ opacity:.55; border-bottom-color:transparent; }
 
+      /* ---------- quote database help ---------- */
+      .db-help{ margin-top:16px; border:1px solid var(--line); border-radius:10px; background:var(--bg2); padding:0 14px; }
+      .db-help summary{
+        cursor:pointer; font:600 14.5px "Barlow",sans-serif; color:var(--gold-bright);
+        padding:12px 0; list-style:none; min-height:2.25rem;
+      }
+      .db-help summary::-webkit-details-marker{ display:none; }
+      .db-help summary::after{ content:"+"; float:right; color:var(--purple-bright); font-weight:700; }
+      .db-help[open ] summary::after{ content:"–"; }
+      .db-help .db-body{ padding:0 0 14px; color:var(--muted); font-size:14px; line-height:1.6; }
+      .db-help .db-body b{ color:var(--ink); }
+      .db-help .db-body code{ color:var(--purple-bright); font-size:13px; }
+      .db-help pre{
+        margin:10px 0; padding:12px; overflow-x:auto; background:var(--panel); border:1px solid var(--line);
+        border-radius:8px; color:var(--ink); font-size:12.5px; line-height:1.55;
+      }
+      .db-help .db-note{ margin:8px 0 0; }
+
       footer{ margin-top:26px; text-align:center; color:#5d5b6a; font-size:13px; letter-spacing:.06em; }
       footer .crown{ color:var(--gold); }
 
@@ -263,7 +281,7 @@
           <input id="joinCode" type="text" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code to join" />
           <button class="btn" type="button" id="leaveBtn" hidden>Leave room</button>
         </form>
-        <p class="online-hint">How it works: one phone taps <b>Create a room</b> and reads out the 5-letter code. The other phone opens this same page, types the code, and taps <b>Join room</b>. From then on every guess, turn, lost limb and save syncs live between both phones. The room creator is Player 1 and goes first. This same single file is all you need to host the game on GitHub Pages — the phones connect directly to each other.</p>
+        <p class="online-hint">How it works: one phone taps <b>Create a room</b> and reads out the 5-letter code. The other phone opens this same page, types the code, and taps <b>Join room</b>. From then on every guess, turn, lost limb and save syncs live between both phones. The room creator is Player 1 and goes first. To host the game, keep this page together with its quote database file (<b>assets/quotes.json</b>) in the same place — the phones connect directly to each other.</p>
       </section>
 
       <section class="scoreboard" aria-label="Players">
@@ -454,6 +472,27 @@
             <span class="gold">Vowelless mode:</span> the vowels A·E·I·O·U are locked out of the keyboard and stay hidden on the board — read the consonants, then win it with a solve.
             <br /><b>Pimpification:</b> save Mov and he gets crowned — gold crown, chain already on. That&rsquo;s a Pimpire rescue.
           </div>
+
+          <details class="db-help">
+            <summary>Quote database — where the quotes live &amp; the shared format</summary>
+            <div class="db-body">
+              The quotes are <b>not in this page&rsquo;s code</b>. The game loads them from a separate database file, <code>assets/quotes.json</code>, sitting next to the game. Add, change, or remove quotes by editing only that file — the game code never needs to change, and anyone swapping in a different database file in the same format gets a fresh game with no spoilers in the code.
+              <pre>{
+  "version": 1,
+  "name": "Hangmov Quotes Database",
+  "quotes": [
+    {
+      "quote": "YOUR QUOTE GOES HERE.",
+      "movie": "",
+      "year": null,
+      "difficulty": "medium"
+    }
+  ]
+}</pre>
+              <b>quote</b> is the only required field — the full text, exactly as it should appear on the board. <b>movie</b> and <b>year</b> are optional (leave the movie blank and the year <code>null</code> if unknown); a movie credit is only ever shown after a round ends. <b>difficulty</b> is <code>easy</code>, <code>medium</code>, or <code>hard</code> — remember, in hangman <b>shorter quotes are harder</b>: fewer letters to hit and less context to read.
+              <p class="db-note">Building a second database (for example, a partner&rsquo;s)? Copy <code>assets/quotes.json</code>, keep the exact same structure and field names, and swap in your own entries — both databases stay interchangeable with this game.</p>
+            </div>
+          </details>
         </section>
       </div>
 
@@ -464,11 +503,14 @@
     <script>
       (function(){
         "use strict";
-        var QUOTES = [
-          "TAKE IT! TAKE THE LEG!",
-          "WHAT? YOU WENT OVER MY HELMET?",
-          "STOP FIDGETING, WORM!"
-        ];
+        /* Quotes live in the separate database file data:application/json;base64,eyJhYm91dCI6IlF1b3RlIGRhdGFiYXNlIGZvciBIYW5nbW92LiBUaGUgZ2FtZSAoaW5kZXguaHRtbCkgbG9hZHMgdGhpcyBmaWxlIGF0IHN0YXJ0dXAg4oCUIHRoZSBxdW90ZXMgdGhlbXNlbHZlcyBhcmUgTk9UIHN0b3JlZCBpbiB0aGUgZ2FtZSBjb2RlLiBUbyBzdGF5IGNvbXBhdGlibGUsIGV2ZXJ5IGRhdGFiYXNlIG11c3QgdXNlIHRoaXMgZXhhY3Qgc2FtZSBmb3JtYXQ6IGEgdG9wLWxldmVsIG9iamVjdCB3aXRoIGEgJ3F1b3RlcycgYXJyYXksIGFuZCBlYWNoIGVudHJ5IGFuIG9iamVjdCB3aXRoIHRoZSBmaWVsZHMgYmVsb3cuIENvcHkgdGhpcyBmaWxlLCBrZWVwIHRoZSBzdHJ1Y3R1cmUsIGFuZCBqdXN0IGFkZCwgY2hhbmdlLCBvciByZW1vdmUgZW50cmllcyBpbiB0aGUgJ3F1b3RlcycgYXJyYXkuIiwiZXhhbXBsZV9lbnRyeSI6eyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiIiLCJxdW90ZSI6IllPVVIgUVVPVEUgR09FUyBIRVJFLiIsInllYXIiOm51bGx9LCJmaWVsZHMiOnsiZGlmZmljdWx0eSI6Ik9wdGlvbmFsLiBPbmUgb2Y6IGVhc3ksIG1lZGl1bSwgaGFyZC4gTm90ZTogaW4gaGFuZ21hbiBTSE9SVEVSIHF1b3RlcyBhcmUgSEFSREVSIChmZXdlciBsZXR0ZXJzIHRvIGhpdCwgbGVzcyBjb250ZXh0KSwgYW5kIExPTkdFUiBxdW90ZXMgYXJlIEVBU0lFUiAobW9yZSBjaGFuY2VzIGZvciBsZXR0ZXJzIHRvIGxhbmQpLiBSYXRlIGJ5IGxlbmd0aCBhbmQgZmFtaWxpYXJpdHksIG5vdCBsZW5ndGggYWxvbmUuIiwibW92aWUiOiJPcHRpb25hbC4gVGhlIGZpbG0gdGhlIHF1b3RlIGlzIGZyb20uIExlYXZlIGFzIGFuIGVtcHR5IHN0cmluZyBpZiB1bmtub3duLiBTaG93biBvbmx5IGFmdGVyIGEgcm91bmQgZW5kcywgbmV2ZXIgZHVyaW5nIHBsYXkuIiwicXVvdGUiOiJSRVFVSVJFRC4gVGhlIGZ1bGwgcXVvdGUgdGV4dCwgZXhhY3RseSBhcyBpdCBzaG91bGQgYXBwZWFyIG9uIHRoZSBib2FyZC4gUHVuY3R1YXRpb24gaXMgc2hvd24gYXV0b21hdGljYWxseTsgb25seSBBLVogbGV0dGVycyBhcmUgZ3Vlc3NlZC4iLCJ5ZWFyIjoiT3B0aW9uYWwuIFRoZSBmaWxtJ3MgcmVsZWFzZSB5ZWFyIGFzIGEgbnVtYmVyLCBvciBudWxsIGlmIHVua25vd24uIn0sIm5hbWUiOiJIYW5nbW92IFF1b3RlcyBEYXRhYmFzZSIsInF1b3RlcyI6W3siZGlmZmljdWx0eSI6ImhhcmQiLCJtb3ZpZSI6IiIsInF1b3RlIjoiVEFLRSBJVCEgVEFLRSBUSEUgTEVHISIsInllYXIiOm51bGx9LHsiZGlmZmljdWx0eSI6ImVhc3kiLCJtb3ZpZSI6IiIsInF1b3RlIjoiV0hBVD8gWU9VIFdFTlQgT1ZFUiBNWSBIRUxNRVQ/IiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiIiLCJxdW90ZSI6IlNUT1AgRklER0VUSU5HLCBXT1JNISIsInllYXIiOm51bGx9XSwidmVyc2lvbiI6MX0= and are
+           loaded at startup — they are deliberately NOT stored in this file,
+           so the answers never sit in the game code for anyone to read.
+           QUOTES holds the plain quote strings the game picks from;
+           QUOTE_DATA holds the full database entries (movie / year / difficulty). */
+        var QUOTES = [];
+        var QUOTE_DATA = [];
+        var quotesReady = false;
         var VOWELS = {A:1,E:1,I:1,O:1,U:1};
         var MAX_WRONG = 6;
 
@@ -598,6 +640,47 @@
         }
         function isLetter(c){ return /[A-Z]/.test(c); }
 
+        /* ---------- Quote database (data:application/json;base64,eyJhYm91dCI6IlF1b3RlIGRhdGFiYXNlIGZvciBIYW5nbW92LiBUaGUgZ2FtZSAoaW5kZXguaHRtbCkgbG9hZHMgdGhpcyBmaWxlIGF0IHN0YXJ0dXAg4oCUIHRoZSBxdW90ZXMgdGhlbXNlbHZlcyBhcmUgTk9UIHN0b3JlZCBpbiB0aGUgZ2FtZSBjb2RlLiBUbyBzdGF5IGNvbXBhdGlibGUsIGV2ZXJ5IGRhdGFiYXNlIG11c3QgdXNlIHRoaXMgZXhhY3Qgc2FtZSBmb3JtYXQ6IGEgdG9wLWxldmVsIG9iamVjdCB3aXRoIGEgJ3F1b3RlcycgYXJyYXksIGFuZCBlYWNoIGVudHJ5IGFuIG9iamVjdCB3aXRoIHRoZSBmaWVsZHMgYmVsb3cuIENvcHkgdGhpcyBmaWxlLCBrZWVwIHRoZSBzdHJ1Y3R1cmUsIGFuZCBqdXN0IGFkZCwgY2hhbmdlLCBvciByZW1vdmUgZW50cmllcyBpbiB0aGUgJ3F1b3RlcycgYXJyYXkuIiwiZXhhbXBsZV9lbnRyeSI6eyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiIiLCJxdW90ZSI6IllPVVIgUVVPVEUgR09FUyBIRVJFLiIsInllYXIiOm51bGx9LCJmaWVsZHMiOnsiZGlmZmljdWx0eSI6Ik9wdGlvbmFsLiBPbmUgb2Y6IGVhc3ksIG1lZGl1bSwgaGFyZC4gTm90ZTogaW4gaGFuZ21hbiBTSE9SVEVSIHF1b3RlcyBhcmUgSEFSREVSIChmZXdlciBsZXR0ZXJzIHRvIGhpdCwgbGVzcyBjb250ZXh0KSwgYW5kIExPTkdFUiBxdW90ZXMgYXJlIEVBU0lFUiAobW9yZSBjaGFuY2VzIGZvciBsZXR0ZXJzIHRvIGxhbmQpLiBSYXRlIGJ5IGxlbmd0aCBhbmQgZmFtaWxpYXJpdHksIG5vdCBsZW5ndGggYWxvbmUuIiwibW92aWUiOiJPcHRpb25hbC4gVGhlIGZpbG0gdGhlIHF1b3RlIGlzIGZyb20uIExlYXZlIGFzIGFuIGVtcHR5IHN0cmluZyBpZiB1bmtub3duLiBTaG93biBvbmx5IGFmdGVyIGEgcm91bmQgZW5kcywgbmV2ZXIgZHVyaW5nIHBsYXkuIiwicXVvdGUiOiJSRVFVSVJFRC4gVGhlIGZ1bGwgcXVvdGUgdGV4dCwgZXhhY3RseSBhcyBpdCBzaG91bGQgYXBwZWFyIG9uIHRoZSBib2FyZC4gUHVuY3R1YXRpb24gaXMgc2hvd24gYXV0b21hdGljYWxseTsgb25seSBBLVogbGV0dGVycyBhcmUgZ3Vlc3NlZC4iLCJ5ZWFyIjoiT3B0aW9uYWwuIFRoZSBmaWxtJ3MgcmVsZWFzZSB5ZWFyIGFzIGEgbnVtYmVyLCBvciBudWxsIGlmIHVua25vd24uIn0sIm5hbWUiOiJIYW5nbW92IFF1b3RlcyBEYXRhYmFzZSIsInF1b3RlcyI6W3siZGlmZmljdWx0eSI6ImhhcmQiLCJtb3ZpZSI6IiIsInF1b3RlIjoiVEFLRSBJVCEgVEFLRSBUSEUgTEVHISIsInllYXIiOm51bGx9LHsiZGlmZmljdWx0eSI6ImVhc3kiLCJtb3ZpZSI6IiIsInF1b3RlIjoiV0hBVD8gWU9VIFdFTlQgT1ZFUiBNWSBIRUxNRVQ/IiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiIiLCJxdW90ZSI6IlNUT1AgRklER0VUSU5HLCBXT1JNISIsInllYXIiOm51bGx9XSwidmVyc2lvbiI6MX0=) ---------- */
+        function quoteEntryFor(text){
+          for (var i = 0; i < QUOTE_DATA.length; i++){
+            if (QUOTE_DATA[i].quote === text) return QUOTE_DATA[i];
+          }
+          return null;
+        }
+        function loadQuotes(){
+          /* Primary home is data:application/json;base64,eyJhYm91dCI6IlF1b3RlIGRhdGFiYXNlIGZvciBIYW5nbW92LiBUaGUgZ2FtZSAoaW5kZXguaHRtbCkgbG9hZHMgdGhpcyBmaWxlIGF0IHN0YXJ0dXAg4oCUIHRoZSBxdW90ZXMgdGhlbXNlbHZlcyBhcmUgTk9UIHN0b3JlZCBpbiB0aGUgZ2FtZSBjb2RlLiBUbyBzdGF5IGNvbXBhdGlibGUsIGV2ZXJ5IGRhdGFiYXNlIG11c3QgdXNlIHRoaXMgZXhhY3Qgc2FtZSBmb3JtYXQ6IGEgdG9wLWxldmVsIG9iamVjdCB3aXRoIGEgJ3F1b3RlcycgYXJyYXksIGFuZCBlYWNoIGVudHJ5IGFuIG9iamVjdCB3aXRoIHRoZSBmaWVsZHMgYmVsb3cuIENvcHkgdGhpcyBmaWxlLCBrZWVwIHRoZSBzdHJ1Y3R1cmUsIGFuZCBqdXN0IGFkZCwgY2hhbmdlLCBvciByZW1vdmUgZW50cmllcyBpbiB0aGUgJ3F1b3RlcycgYXJyYXkuIiwiZXhhbXBsZV9lbnRyeSI6eyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiIiLCJxdW90ZSI6IllPVVIgUVVPVEUgR09FUyBIRVJFLiIsInllYXIiOm51bGx9LCJmaWVsZHMiOnsiZGlmZmljdWx0eSI6Ik9wdGlvbmFsLiBPbmUgb2Y6IGVhc3ksIG1lZGl1bSwgaGFyZC4gTm90ZTogaW4gaGFuZ21hbiBTSE9SVEVSIHF1b3RlcyBhcmUgSEFSREVSIChmZXdlciBsZXR0ZXJzIHRvIGhpdCwgbGVzcyBjb250ZXh0KSwgYW5kIExPTkdFUiBxdW90ZXMgYXJlIEVBU0lFUiAobW9yZSBjaGFuY2VzIGZvciBsZXR0ZXJzIHRvIGxhbmQpLiBSYXRlIGJ5IGxlbmd0aCBhbmQgZmFtaWxpYXJpdHksIG5vdCBsZW5ndGggYWxvbmUuIiwibW92aWUiOiJPcHRpb25hbC4gVGhlIGZpbG0gdGhlIHF1b3RlIGlzIGZyb20uIExlYXZlIGFzIGFuIGVtcHR5IHN0cmluZyBpZiB1bmtub3duLiBTaG93biBvbmx5IGFmdGVyIGEgcm91bmQgZW5kcywgbmV2ZXIgZHVyaW5nIHBsYXkuIiwicXVvdGUiOiJSRVFVSVJFRC4gVGhlIGZ1bGwgcXVvdGUgdGV4dCwgZXhhY3RseSBhcyBpdCBzaG91bGQgYXBwZWFyIG9uIHRoZSBib2FyZC4gUHVuY3R1YXRpb24gaXMgc2hvd24gYXV0b21hdGljYWxseTsgb25seSBBLVogbGV0dGVycyBhcmUgZ3Vlc3NlZC4iLCJ5ZWFyIjoiT3B0aW9uYWwuIFRoZSBmaWxtJ3MgcmVsZWFzZSB5ZWFyIGFzIGEgbnVtYmVyLCBvciBudWxsIGlmIHVua25vd24uIn0sIm5hbWUiOiJIYW5nbW92IFF1b3RlcyBEYXRhYmFzZSIsInF1b3RlcyI6W3siZGlmZmljdWx0eSI6ImhhcmQiLCJtb3ZpZSI6IiIsInF1b3RlIjoiVEFLRSBJVCEgVEFLRSBUSEUgTEVHISIsInllYXIiOm51bGx9LHsiZGlmZmljdWx0eSI6ImVhc3kiLCJtb3ZpZSI6IiIsInF1b3RlIjoiV0hBVD8gWU9VIFdFTlQgT1ZFUiBNWSBIRUxNRVQ/IiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiIiLCJxdW90ZSI6IlNUT1AgRklER0VUSU5HLCBXT1JNISIsInllYXIiOm51bGx9XSwidmVyc2lvbiI6MX0= (how this page is served);
+             quotes.json beside the page is tried too, so a database file
+             dropped next to index.html in a repo also works. */
+          var paths = ["data:application/json;base64,eyJhYm91dCI6IlF1b3RlIGRhdGFiYXNlIGZvciBIYW5nbW92LiBUaGUgZ2FtZSAoaW5kZXguaHRtbCkgbG9hZHMgdGhpcyBmaWxlIGF0IHN0YXJ0dXAg4oCUIHRoZSBxdW90ZXMgdGhlbXNlbHZlcyBhcmUgTk9UIHN0b3JlZCBpbiB0aGUgZ2FtZSBjb2RlLiBUbyBzdGF5IGNvbXBhdGlibGUsIGV2ZXJ5IGRhdGFiYXNlIG11c3QgdXNlIHRoaXMgZXhhY3Qgc2FtZSBmb3JtYXQ6IGEgdG9wLWxldmVsIG9iamVjdCB3aXRoIGEgJ3F1b3RlcycgYXJyYXksIGFuZCBlYWNoIGVudHJ5IGFuIG9iamVjdCB3aXRoIHRoZSBmaWVsZHMgYmVsb3cuIENvcHkgdGhpcyBmaWxlLCBrZWVwIHRoZSBzdHJ1Y3R1cmUsIGFuZCBqdXN0IGFkZCwgY2hhbmdlLCBvciByZW1vdmUgZW50cmllcyBpbiB0aGUgJ3F1b3RlcycgYXJyYXkuIiwiZXhhbXBsZV9lbnRyeSI6eyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiIiLCJxdW90ZSI6IllPVVIgUVVPVEUgR09FUyBIRVJFLiIsInllYXIiOm51bGx9LCJmaWVsZHMiOnsiZGlmZmljdWx0eSI6Ik9wdGlvbmFsLiBPbmUgb2Y6IGVhc3ksIG1lZGl1bSwgaGFyZC4gTm90ZTogaW4gaGFuZ21hbiBTSE9SVEVSIHF1b3RlcyBhcmUgSEFSREVSIChmZXdlciBsZXR0ZXJzIHRvIGhpdCwgbGVzcyBjb250ZXh0KSwgYW5kIExPTkdFUiBxdW90ZXMgYXJlIEVBU0lFUiAobW9yZSBjaGFuY2VzIGZvciBsZXR0ZXJzIHRvIGxhbmQpLiBSYXRlIGJ5IGxlbmd0aCBhbmQgZmFtaWxpYXJpdHksIG5vdCBsZW5ndGggYWxvbmUuIiwibW92aWUiOiJPcHRpb25hbC4gVGhlIGZpbG0gdGhlIHF1b3RlIGlzIGZyb20uIExlYXZlIGFzIGFuIGVtcHR5IHN0cmluZyBpZiB1bmtub3duLiBTaG93biBvbmx5IGFmdGVyIGEgcm91bmQgZW5kcywgbmV2ZXIgZHVyaW5nIHBsYXkuIiwicXVvdGUiOiJSRVFVSVJFRC4gVGhlIGZ1bGwgcXVvdGUgdGV4dCwgZXhhY3RseSBhcyBpdCBzaG91bGQgYXBwZWFyIG9uIHRoZSBib2FyZC4gUHVuY3R1YXRpb24gaXMgc2hvd24gYXV0b21hdGljYWxseTsgb25seSBBLVogbGV0dGVycyBhcmUgZ3Vlc3NlZC4iLCJ5ZWFyIjoiT3B0aW9uYWwuIFRoZSBmaWxtJ3MgcmVsZWFzZSB5ZWFyIGFzIGEgbnVtYmVyLCBvciBudWxsIGlmIHVua25vd24uIn0sIm5hbWUiOiJIYW5nbW92IFF1b3RlcyBEYXRhYmFzZSIsInF1b3RlcyI6W3siZGlmZmljdWx0eSI6ImhhcmQiLCJtb3ZpZSI6IiIsInF1b3RlIjoiVEFLRSBJVCEgVEFLRSBUSEUgTEVHISIsInllYXIiOm51bGx9LHsiZGlmZmljdWx0eSI6ImVhc3kiLCJtb3ZpZSI6IiIsInF1b3RlIjoiV0hBVD8gWU9VIFdFTlQgT1ZFUiBNWSBIRUxNRVQ/IiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiIiLCJxdW90ZSI6IlNUT1AgRklER0VUSU5HLCBXT1JNISIsInllYXIiOm51bGx9XSwidmVyc2lvbiI6MX0=", "quotes.json"];
+          function tryPath(i){
+            if (i >= paths.length) return Promise.reject(new Error("Quote database not found"));
+            return fetch(paths[i], { cache: "no-cache" }).then(function(r){
+              if (!r.ok) throw new Error("Quote database not found");
+              return r.json();
+            }).catch(function(){ return tryPath(i + 1); });
+          }
+          return tryPath(0).then(function(data){
+            var list = Array.isArray(data) ? data
+              : (data && Array.isArray(data.quotes) ? data.quotes : []);
+            QUOTE_DATA = [];
+            list.forEach(function(item){
+              var text = "", movie = "", year = null, difficulty = "";
+              if (typeof item === "string"){ text = item; }
+              else if (item && typeof item === "object"){
+                text = String(item.quote || item.text || "");
+                movie = String(item.movie || "");
+                year = (typeof item.year === "number") ? item.year : null;
+                difficulty = String(item.difficulty || "");
+              }
+              text = text.trim().toUpperCase();
+              if (text) QUOTE_DATA.push({ quote: text, movie: movie, year: year, difficulty: difficulty });
+            });
+            QUOTES = QUOTE_DATA.map(function(e){ return e.quote; });
+            quotesReady = QUOTES.length > 0;
+            if (!quotesReady) throw new Error("Quote database is empty");
+          });
+        }
+
         /* ---------- Mov rendering ---------- */
         function renderMov(){
           var s = state.wrong;
@@ -686,7 +769,14 @@
             boardEl.appendChild(w);
           });
           var letters = state.quote.split("").filter(isLetter).length;
-          el("quoteInfo").textContent = letters + " letters · " + words.length + " words";
+          var info = letters + " letters · " + words.length + " words";
+          if (state.over){
+            var entry = quoteEntryFor(state.quote);
+            if (entry && entry.movie){
+              info += " · " + entry.movie + (entry.year ? " (" + entry.year + ")" : "");
+            }
+          }
+          el("quoteInfo").textContent = info;
           el("modeTag").textContent = state.mode === "vowelless" ? "Vowelless — challenge mode" : "Regular mode";
           el("roundNum").textContent = state.round;
         }
@@ -850,6 +940,11 @@
         });
 
         function newRound(){
+          if (!quotesReady || !QUOTES.length){
+            renderAll();
+            setBanner("The quote database is still loading — one moment…", "");
+            return;
+          }
           var idx;
           do { idx = Math.floor(Math.random() * QUOTES.length); }
           while (QUOTES.length > 1 && idx === state.lastQuoteIdx);
@@ -1045,7 +1140,17 @@
         });
 
         buildKeyboard();
-        newRound();
+        renderAll();
+        setBanner("Loading the quote database…", "");
+        loadQuotes().then(function(){
+          /* A guest who already received a board from the host keeps it —
+             only start a fresh round when no quote is on the board yet. */
+          if (!state.quote) newRound();
+          else renderAll();
+        }).catch(function(){
+          renderAll();
+          setBanner("<b>Couldn&rsquo;t load the quote database.</b> The game needs its <b>data:application/json;base64,eyJhYm91dCI6IlF1b3RlIGRhdGFiYXNlIGZvciBIYW5nbW92LiBUaGUgZ2FtZSAoaW5kZXguaHRtbCkgbG9hZHMgdGhpcyBmaWxlIGF0IHN0YXJ0dXAg4oCUIHRoZSBxdW90ZXMgdGhlbXNlbHZlcyBhcmUgTk9UIHN0b3JlZCBpbiB0aGUgZ2FtZSBjb2RlLiBUbyBzdGF5IGNvbXBhdGlibGUsIGV2ZXJ5IGRhdGFiYXNlIG11c3QgdXNlIHRoaXMgZXhhY3Qgc2FtZSBmb3JtYXQ6IGEgdG9wLWxldmVsIG9iamVjdCB3aXRoIGEgJ3F1b3RlcycgYXJyYXksIGFuZCBlYWNoIGVudHJ5IGFuIG9iamVjdCB3aXRoIHRoZSBmaWVsZHMgYmVsb3cuIENvcHkgdGhpcyBmaWxlLCBrZWVwIHRoZSBzdHJ1Y3R1cmUsIGFuZCBqdXN0IGFkZCwgY2hhbmdlLCBvciByZW1vdmUgZW50cmllcyBpbiB0aGUgJ3F1b3RlcycgYXJyYXkuIiwiZXhhbXBsZV9lbnRyeSI6eyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiIiLCJxdW90ZSI6IllPVVIgUVVPVEUgR09FUyBIRVJFLiIsInllYXIiOm51bGx9LCJmaWVsZHMiOnsiZGlmZmljdWx0eSI6Ik9wdGlvbmFsLiBPbmUgb2Y6IGVhc3ksIG1lZGl1bSwgaGFyZC4gTm90ZTogaW4gaGFuZ21hbiBTSE9SVEVSIHF1b3RlcyBhcmUgSEFSREVSIChmZXdlciBsZXR0ZXJzIHRvIGhpdCwgbGVzcyBjb250ZXh0KSwgYW5kIExPTkdFUiBxdW90ZXMgYXJlIEVBU0lFUiAobW9yZSBjaGFuY2VzIGZvciBsZXR0ZXJzIHRvIGxhbmQpLiBSYXRlIGJ5IGxlbmd0aCBhbmQgZmFtaWxpYXJpdHksIG5vdCBsZW5ndGggYWxvbmUuIiwibW92aWUiOiJPcHRpb25hbC4gVGhlIGZpbG0gdGhlIHF1b3RlIGlzIGZyb20uIExlYXZlIGFzIGFuIGVtcHR5IHN0cmluZyBpZiB1bmtub3duLiBTaG93biBvbmx5IGFmdGVyIGEgcm91bmQgZW5kcywgbmV2ZXIgZHVyaW5nIHBsYXkuIiwicXVvdGUiOiJSRVFVSVJFRC4gVGhlIGZ1bGwgcXVvdGUgdGV4dCwgZXhhY3RseSBhcyBpdCBzaG91bGQgYXBwZWFyIG9uIHRoZSBib2FyZC4gUHVuY3R1YXRpb24gaXMgc2hvd24gYXV0b21hdGljYWxseTsgb25seSBBLVogbGV0dGVycyBhcmUgZ3Vlc3NlZC4iLCJ5ZWFyIjoiT3B0aW9uYWwuIFRoZSBmaWxtJ3MgcmVsZWFzZSB5ZWFyIGFzIGEgbnVtYmVyLCBvciBudWxsIGlmIHVua25vd24uIn0sIm5hbWUiOiJIYW5nbW92IFF1b3RlcyBEYXRhYmFzZSIsInF1b3RlcyI6W3siZGlmZmljdWx0eSI6ImhhcmQiLCJtb3ZpZSI6IiIsInF1b3RlIjoiVEFLRSBJVCEgVEFLRSBUSEUgTEVHISIsInllYXIiOm51bGx9LHsiZGlmZmljdWx0eSI6ImVhc3kiLCJtb3ZpZSI6IiIsInF1b3RlIjoiV0hBVD8gWU9VIFdFTlQgT1ZFUiBNWSBIRUxNRVQ/IiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiIiLCJxdW90ZSI6IlNUT1AgRklER0VUSU5HLCBXT1JNISIsInllYXIiOm51bGx9XSwidmVyc2lvbiI6MX0=</b> file sitting next to this page — check that the file is there and reload.", "bad");
+        });
       })();
     </script>
   </body>

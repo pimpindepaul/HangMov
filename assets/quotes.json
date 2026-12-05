@@ -1,0 +1,37 @@
+{
+    "about": "Quote database for Hangmov. The game (index.html) loads this file at startup \u2014 the quotes themselves are NOT stored in the game code. To stay compatible, every database must use this exact same format: a top-level object with a 'quotes' array, and each entry an object with the fields below. Copy this file, keep the structure, and just add, change, or remove entries in the 'quotes' array.",
+    "example_entry": {
+        "difficulty": "medium",
+        "movie": "",
+        "quote": "YOUR QUOTE GOES HERE.",
+        "year": null
+    },
+    "fields": {
+        "difficulty": "Optional. One of: easy, medium, hard. Note: in hangman SHORTER quotes are HARDER (fewer letters to hit, less context), and LONGER quotes are EASIER (more chances for letters to land). Rate by length and familiarity, not length alone.",
+        "movie": "Optional. The film the quote is from. Leave as an empty string if unknown. Shown only after a round ends, never during play.",
+        "quote": "REQUIRED. The full quote text, exactly as it should appear on the board. Punctuation is shown automatically; only A-Z letters are guessed.",
+        "year": "Optional. The film's release year as a number, or null if unknown."
+    },
+    "name": "Hangmov Quotes Database",
+    "quotes": [
+        {
+            "difficulty": "hard",
+            "movie": "",
+            "quote": "TAKE IT! TAKE THE LEG!",
+            "year": null
+        },
+        {
+            "difficulty": "easy",
+            "movie": "",
+            "quote": "WHAT? YOU WENT OVER MY HELMET?",
+            "year": null
+        },
+        {
+            "difficulty": "medium",
+            "movie": "",
+            "quote": "STOP FIDGETING, WORM!",
+            "year": null
+        }
+    ],
+    "version": 1
+}
