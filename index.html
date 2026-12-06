@@ -20,9 +20,9 @@
         --line:#2a2a36;
         --ink:#f4f2ec;
         --muted:#a9a7b4;
-        --gold:#d9a92c;
-        --gold-bright:#f0cd6a;
-        --gold-dim:#7a5f16;
+        --neon:#39ff14;
+        --neon-bright:#86ff5e;
+        --neon-dim:#1f7a0d;
         --purple:#bc3dff;
         --purple-bright:#d97bff;
         --purple-dim:#4c1d95;
@@ -36,7 +36,7 @@
         margin:0; color:var(--ink);
         font-family:"Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
         background:
-          radial-gradient(900px 480px at 50% -120px, rgba(217,169,44,.10), transparent 60%),
+          radial-gradient(900px 480px at 50% -120px, rgba(57,255,20,.10), transparent 60%),
           radial-gradient(720px 420px at 88% -80px, rgba(188,61,255,.13), transparent 60%),
           linear-gradient(180deg, var(--bg2), var(--bg) 340px);
         min-height:100vh;
@@ -50,9 +50,9 @@
         margin:0; font-family:"Bebas Neue", "Barlow", sans-serif; font-weight:400;
         font-size:clamp(44px, 8vw, 68px); letter-spacing:.06em; color:var(--ink);
       }
-      .brand h1 .mov{ color:var(--gold); }
+      .brand h1 .mov{ color:var(--neon); text-shadow:0 0 22px rgba(57,255,20,.55), 0 0 46px rgba(57,255,20,.25); }
       .brand p{ margin:6px 0 0; color:var(--muted); font-size:15px; letter-spacing:.02em; }
-      .brand p b{ color:var(--gold-bright); font-weight:600; }
+      .brand p b{ color:var(--neon-bright); font-weight:600; }
       .modebox{ margin-left:auto; }
       .modebox .lbl{ font-size:11px; letter-spacing:.22em; color:var(--muted); text-transform:uppercase; margin-bottom:6px; text-align:right; }
       .seg{ display:flex; background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:4px; gap:4px; }
@@ -60,7 +60,7 @@
         border:0; background:transparent; color:var(--muted); cursor:pointer;
         font:600 14px "Barlow",sans-serif; padding:8px 18px; border-radius:999px; min-height:2.5rem;
       }
-      .seg button[aria-pressed="true"]{ background:var(--gold); color:#141005; }
+      .seg button[aria-pressed="true"]{ background:var(--neon); color:#0a1403; box-shadow:0 0 16px rgba(57,255,20,.45); }
       .seg button#modeVowelless[aria-pressed="true"]{ background:var(--purple); color:#fff; box-shadow:0 0 16px rgba(188,61,255,.5); }
       ::selection{ background:var(--purple); color:#fff; }
       .seg button small{ display:block; font-size:10.5px; font-weight:500; letter-spacing:.04em; opacity:.75; }
@@ -78,21 +78,21 @@
         .scoreboard{ grid-template-columns:1fr; gap:8px; }
         .vs{ text-align:center; padding:0; font-size:18px; }
       }
-      .pcard.active{ border-color:var(--gold); box-shadow:0 0 0 1px var(--gold), 0 8px 28px rgba(217,169,44,.14); }
+      .pcard.active{ border-color:var(--neon); box-shadow:0 0 0 1px var(--neon), 0 0 22px rgba(57,255,20,.28), 0 8px 28px rgba(57,255,20,.14); }
       .pcard .avatar{
         width:44px; height:44px; flex:0 0 44px; border-radius:50%;
         display:grid; place-items:center; font-family:"Bebas Neue",sans-serif; font-size:22px;
         background:var(--panel2); border:1px solid var(--line); color:var(--muted);
       }
-      .pcard.active .avatar{ background:var(--gold); color:#141005; border-color:var(--gold); }
+      .pcard.active .avatar{ background:var(--neon); color:#0a1403; border-color:var(--neon); }
       .pcard .who{ min-width:0; flex:1; }
       .pcard input{
         width:100%; background:transparent; border:0; border-bottom:1px dashed transparent;
         color:var(--ink); font:600 17px "Barlow",sans-serif; padding:2px 0; outline:none;
       }
-      .pcard input:focus{ border-bottom-color:var(--gold); }
+      .pcard input:focus{ border-bottom-color:var(--neon); }
       .pcard .tag{ font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); margin-top:2px; }
-      .pcard.active .tag{ color:var(--gold-bright); }
+      .pcard.active .tag{ color:var(--neon-bright); }
       .pcard .wins{ text-align:right; }
       .pcard .wins .n{ font-family:"Bebas Neue",sans-serif; font-size:30px; line-height:1; color:var(--ink); }
       .pcard .wins .w{ font-size:10.5px; letter-spacing:.18em; color:var(--muted); text-transform:uppercase; }
@@ -114,9 +114,10 @@
       .mov-panel svg{ width:100%; max-width:300px; height:auto; display:block; margin:0 auto; }
       .mov-status{ font-family:"Bebas Neue",sans-serif; font-size:24px; letter-spacing:.05em; margin-top:6px; }
       .mov-status.danger{ color:var(--red-bright); }
-      .mov-status.saved{ color:var(--gold-bright); }
+      .mov-status.saved{ color:var(--neon-bright); }
       .limbs{ display:flex; justify-content:center; gap:6px; margin-top:10px; }
-      .limb{ width:34px; height:8px; border-radius:99px; background:var(--gold); }
+      .limb{ width:34px; height:8px; border-radius:99px; background:var(--neon); box-shadow:0 0 8px rgba(57,255,20,.5); }
+      .limb.lost{ box-shadow:none; }
       .limb.lost{ background:#33333f; }
       .limb-lbl{ font-size:12px; color:var(--muted); letter-spacing:.14em; text-transform:uppercase; margin-top:7px; }
 
@@ -124,10 +125,10 @@
       @media (max-width:560px){ .play-panel{ padding:16px 14px; } }
 
       .banner{
-        border:1px solid var(--gold-dim); background:rgba(217,169,44,.08);
+        border:1px solid var(--neon-dim); background:rgba(57,255,20,.08);
         border-radius:10px; padding:11px 14px; font-size:16px; line-height:1.45; margin-bottom:18px;
       }
-      .banner b{ color:var(--gold-bright); }
+      .banner b{ color:var(--neon-bright); }
       .banner.bad{ border-color:#6e2327; background:rgba(193,39,45,.10); }
       .banner.bad b{ color:var(--red-bright); }
       .banner.good{ border-color:#256b42; background:rgba(63,174,106,.10); }
@@ -141,13 +142,13 @@
       .word{ display:flex; gap:5px; }
       .tile{
         width:34px; height:46px; display:grid; place-items:center;
-        border-bottom:3px solid var(--gold); background:var(--panel2);
+        border-bottom:3px solid var(--neon); background:var(--panel2);
         border-radius:6px 6px 0 0;
         font-family:"Bebas Neue",sans-serif; font-size:26px; color:var(--ink);
       }
       .tile.hidden-letter{ color:transparent; }
       .tile.revealed{ animation:flip .35s ease; }
-      .tile.punct{ border-bottom:0; background:transparent; width:16px; color:var(--gold-bright); }
+      .tile.punct{ border-bottom:0; background:transparent; width:16px; color:var(--neon-bright); }
       @media (max-width:560px){ .tile{ width:27px; height:40px; font-size:22px; } .tile.punct{ width:12px; } .board{ gap:12px 16px; } .word{ gap:4px; } }
       @keyframes flip{ from{ transform:rotateX(80deg); } to{ transform:rotateX(0); } }
 
@@ -162,7 +163,7 @@
         font:600 17px "Barlow",sans-serif; border-radius:9px; cursor:pointer;
         min-height:3rem; padding:6px 0; transition:transform .08s, background .15s, border-color .15s;
       }
-      .key:hover:not(:disabled){ border-color:var(--gold); transform:translateY(-1px); }
+      .key:hover:not(:disabled){ border-color:var(--neon); transform:translateY(-1px); }
       .key:disabled{ cursor:default; }
       .key.hit{ background:rgba(63,174,106,.16); border-color:#256b42; color:#7fd6a2; }
       .key.miss{ background:rgba(193,39,45,.14); border-color:#6e2327; color:#8d8b98; text-decoration:line-through; }
@@ -174,29 +175,29 @@
         flex:1 1 220px; background:var(--bg2); border:1px solid var(--line); border-radius:10px;
         color:var(--ink); font:500 16px "Barlow",sans-serif; padding:10px 14px; outline:none; min-height:3rem;
       }
-      .solve-row input:focus{ border-color:var(--gold); }
+      .solve-row input:focus{ border-color:var(--neon); }
       .btn{
         border:1px solid var(--line); background:var(--panel2); color:var(--ink);
         font:600 15px "Barlow",sans-serif; border-radius:10px; cursor:pointer; padding:10px 18px; min-height:3rem;
       }
-      .btn:hover{ border-color:var(--gold); }
-      .btn.gold{ background:var(--gold); border-color:var(--gold); color:#141005; }
-      .btn.gold:hover{ background:var(--gold-bright); }
+      .btn:hover{ border-color:var(--neon); }
+      .btn.neon{ background:var(--neon); border-color:var(--neon); color:#0a1403; box-shadow:0 0 16px rgba(57,255,20,.35); }
+      .btn.neon:hover{ background:var(--neon-bright); border-color:var(--neon-bright); box-shadow:0 0 22px rgba(57,255,20,.55); }
       .btn.purple{ background:var(--purple); border-color:var(--purple); color:#fff; box-shadow:0 0 16px rgba(188,61,255,.35); }
       .btn.purple:hover{ background:var(--purple-bright); border-color:var(--purple-bright); }
       .controls{ display:flex; gap:9px; margin-top:12px; flex-wrap:wrap; }
       .howto{ margin-top:22px; border-top:1px solid var(--line); padding-top:14px; color:var(--muted); font-size:14.5px; line-height:1.6; }
       .howto b{ color:var(--ink); }
-      .howto .gold{ color:var(--gold-bright); }
+      .howto .neon{ color:var(--neon-bright); }
 
       /* ---------- online multiplayer ---------- */
       .online-panel{
         background:var(--panel); border:1px solid var(--purple-dim); border-radius:var(--radius);
         padding:16px 18px; margin:18px 0 0;
-        background-image:radial-gradient(420px 160px at 12% 0%, rgba(217,169,44,.09), transparent 65%), radial-gradient(420px 180px at 95% 0%, rgba(188,61,255,.12), transparent 65%);
+        background-image:radial-gradient(420px 160px at 12% 0%, rgba(57,255,20,.09), transparent 65%), radial-gradient(420px 180px at 95% 0%, rgba(188,61,255,.12), transparent 65%);
       }
       .online-panel h2{ margin:0 0 4px; font-family:"Bebas Neue",sans-serif; font-weight:400; font-size:26px; letter-spacing:.06em; color:var(--ink); }
-      .online-panel h2 .gold{ color:var(--purple-bright); text-shadow:0 0 14px rgba(188,61,255,.5); }
+      .online-panel h2 .neon{ color:var(--purple-bright); text-shadow:0 0 14px rgba(188,61,255,.5); }
       .online-status{ margin:0; color:var(--muted); font-size:14.5px; line-height:1.5; max-width:640px; }
       .online-status.live{ color:#7fd6a2; }
       .online-status.err{ color:var(--red-bright); }
@@ -218,34 +219,34 @@
         border:1px solid var(--line); background:var(--panel2); color:var(--ink); border-radius:8px;
         font:600 13px "Barlow",sans-serif; padding:7px 12px; cursor:pointer; min-height:2.25rem;
       }
-      .room-code-box button:hover{ border-color:var(--gold); }
+      .room-code-box button:hover{ border-color:var(--neon); }
       .online-hint{ margin:11px 0 0; font-size:13px; color:#5d5b6a; line-height:1.55; }
       .pcard input:disabled{ opacity:.55; border-bottom-color:transparent; }
 
       /* ---------- private quote list loader ---------- */
       .db-panel{
-        background:var(--panel); border:1px solid var(--gold-dim); border-radius:var(--radius);
+        background:var(--panel); border:1px solid var(--neon-dim); border-radius:var(--radius);
         padding:16px 18px; margin:18px 0 0;
-        background-image:radial-gradient(420px 160px at 10% 0%, rgba(217,169,44,.10), transparent 65%), radial-gradient(420px 180px at 95% 0%, rgba(188,61,255,.10), transparent 65%);
+        background-image:radial-gradient(420px 160px at 10% 0%, rgba(57,255,20,.10), transparent 65%), radial-gradient(420px 180px at 95% 0%, rgba(188,61,255,.10), transparent 65%);
       }
       .db-panel h2{ margin:0 0 4px; font-family:"Bebas Neue",sans-serif; font-weight:400; font-size:26px; letter-spacing:.06em; color:var(--ink); }
-      .db-panel h2 .gold{ color:var(--gold-bright); }
+      .db-panel h2 .neon{ color:var(--neon-bright); }
       .db-status{ margin:0; color:var(--muted); font-size:14.5px; line-height:1.5; max-width:680px; }
       .db-status.live{ color:#7fd6a2; }
       .db-status.err{ color:var(--red-bright); }
       .db-actions{ display:flex; flex-wrap:wrap; gap:10px; align-items:stretch; margin:13px 0 0; }
       .db-actions .file-label{
         display:inline-flex; align-items:center; justify-content:center;
-        border:1px solid var(--gold); background:var(--gold); color:#141005;
+        border:1px solid var(--neon); background:var(--neon); color:#0a1403;
         font:600 15px "Barlow",sans-serif; border-radius:10px; cursor:pointer; padding:10px 18px; min-height:3rem;
       }
-      .db-actions .file-label:hover{ background:var(--gold-bright); }
+      .db-actions .file-label:hover{ background:var(--neon-bright); }
       .db-hint{ margin:11px 0 0; font-size:13px; color:#5d5b6a; line-height:1.55; }
 
       /* ---------- quote database help ---------- */
       .db-help{ margin-top:16px; border:1px solid var(--line); border-radius:10px; background:var(--bg2); padding:0 14px; }
       .db-help summary{
-        cursor:pointer; font:600 14.5px "Barlow",sans-serif; color:var(--gold-bright);
+        cursor:pointer; font:600 14.5px "Barlow",sans-serif; color:var(--neon-bright);
         padding:12px 0; list-style:none; min-height:2.25rem;
       }
       .db-help summary::-webkit-details-marker{ display:none; }
@@ -284,10 +285,10 @@
       /* ---------- views: menu / game / how-to ---------- */
       [hidden]{ display:none !important; }
       .howto-btn{
-        border:1px solid var(--gold); background:transparent; color:var(--gold-bright);
+        border:1px solid var(--neon); background:transparent; color:var(--neon-bright);
         font:700 15px "Barlow",sans-serif; border-radius:999px; cursor:pointer; padding:10px 22px; min-height:3rem;
       }
-      .howto-btn:hover{ background:var(--gold); color:#141005; }
+      .howto-btn:hover{ background:var(--neon); color:#0a1403; box-shadow:0 0 18px rgba(57,255,20,.5); }
       .menu-head-actions{ margin-left:auto; display:flex; align-items:flex-start; }
       .play-options{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin:20px 0 0; }
       @media (max-width:840px){ .play-options{ grid-template-columns:1fr; } }
@@ -295,11 +296,11 @@
         background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
         padding:18px; display:flex; flex-direction:column; gap:8px; text-align:left;
       }
-      .option-card.king{ border-color:var(--gold-dim); background-image:radial-gradient(320px 140px at 15% 0%, rgba(217,169,44,.13), transparent 65%); }
+      .option-card.king{ border-color:var(--neon-dim); background-image:radial-gradient(320px 140px at 15% 0%, rgba(57,255,20,.13), transparent 65%); }
       .option-card.queen{ border-color:var(--purple-dim); background-image:radial-gradient(320px 140px at 85% 0%, rgba(188,61,255,.14), transparent 65%); }
       .option-card.custom{ border-color:#256b42; background-image:radial-gradient(320px 140px at 50% 0%, rgba(63,174,106,.10), transparent 65%); }
       .option-card .opt-tag{ font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
-      .option-card.king .opt-tag{ color:var(--gold-bright); }
+      .option-card.king .opt-tag{ color:var(--neon-bright); }
       .option-card.queen .opt-tag{ color:var(--purple-bright); }
       .option-card.custom .opt-tag{ color:#7fd6a2; }
       .option-card h2{ margin:0; font-family:"Bebas Neue",sans-serif; font-weight:400; font-size:32px; letter-spacing:.05em; line-height:1; }
@@ -322,14 +323,14 @@
       }
       .game-topbar .spacer{ flex:1; }
       .game-topbar .now-playing{ font-size:13px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
-      .game-topbar .now-playing b{ color:var(--gold-bright); }
+      .game-topbar .now-playing b{ color:var(--neon-bright); }
       .game-topbar .now-playing.queen b{ color:var(--purple-bright); }
       .game-topbar .now-playing.custom b{ color:#7fd6a2; }
       .back-btn{
         border:1px solid var(--line); background:var(--panel); color:var(--ink);
         font:700 15px "Barlow",sans-serif; border-radius:10px; cursor:pointer; padding:10px 18px; min-height:3rem;
       }
-      .back-btn:hover{ border-color:var(--gold); color:var(--gold-bright); }
+      .back-btn:hover{ border-color:var(--neon); color:var(--neon-bright); }
       .game-modebox{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
       .game-modebox .lbl{ font-size:11px; letter-spacing:.2em; color:var(--muted); text-transform:uppercase; }
       /* ---------- how-to page ---------- */
@@ -339,14 +340,14 @@
         font-size:30px; letter-spacing:.05em; color:var(--ink);
       }
       .howto-page h2:first-of-type{ margin-top:18px; }
-      .howto-page h2 .gold{ color:var(--gold-bright); }
+      .howto-page h2 .neon{ color:var(--neon-bright); }
       .howto-page h2 .purp{ color:var(--purple-bright); }
       .howto-page p, .howto-page li{ font-size:16px; line-height:1.65; color:#d8d6de; }
       .howto-page p{ margin:0 0 10px; }
       .howto-page ol, .howto-page ul{ margin:6px 0 12px; padding-left:24px; }
       .howto-page li{ margin-bottom:6px; }
       .howto-page b{ color:var(--ink); }
-      .howto-page .gold{ color:var(--gold-bright); }
+      .howto-page .neon{ color:var(--neon-bright); }
       .howto-page code{ color:var(--purple-bright); font-size:14px; }
       .howto-page pre{
         margin:10px 0 14px; padding:14px; overflow-x:auto; background:var(--panel); border:1px solid var(--line);
@@ -355,7 +356,7 @@
       .howto-lede{ font-size:18px !important; color:var(--ink) !important; }
 
       footer{ margin-top:26px; text-align:center; color:#5d5b6a; font-size:13px; letter-spacing:.06em; }
-      footer .crown{ color:var(--gold); }
+      footer .crown{ color:var(--neon); text-shadow:0 0 10px rgba(57,255,20,.6); }
 
       @media (prefers-reduced-motion: reduce){
         .tile.revealed{ animation:none; }
@@ -384,7 +385,7 @@
           <h2>Play the King</h2>
           <p>Quotes dealt from the King's list — king-quotes.json.</p>
           <p class="opt-count" id="kingCount">Loading the King's list…</p>
-          <button class="btn gold" type="button" id="playKingBtn">Start — King's quotes</button>
+          <button class="btn neon" type="button" id="playKingBtn">Start — King's quotes</button>
         </div>
         <div class="option-card queen">
           <span class="opt-tag">Queen's database</span>
@@ -407,10 +408,10 @@
       </section>
 
       <section class="online-panel" aria-label="Online two-phone play">
-        <h2>Two phones — <span class="gold">Host &amp; Player</span></h2>
+        <h2>Two phones — <span class="neon">Host &amp; Player</span></h2>
         <p class="online-status" id="onlineStatus">Solo on this device for now. Create a room to host and watch, or join a room to play. Full steps are on the How To page.</p>
         <form class="online-actions" id="joinForm">
-          <button class="btn gold" type="button" id="createRoomBtn">Create a room — I'll host &amp; watch</button>
+          <button class="btn neon" type="button" id="createRoomBtn">Create a room — I'll host &amp; watch</button>
           <button class="btn purple" type="submit" id="joinBtn">Join room — I'll play</button>
           <div class="room-code-box" id="roomCodeBox" hidden>
             <span class="rc-lbl">Room code</span>
@@ -423,7 +424,7 @@
       </section>
 
       <section class="db-panel" aria-label="Quote databases">
-        <h2>Quote databases, <span class="gold">kept separate</span></h2>
+        <h2>Quote databases, <span class="neon">kept separate</span></h2>
         <div class="db-grid">
           <div class="db-card">
             <h3><span>King's file — king-quotes.json</span>King's database</h3>
@@ -500,7 +501,7 @@
             <ellipse cx="150" cy="398" rx="104" ry="14" fill="#000" opacity=".45"/>
             <!-- crown (shown when saved) -->
             <g id="crown" style="display:none">
-              <path d="M108 26 L122 6 L138 22 L150 2 L162 22 L178 6 L192 26 L190 40 L110 40 Z" fill="#d9a92c" stroke="#f0cd6a" stroke-width="2"/>
+              <path d="M108 26 L122 6 L138 22 L150 2 L162 22 L178 6 L192 26 L190 40 L110 40 Z" fill="#39ff14" stroke="#86ff5e" stroke-width="2"/>
               <circle cx="150" cy="30" r="4" fill="#bc3dff"/>
               <circle cx="124" cy="32" r="3" fill="#f4f2ec"/>
               <circle cx="176" cy="32" r="3" fill="#f4f2ec"/>
@@ -529,9 +530,9 @@
               <path d="M150 150 L132 150 L150 196 L168 150 Z" fill="#e9e6dd"/>
               <path d="M132 150 L150 196 L138 226 L122 158 Z" fill="#1d1d27"/>
               <path d="M168 150 L150 196 L162 226 L178 158 Z" fill="#1d1d27"/>
-              <!-- gold chain -->
-              <path d="M134 158 Q150 178 166 158" fill="none" stroke="#d9a92c" stroke-width="3" stroke-linecap="round"/>
-              <circle cx="150" cy="172" r="4" fill="#d9a92c"/>
+              <!-- neon chain -->
+              <path d="M134 158 Q150 178 166 158" fill="none" stroke="#39ff14" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="150" cy="172" r="4" fill="#39ff14"/>
               <!-- bowtie -->
               <path d="M150 152 L132 142 L132 162 Z" fill="#c1272d"/>
               <path d="M150 152 L168 142 L168 162 Z" fill="#c1272d"/>
@@ -646,7 +647,7 @@
 
           <form class="solve-row" id="solveForm">
             <input id="solveInput" type="text" placeholder="Think you know it? Type the full quote…" autocomplete="off" aria-label="Type the full quote to solve" />
-            <button class="btn gold" type="submit">Solve it &amp; save Mov</button>
+            <button class="btn neon" type="submit">Solve it &amp; save Mov</button>
           </form>
           <div class="controls">
             <button class="btn" type="button" id="newRoundBtn">New quote</button>
@@ -668,18 +669,18 @@
         <div class="howto-page">
           <p class="howto-lede">Everything you need to know — the goal, the roles, the modes, two-phone play, custom quotes, and the quote databases — all in one place.</p>
 
-          <h2>The <span class="gold">goal</span></h2>
+          <h2>The <span class="neon">goal</span></h2>
           <p>Hangmov is movie-quote hangman. A quote goes up on the board as blank tiles. Guess letters to reveal it — or type the whole quote to solve it. <b>Save Mov, the puppet, before he comes apart.</b></p>
           <ol>
             <li>Pick a letter. If it's in the quote, every tile with that letter flips over.</li>
             <li>If it's <b>not</b> in the quote, that's a miss — and <b>every miss costs Mov a piece</b>: left arm, right arm, left leg, right leg, torso, then just the head.</li>
-            <li>Reveal the whole quote, or nail it with the <b>Solve</b> box, and Mov is saved — crowned with a gold crown. That's a Pimpire rescue.</li>
+            <li>Reveal the whole quote, or nail it with the <b>Solve</b> box, and Mov is saved — crowned with a neon crown. That's a Pimpire rescue.</li>
             <li><b>Six misses</b> and Mov is finished: a head with X'd-out eyes. The quote is revealed so you can see what it was.</li>
           </ol>
           <p>Every lost limb has its own silly sound — a boing, a slide whistle, a squeak-pop, a sad trombone, a dramatic wail, and the final buzzer — and saving Mov earns a victory fanfare. The <b>Sound effects</b> button in the game turns them off. Sounds play on each phone separately.</p>
           <p><b>One fair-play warning:</b> in hangman, <b>shorter quotes are harder</b>, not easier — fewer letters to hit and less context to read. Keep that in mind when you pick or write quotes.</p>
 
-          <h2>Who does <span class="gold">what</span></h2>
+          <h2>Who does <span class="neon">what</span></h2>
           <p>Hangman here has exactly <b>one Player</b>. There are two roles:</p>
           <ul>
             <li><b>The Player</b> is the only person who picks letters and solves. Nobody else can guess.</li>
@@ -688,7 +689,7 @@
           </ul>
           <p>The scoreboard keeps two tallies: <b>Saved</b> (rounds the Player won) and <b>Mov claimed</b> (rounds Mov didn't survive). <b>Reset scores</b> wipes both and starts a fresh game — that's the host's call in a two-phone game.</p>
 
-          <h2>The three ways <span class="gold">to start</span></h2>
+          <h2>The three ways <span class="neon">to start</span></h2>
           <ul>
             <li><b>King's quotes</b> — puzzles are dealt at random from the King's database, king-quotes.json.</li>
             <li><b>Queen's quotes</b> — puzzles are dealt at random from the Queen's database, queen-quotes.json. The two lists are kept completely separate and never mix.</li>
@@ -696,10 +697,10 @@
           </ul>
           <p>Once a game starts, the screen shows <b>only the game</b> — Mov, the board, the keyboard, and the controls. Tap <b>Return to Menu</b> at the top any time to go back and pick a different way to play.</p>
 
-          <h2>Game <span class="gold">modes</span></h2>
+          <h2>Game <span class="neon">modes</span></h2>
           <ul>
             <li><b>Regular</b> — standard rules: guess any letter, A–Z.</li>
-            <li><b><span class="gold">Vowelless</span> (challenge mode)</b> — the vowels A·E·I·O·U are locked out of the keyboard and stay hidden on the board, even when every consonant is revealed. Read the consonants, work out the quote, then win it with a solve.</li>
+            <li><b><span class="neon">Vowelless</span> (challenge mode)</b> — the vowels A·E·I·O·U are locked out of the keyboard and stay hidden on the board, even when every consonant is revealed. Read the consonants, work out the quote, then win it with a solve.</li>
           </ul>
           <p>The host (or the solo player) sets the mode at the top of the game screen. Switching modes deals a fresh quote and starts a new round.</p>
 
@@ -713,7 +714,7 @@
           </ol>
           <p>Only the one puzzle being played is ever sent to the Player's phone — <b>never the host's whole list</b> — so the Player can't peek at what's coming. If a phone disconnects, the game says so on screen; the Player can leave and rejoin with the same code while the host's room is still open.</p>
 
-          <h2>The quote <span class="gold">databases</span></h2>
+          <h2>The quote <span class="neon">databases</span></h2>
           <p>The game loads its built-in lists on startup: the King's from <b>assets/king-quotes.json</b> and the Queen's from <b>assets/queen-quotes.json</b>. You can replace either one for this session from the menu: load a <b>king-quotes.json</b> into the King's slot or a <b>queen-quotes.json</b> into the Queen's slot. Loading one slot <b>never</b> overwrites the other. Files are read in the browser only, kept for this session, and never uploaded — if the tab closes, load the file again.</p>
           <p>Both files share one format, so King's and Queen's lists stay interchangeable:</p>
           <pre>{
