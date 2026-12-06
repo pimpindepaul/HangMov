@@ -1,4 +1,4 @@
-# Hangmov
+# HangMov
 
 A sleek, movie-quote hangman game featuring Mov, the saw clown's goofy cousin.
 
