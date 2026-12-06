@@ -1,0 +1,77 @@
+{
+    "about": "Quote database for HangMov. The game (index.html) loads this file at startup \u2014 the quotes themselves are NOT stored in the game code. To stay compatible, every database must use this exact same format: a top-level object with a 'quotes' array, and each entry an object with the fields below. Copy this file, keep the structure, and just add, change, or remove entries in the 'quotes' array.",
+    "example_entry": {
+        "difficulty": "medium",
+        "movie": "",
+        "quote": "YOUR QUOTE GOES HERE."
+    },
+    "fields": {
+        "difficulty": "Optional. One of: easy, medium, hard. Note: in hangman SHORTER quotes are HARDER (fewer letters to hit, less context), and LONGER quotes are EASIER (more chances for letters to land). Rate by length and familiarity, not length alone.",
+        "movie": "Optional. The film the quote is from. Leave as an empty string if unknown. Shown only after a round ends, never during play.",
+        "quote": "REQUIRED. The full quote text, exactly as it should appear on the board. Punctuation is shown automatically; only A-Z letters are guessed."
+    },
+    "name": "HangMov Quotes Database",
+    "quotes": [
+        {
+            "difficulty": "easy",
+            "movie": "Bedazzled",
+            "quote": "The devil cheated me out of a hamburger!"
+        },
+        {
+            "difficulty": "medium",
+            "movie": "Evolution",
+            "quote": "Take it! Take the leg!"
+        },
+        {
+            "difficulty": "easy",
+            "movie": "Evolution",
+            "quote": "Fruit basket for General Wilson!"
+        },
+        {
+            "difficulty": "hard",
+            "movie": "The Golden Child",
+            "quote": "Chunky asses?"
+        },
+        {
+            "difficulty": "easy",
+            "movie": "The Golden Child",
+            "quote": "That's the dude that took my money!"
+        },
+        {
+            "difficulty": "medium",
+            "movie": "Men in Black 3",
+            "quote": "People will be moved."
+        },
+        {
+            "difficulty": "medium",
+            "movie": "Rush Hour",
+            "quote": "You want any fives with that?"
+        },
+        {
+            "difficulty": "easy",
+            "movie": "Space Balls",
+            "quote": "What? You went over my helmet?"
+        },
+        {
+            "difficulty": "medium",
+            "movie": "Space Balls",
+            "quote": "Smoke if you got 'em."
+        },
+        {
+            "difficulty": "hard",
+            "movie": "Space Balls",
+            "quote": "Ludicrous speed, go!"
+        },
+        {
+            "difficulty": "hard",
+            "movie": "Titan A.E.",
+            "quote": "Stop fidgeting, worm!"
+        },
+        {
+            "difficulty": "hard",
+            "movie": "Tropic Thunder",
+            "quote": "Stupid ass Jack..."
+        }
+    ],
+    "version": 1
+}
