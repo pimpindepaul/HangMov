@@ -260,6 +260,27 @@
       }
       .db-help .db-note{ margin:8px 0 0; }
 
+      /* ---------- separated databases ---------- */
+      .db-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+      @media (max-width:720px){ .db-grid{ grid-template-columns:1fr; } }
+      .db-card{ border:1px solid var(--line); border-radius:12px; background:var(--bg2); padding:14px; }
+      .db-card.opp{ border-color:var(--purple-dim); background:rgba(188,61,255,.05); }
+      .db-card h3{ margin:0 0 4px; font:600 16px "Barlow",sans-serif; color:var(--ink); }
+      .db-card h3 span{ font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); display:block; margin-bottom:3px; }
+      .db-card.opp h3 span{ color:var(--purple-bright); }
+      .db-card p{ margin:0 0 10px; font-size:13.5px; color:var(--muted); line-height:1.5; }
+      .db-card .db-status{ font-size:13.5px; }
+      .db-card select{
+        width:100%; background:var(--panel); border:1px solid var(--line); border-radius:10px; color:var(--ink);
+        font:600 14.5px "Barlow",sans-serif; padding:10px 12px; min-height:3rem; outline:none; margin-bottom:10px;
+      }
+      .db-card select:focus{ border-color:var(--purple); }
+      .role-note{ margin-top:12px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:13.5px; color:var(--muted); line-height:1.55; background:var(--panel); }
+      .role-note b{ color:var(--ink); }
+      .key:disabled{ opacity:.72; }
+      .btn:disabled, .seg button:disabled{ opacity:.45; cursor:not-allowed; }
+      .spectator-badge{ display:inline-block; border:1px solid var(--purple-dim); color:var(--purple-bright); border-radius:999px; padding:2px 9px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; margin-left:8px; vertical-align:middle; }
+
       footer{ margin-top:26px; text-align:center; color:#5d5b6a; font-size:13px; letter-spacing:.06em; }
       footer .crown{ color:var(--gold); }
 
@@ -288,11 +309,11 @@
       </header>
 
       <section class="online-panel" aria-label="Online two-phone play">
-        <h2>Two phones, <span class="gold">one Mov</span></h2>
-        <p class="online-status" id="onlineStatus">Right now you're playing pass-and-play on this device. Create a room to play live against a second phone — same board, same Mov, synced guess by guess.</p>
+        <h2>Host watches, <span class="gold">guest guesses</span></h2>
+        <p class="online-status" id="onlineStatus">Hangman has one guesser. On this device you're playing solo. Create a room to host: you'll set the puzzle and watch it live, and the second player — the guest who joins — will be the only one who can pick letters or solve.</p>
         <form class="online-actions" id="joinForm">
-          <button class="btn gold" type="button" id="createRoomBtn">Create a room</button>
-          <button class="btn purple" type="submit" id="joinBtn">Join room</button>
+          <button class="btn gold" type="button" id="createRoomBtn">Create a room — I'll host &amp; watch</button>
+          <button class="btn purple" type="submit" id="joinBtn">Join room — I'll guess</button>
           <div class="room-code-box" id="roomCodeBox" hidden>
             <span class="rc-lbl">Room code</span>
             <span class="rc" id="roomCode">-----</span>
@@ -301,35 +322,60 @@
           <input id="joinCode" type="text" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code to join" />
           <button class="btn" type="button" id="leaveBtn" hidden>Leave room</button>
         </form>
-        <p class="online-hint">How it works: one phone taps <b>Create a room</b> and reads out the 5-letter code. The other phone opens this same page, types the code, and taps <b>Join room</b>. From then on every guess, turn, lost limb and save syncs live between both phones. The room creator is Player 1 and goes first. The quote list loads automatically on startup; if Player 1 loads a private quotes file (below) on their own phone, only the one puzzle being played is ever sent to the other phone, never the whole list.</p>
+        <p class="online-hint">How it works: the <b>host</b> taps <b>Create a room</b>, picks the opponent's database below, and reads out the 5-letter code. The <b>guest</b> opens this same page, types the code, and taps <b>Join room</b>. From then on the board, Mov, lost limbs and saves sync live to both phones — but the keyboard and solve box only work on the guest's phone. The host's keyboard is locked to watching. Only the one puzzle being played is ever sent to the guest, never the host's whole list.</p>
       </section>
 
-      <section class="db-panel" aria-label="Quote list">
-        <h2>The quote list, <span class="gold">ready to play</span></h2>
-        <p class="db-status" id="dbStatus">Loading the quote list from the game files — the first puzzle deals itself as soon as it&rsquo;s in.</p>
-        <div class="db-actions">
-          <label class="file-label" for="quotesFile">Load my quotes file</label>
-          <input id="quotesFile" type="file" accept=".json,application/json" hidden aria-label="Choose your private quotes file" />
+      <section class="db-panel" aria-label="Quote databases">
+        <h2>Two databases, <span class="gold">kept separate</span></h2>
+        <p class="db-status">Your list and your opponent's list live in separate slots and never overwrite each other. Solo play uses <b>your</b> list. When you host, puzzles for the guest are drawn only from the <b>opponent</b> slot you choose on the right.</p>
+        <div class="db-grid">
+          <div class="db-card">
+            <h3><span>Slot A — for you</span>My database</h3>
+            <p>Used when you play solo on this device. Loading a file here never changes the opponent's slot.</p>
+            <p class="db-status" id="dbStatus">Loading the built-in list…</p>
+            <div class="db-actions">
+              <label class="file-label" for="quotesFile">Load my quotes file</label>
+              <input id="quotesFile" type="file" accept=".json,application/json" hidden aria-label="Choose your private quotes file" />
+            </div>
+          </div>
+          <div class="db-card opp">
+            <h3><span>Slot B — for the guest</span>Opponent's database (host picks)</h3>
+            <p>Only the host's choice here decides what the guest plays. The guest never receives this list — only one puzzle at a time.</p>
+            <label for="oppSource" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px;">Host: draw guest puzzles from</label>
+            <select id="oppSource" aria-label="Choose which database the guest plays from">
+              <option value="bundled">Built-in list (assets/quotes.json)</option>
+              <option value="mine">My database (Slot A)</option>
+              <option value="opponent">Separate opponent file (Slot B)</option>
+            </select>
+            <p class="db-status" id="oppDbStatus">Opponent slot: using the built-in list. Load a separate file below to give the guest their own list.</p>
+            <div class="db-actions">
+              <label class="file-label" for="quotesFileOpp" style="background:var(--purple);border-color:var(--purple);color:#fff;">Load opponent file</label>
+              <input id="quotesFileOpp" type="file" accept=".json,application/json" hidden aria-label="Choose a separate quotes file for the opponent" />
+              <button class="btn" type="button" id="useOppBtn">Use this for next puzzle</button>
+            </div>
+          </div>
+        </div>
+        <div class="db-actions" style="margin-top:12px;">
           <button class="btn purple" type="button" id="templateBtn">Download blank template</button>
         </div>
-        <p class="db-hint">The game reads <b>assets/quotes.json</b> automatically on startup and deals a puzzle right away — nothing to pick first. Want to play with a different list of your own? Load your private quotes file instead: it is read right here in the browser, kept only for this session, and never uploaded. In a two-phone game, the other phone receives only the current puzzle, not the list. The template is the shared format: anyone building a list in that same format (a partner, or their assistant) stays fully compatible.</p>
+        <p class="db-hint">Both slots use the same shared JSON format, so a partner's list stays compatible — just load theirs into Slot B and yours stays untouched in Slot A. Files are read in the browser only, kept for this session, and never uploaded.</p>
       </section>
 
-      <section class="scoreboard" aria-label="Players">
-        <div class="pcard active" id="card0">
-          <div class="avatar" aria-hidden="true">1</div>
+      <section class="scoreboard" aria-label="Host and guesser">
+        <div class="pcard" id="card0">
+          <div class="avatar" aria-hidden="true">H</div>
           <div class="who">
-            <input id="name0" value="Player 1" maxlength="18" aria-label="Player 1 name" />
-            <div class="tag" id="tag0">Guessing now</div>
+            <input id="name0" value="Host" maxlength="18" aria-label="Host name" />
+            <div class="tag" id="tag0">Host · Watching</div>
           </div>
-          <div class="wins"><div class="n" id="wins0">0</div><div class="w">Saved</div></div>
+          <div class="wins"><div class="n" id="wins0">0</div><div class="w">Mov claimed</div></div>
         </div>
-        <div class="vs" aria-hidden="true">VS</div>
-        <div class="pcard" id="card1">
-          <div class="avatar" aria-hidden="true">2</div>
+        <div class="vs" aria-hidden="true">HOSTS FOR</div>
+        <div class="pcard active" id="card1">
+          <div class="avatar" aria-hidden="true">G</div>
           <div class="who">
-            <input id="name1" value="Player 2" maxlength="18" aria-label="Player 2 name" />
-            <div class="tag" id="tag1">Waiting</div>
+            <input id="name1" value="Guesser" maxlength="18" aria-label="Guesser name" />
+            <div class="tag" id="tag1">Guessing now</div>
           </div>
           <div class="wins"><div class="n" id="wins1">0</div><div class="w">Saved</div></div>
         </div>
@@ -498,18 +544,17 @@
           </div>
 
           <div class="howto">
-            <b>How it plays:</b> Take turns on the same board. A <b>correct letter keeps your turn</b> — a
-            <b>miss costs Mov a limb and passes the turn</b>. First to complete the quote, or nail it with a solve, wins the round and saves Mov.
-            Six misses and Mov is down to a head with X&rsquo;d-out eyes.
-            Every lost limb comes with its own silly sound — a boing, a slide whistle, a squeak-pop, a sad trombone, a dramatic wail, and the final buzzer — and saving him earns a victory fanfare. The <b>Sound effects</b> button turns them off.
+            <b>How it plays:</b> One guesser, one watcher. The <b>host sets the puzzle</b> (round, mode and which database the guest plays from) and <b>watches the same board live</b> — the host's keyboard and solve box are locked. Only the <b>guest picks letters and solves</b>. A correct letter reveals it; a <b>miss costs Mov a limb</b>. Complete the quote or nail the solve to save Mov. Six misses and Mov is down to a head with X&rsquo;d-out eyes.
+            Every lost limb comes with its own silly sound — a boing, a slide whistle, a squeak-pop, a sad trombone, a dramatic wail, and the final buzzer — and saving him earns a victory fanfare. The <b>Sound effects</b> button turns them off. Playing solo on one device? You're the guesser.
             <span class="gold">Vowelless mode:</span> the vowels A·E·I·O·U are locked out of the keyboard and stay hidden on the board — read the consonants, then win it with a solve.
             <br /><b>Pimpification:</b> save Mov and he gets crowned — gold crown, chain already on. That&rsquo;s a Pimpire rescue.
           </div>
+          <div class="role-note" id="roleNote"><b>Your role: Guesser (solo).</b> Pick letters and solve to save Mov. Create a room above to become the host and watch instead.</div>
 
           <details class="db-help">
             <summary>Quote database — the shared format for your private file</summary>
             <div class="db-body">
-              The game loads its quotes on startup from <b>assets/quotes.json</b>, the database file that sits beside the game, and deals the first puzzle automatically — no file picking needed to start playing. You can also keep your own list in a <b>quotes file</b> on your device and load it with <b>Load my quotes file</b> above to play with that list instead. A file you load is read in the browser only, for this session. A two-phone game sends only the puzzle being played to the other phone — never the list.
+              The game loads its built-in quotes on startup from <b>assets/quotes.json</b> and deals the first puzzle automatically. Databases are kept in <b>separate slots</b>: <b>Slot A (My database)</b> is for your solo play, <b>Slot B (Opponent file)</b> is a separate list the host can load for the guest. Loading one slot never overwrites the other. When hosting, use the <b>Opponent's database</b> picker to choose which slot the guest's puzzles come from — built-in, Slot A, or Slot B. A file you load is read in the browser only, for this session. A two-phone game sends only the puzzle being played to the guest — never any list.
               <pre>{
   "version": 1,
   "name": "Hangmov Quotes Database",
@@ -543,9 +588,36 @@
            parsed in the browser and kept in memory for this session only.
            QUOTES holds the plain quote strings the game picks from;
            QUOTE_DATA holds the full database entries (movie / year / difficulty). */
+        /* Separated databases — never mixed:
+           bundledDb = built-in list, myDb = Slot A (solo / host's own),
+           oppDb = Slot B (separate file for the guest). QUOTES/QUOTE_DATA
+           are kept as a live view of the SOLO list for board helpers. */
+        var bundledDb = null;
+        var myDb = null;
+        var oppDb = null;
+        var oppSource = "bundled"; /* bundled | mine | opponent */
         var QUOTES = [];
         var QUOTE_DATA = [];
         var quotesReady = false;
+        function dbToQuotes(db){ return db ? db.map(function(e){ return e.quote; }) : []; }
+        function syncSoloView(){
+          var solo = myDb || bundledDb;
+          QUOTE_DATA = solo || [];
+          QUOTES = dbToQuotes(solo);
+          quotesReady = !!solo && solo.length > 0;
+        }
+        function activeDbForRound(){
+          if (net && net.role === "host"){
+            if (oppSource === "mine") return { data: myDb || bundledDb, label: "My database (Slot A)" };
+            if (oppSource === "opponent" && oppDb) return { data: oppDb, label: "Opponent file (Slot B)" };
+            return { data: bundledDb, label: "Built-in list" };
+          }
+          return { data: myDb || bundledDb, label: myDb ? "My database (Slot A)" : "Built-in list" };
+        }
+        function activeQuotesReady(){
+          var a = activeDbForRound();
+          return !!(a.data && a.data.length);
+        }
         var VOWELS = {A:1,E:1,I:1,O:1,U:1};
         var MAX_WRONG = 6;
 
@@ -575,11 +647,12 @@
           guessed: {},
           wrong: 0,
           wrongLetters: [],
-          turn: 0,
-          wins: [0,0],
+          turn: 1, /* always the guesser (index 1) — host never guesses */
+          wins: [0,0], /* [0]=Mov claimed on a loss, [1]=guesser saves */
           round: 1,
           over: false,
-          winner: -1
+          winner: -1,
+          dbLabel: ""
         };
 
         var el = function(id){ return document.getElementById(id); };
@@ -712,7 +785,7 @@
             guessed: state.guessed, wrong: state.wrong,
             wrongLetters: state.wrongLetters, turn: state.turn,
             wins: state.wins, round: state.round,
-            over: state.over, winner: state.winner, mode: state.mode,
+            over: state.over, winner: state.winner, mode: state.mode, dbLabel: state.dbLabel,
             names: [el("name0").value, el("name1").value],
             banner: net.lastBanner
           };
@@ -739,7 +812,8 @@
           state.wrong = s.wrong || 0;
           state.wrongLetters = (Array.isArray(s.wrongLetters) ? s.wrongLetters : [])
             .filter(function(c){ return /^[A-Z]$/.test(c); });
-          state.turn = s.turn === 1 ? 1 : 0;
+          state.turn = 1;
+          state.dbLabel = String(s.dbLabel || "");
           state.wins = s.wins || [0,0]; state.round = s.round;
           state.over = !!s.over; state.winner = (typeof s.winner === "number") ? s.winner : -1;
           if (s.mode && s.mode !== state.mode){
@@ -775,9 +849,12 @@
           }
           net.applyingRemote = false;
         }
-        function myTurnOnline(){
-          return !net.online || state.turn === net.myIdx;
+        function isSpectatorHost(){ return net.online && net.role === "host"; }
+        function canGuess(){
+          /* Solo: yes. Online guest: yes. Online host: never — host only watches. */
+          return !net.online || net.role === "guest";
         }
+        function myTurnOnline(){ return canGuess(); }
 
         function escapeHtml(s){
           return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -785,7 +862,7 @@
         }
         function playerName(i){
           var v = el("name"+i).value.trim();
-          return escapeHtml(v || ("Player " + (i+1)));
+          return escapeHtml(v || (i === 0 ? "Host" : "Guesser"));
         }
         /* Banner HTML received from a peer is never trusted raw: escape everything,
            then allow back only the <b> tags our own banner templates use. */
@@ -800,8 +877,14 @@
 
         /* ---------- Quote database (private file, loaded by the player) ---------- */
         function quoteEntryFor(text){
-          for (var i = 0; i < QUOTE_DATA.length; i++){
-            if (QUOTE_DATA[i].quote === text) return QUOTE_DATA[i];
+          /* Look in every separated slot (for the end-of-round movie credit)
+             without ever merging the slots themselves. */
+          var pools = [activeDbForRound().data, myDb, oppDb, bundledDb];
+          for (var p = 0; p < pools.length; p++){
+            var pool = pools[p]; if (!pool) continue;
+            for (var i = 0; i < pool.length; i++){
+              if (pool[i].quote === text) return pool[i];
+            }
           }
           return null;
         }
@@ -811,9 +894,25 @@
           s.textContent = text;
           s.className = "db-status" + (kind ? " " + kind : "");
         }
-        /* Accepts the shared database format: an object with a "quotes"
-           array, or a plain array. Returns true when at least one usable
-           quote was found. */
+        function setOppDbStatus(text, kind){
+          var s = el("oppDbStatus");
+          if (!s) return;
+          s.textContent = text;
+          s.className = "db-status" + (kind ? " " + kind : "");
+        }
+        function refreshOppStatus(){
+          if (oppSource === "mine"){
+            setOppDbStatus("Opponent slot: guest puzzles come from My database (Slot A) — " + (myDb ? myDb.length : (bundledDb ? bundledDb.length : 0)) + " quote(s). Slot B file stays separate and untouched.", "live");
+          } else if (oppSource === "opponent"){
+            if (oppDb) setOppDbStatus("Opponent slot: guest puzzles come from the separate opponent file (Slot B) — " + oppDb.length + " quote(s). Your Slot A list is untouched.", "live");
+            else setOppDbStatus("Opponent slot: you picked the separate opponent file, but none is loaded yet — load one below, or puzzles fall back to the built-in list until you do.", "err");
+          } else {
+            setOppDbStatus("Opponent slot: guest puzzles come from the built-in list" + (bundledDb ? " — " + bundledDb.length + " quote(s)" : "") + ". Slot A and Slot B stay separate.", oppDb || myDb ? "live" : "");
+          }
+        }
+        /* Pure parser: returns a parsed array or null. It never writes to
+           any slot — callers assign the result to exactly one slot, which
+           is what keeps the databases from mixing. */
         function parseQuotesData(data){
           var list = Array.isArray(data) ? data
             : (data && Array.isArray(data.quotes) ? data.quotes : []);
@@ -830,11 +929,7 @@
             text = text.trim().toUpperCase();
             if (text) parsed.push({ quote: text, movie: movie, year: year, difficulty: difficulty });
           });
-          if (!parsed.length) return false;
-          QUOTE_DATA = parsed;
-          QUOTES = parsed.map(function(e){ return e.quote; });
-          quotesReady = true;
-          return true;
+          return parsed.length ? parsed : null;
         }
         /* Startup: fetch the quote list from data:application/json;base64,eyJhYm91dCI6IlRoZSBnYW1lIGxvYWRzIHRoaXMgZmlsZSBhdXRvbWF0aWNhbGx5IG9uIHN0YXJ0dXAgYW5kIGRlYWxzIHRoZSBmaXJzdCBwdXp6bGUgcmlnaHQgYXdheSDigJQgbm8gZmlsZSBwaWNraW5nIG5lZWRlZC4gQWRkIHlvdXIgb3duIGVudHJpZXMgdG8gdGhlIHF1b3RlcyBhcnJheSB0byBncm93IHRoZSBsaXN0LCBvciBsb2FkIGEgZGlmZmVyZW50IHByaXZhdGUgcXVvdGVzIGZpbGUgaW5zaWRlIHRoZSBnYW1lIHRvIHBsYXkgd2l0aCB0aGF0IGxpc3QgaW5zdGVhZC4gVG8gc3RheSBjb21wYXRpYmxlLCBldmVyeSBkYXRhYmFzZSBtdXN0IHVzZSB0aGlzIGV4YWN0IHNhbWUgZm9ybWF0OiBhIHRvcC1sZXZlbCBvYmplY3Qgd2l0aCBhICdxdW90ZXMnIGFycmF5LCBhbmQgZWFjaCBlbnRyeSBhbiBvYmplY3Qgd2l0aCB0aGUgZmllbGRzIGJlbG93LiIsImV4YW1wbGVfZW50cnkiOnsiZGlmZmljdWx0eSI6Im1lZGl1bSIsIm1vdmllIjoiIiwicXVvdGUiOiJZT1VSIFFVT1RFIEdPRVMgSEVSRS4iLCJ5ZWFyIjpudWxsfSwiZmllbGRzIjp7ImRpZmZpY3VsdHkiOiJPcHRpb25hbC4gT25lIG9mOiBlYXN5LCBtZWRpdW0sIGhhcmQuIE5vdGU6IGluIGhhbmdtYW4gU0hPUlRFUiBxdW90ZXMgYXJlIEhBUkRFUiAoZmV3ZXIgbGV0dGVycyB0byBoaXQsIGxlc3MgY29udGV4dCksIGFuZCBMT05HRVIgcXVvdGVzIGFyZSBFQVNJRVIgKG1vcmUgY2hhbmNlcyBmb3IgbGV0dGVycyB0byBsYW5kKS4gUmF0ZSBieSBsZW5ndGggYW5kIGZhbWlsaWFyaXR5LCBub3QgbGVuZ3RoIGFsb25lLiIsIm1vdmllIjoiT3B0aW9uYWwuIFRoZSBmaWxtIHRoZSBxdW90ZSBpcyBmcm9tLiBMZWF2ZSBhcyBhbiBlbXB0eSBzdHJpbmcgaWYgdW5rbm93bi4gU2hvd24gb25seSBhZnRlciBhIHJvdW5kIGVuZHMsIG5ldmVyIGR1cmluZyBwbGF5LiIsInF1b3RlIjoiUkVRVUlSRUQuIFRoZSBmdWxsIHF1b3RlIHRleHQsIGV4YWN0bHkgYXMgaXQgc2hvdWxkIGFwcGVhciBvbiB0aGUgYm9hcmQuIFB1bmN0dWF0aW9uIGlzIHNob3duIGF1dG9tYXRpY2FsbHk7IG9ubHkgQS1aIGxldHRlcnMgYXJlIGd1ZXNzZWQuIiwieWVhciI6Ik9wdGlvbmFsLiBUaGUgZmlsbSdzIHJlbGVhc2UgeWVhciBhcyBhIG51bWJlciwgb3IgbnVsbCBpZiB1bmtub3duLiJ9LCJuYW1lIjoiSGFuZ21vdiBRdW90ZXMgRGF0YWJhc2UiLCJxdW90ZXMiOlt7ImRpZmZpY3VsdHkiOiJoYXJkIiwibW92aWUiOiIiLCJxdW90ZSI6IlRha2UgaXQhIFRha2UgdGhlIGxlZyEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJlYXN5IiwibW92aWUiOiIiLCJxdW90ZSI6IldoYXQ/IFlvdSB3ZW50IG92ZXIgbXkgaGVsbWV0PyIsInllYXIiOm51bGx9LHsiZGlmZmljdWx0eSI6Im1lZGl1bSIsIm1vdmllIjoiIiwicXVvdGUiOiJTdG9wIGZpZGdldGluZywgd29ybSEiLCJ5ZWFyIjpudWxsfV0sInZlcnNpb24iOjF9 beside
            the game (falling back to quotes.json). When it loads, the
@@ -846,40 +941,76 @@
             return fetch(paths[i], { cache: "no-cache" }).then(function(r){
               if (!r.ok) throw new Error("not found");
               return r.json();
-            }).then(function(data){ return parseQuotesData(data); })
-              .catch(function(){ return tryPath(i + 1); });
+            }).then(function(data){
+              var parsed = parseQuotesData(data);
+              if (parsed) bundledDb = parsed;
+              syncSoloView();
+              return !!parsed;
+            }).catch(function(){ return tryPath(i + 1); });
           }
           return tryPath(0);
         }
-        function loadQuotesFile(file){
+        function readQuotesFile(file, onOk, onErr){
           if (!file) return;
           var reader = new FileReader();
           reader.onload = function(){
             var data;
             try { data = JSON.parse(String(reader.result || "")); }
-            catch (e) {
-              setDbStatus("That file could not be read as a quotes file — check it is a valid .json file in the shared format and try again.", "err");
-              return;
-            }
-            if (!parseQuotesData(data)){
-              setDbStatus("That file loaded, but it has no quotes in it yet — add entries under \"quotes\" in the shared format and load it again.", "err");
-              return;
-            }
-            state.lastQuoteIdx = -1;
-            setDbStatus("Quote list loaded privately from this device: " + QUOTES.length + " quote" + (QUOTES.length === 1 ? "" : "s") + " ready. It stays on this device — only the puzzle being played is ever shared.", "live");
-            /* A guest mid-game keeps the host's board; everyone else deals. */
-            if (net.role === "guest" && state.quote){ renderAll(); return; }
-            if (net.role === "host"){ state.round = state.quote ? state.round : 1; }
-            newRound();
+            catch (e) { onErr("not-json"); return; }
+            var parsed = parseQuotesData(data);
+            if (!parsed){ onErr("empty"); return; }
+            onOk(parsed);
           };
-          reader.onerror = function(){
-            setDbStatus("That file could not be read — try again.", "err");
-          };
+          reader.onerror = function(){ onErr("read"); };
           reader.readAsText(file);
+        }
+        /* Slot A loader — writes ONLY to myDb. */
+        function loadQuotesFile(file){
+          readQuotesFile(file, function(parsed){
+            myDb = parsed; syncSoloView(); state.lastQuoteIdx = -1;
+            setDbStatus("My database (Slot A) loaded: " + parsed.length + " quote" + (parsed.length === 1 ? "" : "s") + " ready for solo play. Opponent slot (Slot B) was not touched.", "live");
+            refreshOppStatus();
+            if (net.role === "guest" && state.quote){ renderAll(); return; }
+            if (net.role === "host"){
+              /* Host's own list only affects guest puzzles if host chose Slot A for them */
+              if (oppSource === "mine") newRound(); else renderAll();
+              return;
+            }
+            newRound();
+          }, function(kind){
+            setDbStatus(kind === "empty" ? "That file has no quotes yet — add entries under \"quotes\" and load it again." : "That file could not be read as a valid quotes .json file — check the format and try again.", "err");
+          });
+        }
+        /* Slot B loader — writes ONLY to oppDb, and selects it for the guest. */
+        function loadOppQuotesFile(file){
+          readQuotesFile(file, function(parsed){
+            oppDb = parsed; oppSource = "opponent";
+            var sel = el("oppSource"); if (sel) sel.value = "opponent";
+            refreshOppStatus();
+            setOppDbStatus("Opponent file (Slot B) loaded: " + parsed.length + " quote" + (parsed.length === 1 ? "" : "s") + " ready for the guest. Your Slot A list (" + (myDb ? myDb.length + " quotes" : "built-in") + ") was not touched.", "live");
+            if (net.role === "host" && net.online) newRound();
+          }, function(kind){
+            setOppDbStatus(kind === "empty" ? "That opponent file has no quotes yet — add entries under \"quotes\" and load it again." : "That opponent file could not be read as a valid quotes .json file.", "err");
+          });
         }
         el("quotesFile").addEventListener("change", function(ev){
           loadQuotesFile(ev.target.files && ev.target.files[0]);
           ev.target.value = "";
+        });
+        el("quotesFileOpp").addEventListener("change", function(ev){
+          loadOppQuotesFile(ev.target.files && ev.target.files[0]);
+          ev.target.value = "";
+        });
+        el("oppSource").addEventListener("change", function(){
+          oppSource = this.value;
+          refreshOppStatus();
+          if (net.role === "host" && net.online) newRound();
+        });
+        el("useOppBtn").addEventListener("click", function(){
+          if (net.role === "guest"){ setOppDbStatus("You're the guest — the host picks your database. Your choice here only affects games you host.", "err"); return; }
+          refreshOppStatus();
+          if (net.role === "host") newRound();
+          else setOppDbStatus("Saved for hosting: when you create a room, guest puzzles will come from " + (oppSource === "mine" ? "My database (Slot A)" : oppSource === "opponent" ? "the opponent file (Slot B)" : "the built-in list") + ".", "live");
         });
         el("templateBtn").addEventListener("click", function(){
           var template = {
@@ -987,7 +1118,7 @@
             boardEl.appendChild(w);
           });
           var letters = state.quote.split("").filter(isLetter).length;
-          var info = state.quote ? (letters + " letters · " + words.length + " words") : "No puzzle loaded yet";
+          var info = state.quote ? (letters + " letters · " + words.length + " words" + (state.dbLabel ? " · From: " + state.dbLabel : "")) : "No puzzle loaded yet";
           if (state.over){
             var entry = quoteEntryFor(state.quote);
             if (entry && entry.movie){
@@ -1007,13 +1138,20 @@
         }
 
         function renderPlayers(){
-          for (var i = 0; i < 2; i++){
-            var active = !state.over && state.turn === i;
-            el("card"+i).classList.toggle("active", active);
-            el("tag"+i).textContent = state.over
-              ? (state.winner === i ? "Saved Mov ♛" : "Round over")
-              : (active ? "Guessing now" : "Waiting");
-            el("wins"+i).textContent = state.wins[i];
+          /* Host (0) is never the active guesser; Guesser (1) is active in play. */
+          el("card0").classList.toggle("active", false);
+          el("card1").classList.toggle("active", !state.over && !!state.quote);
+          el("tag0").textContent = state.over ? "Host · Round over" : "Host · Watching";
+          el("tag1").textContent = state.over
+            ? (state.winner === 1 ? "Saved Mov ♛" : "Round over")
+            : "Guessing now";
+          el("wins0").textContent = state.wins[0];
+          el("wins1").textContent = state.wins[1];
+          var note = el("roleNote");
+          if (note){
+            if (isSpectatorHost()) note.innerHTML = "<b>Your role: Host — watching.</b> You set the round, mode and opponent database. Only <b>" + playerName(1) + "</b> can pick letters or solve on their phone.";
+            else if (net.online && net.role === "guest") note.innerHTML = "<b>Your role: Guesser.</b> You're the only one who can pick letters or solve. The host is watching this same board live and chose the database this puzzle came from" + (state.dbLabel ? " (" + escapeHtml(state.dbLabel) + ")" : "") + ".";
+            else note.innerHTML = "<b>Your role: Guesser (solo).</b> Pick letters and solve to save Mov. Create a room above to become the host and watch instead.";
           }
         }
 
@@ -1025,7 +1163,7 @@
         }
 
         function turnBanner(prefix){
-          setBanner(prefix + " <b>" + playerName(state.turn) + "</b>, you're up — pick a letter.", "");
+          setBanner(prefix + " <b>" + playerName(1) + "</b> is guessing — pick a letter. <b>" + playerName(0) + "</b> is watching.", "");
         }
 
         /* ---------- Keyboard ---------- */
@@ -1053,13 +1191,22 @@
               keys[i].classList.add(state.quote.indexOf(ch) >= 0 ? "hit" : "miss");
             }
             if (state.over || !state.quote) keys[i].disabled = true;
-            if (net.online && state.turn !== net.myIdx) keys[i].disabled = true;
+            if (!canGuess()) keys[i].disabled = true;
           }
         }
 
         function renderAll(){
           renderBoard(); renderKeyboard(); renderWrong(); renderPlayers(); renderMov();
-          el("solveInput").disabled = !state.quote || state.over || (net.online && state.turn !== net.myIdx);
+          el("solveInput").disabled = !state.quote || state.over || !canGuess();
+          var isGuest = net.role === "guest";
+          var isHost = net.role === "host";
+          el("newRoundBtn").disabled = isGuest;
+          el("newRoundBtn").textContent = isHost ? "New quote (host)" : isGuest ? "New quote — host deals" : "New quote";
+          el("resetBtn").disabled = isGuest;
+          el("modeRegular").disabled = isGuest;
+          el("modeVowelless").disabled = isGuest;
+          var oppSel = el("oppSource"); if (oppSel) oppSel.disabled = isGuest;
+          var useOpp = el("useOppBtn"); if (useOpp) useOpp.disabled = isGuest;
           broadcast();
         }
 
@@ -1078,25 +1225,27 @@
         }
 
         function winRound(){
-          state.over = true; state.winner = state.turn;
-          state.wins[state.turn]++;
+          state.over = true; state.winner = 1;
+          state.wins[1]++;
           state.wrong = 0; // Mov restored
           playFanfare();
           renderAll();
-          setBanner("<b>" + playerName(state.winner) + " SAVES MOV!</b> The quote was &ldquo;" +
-            state.quote + "&rdquo; — Mov is whole again, crowned and grateful. Hit <b>New quote</b> for the next round.", "good");
+          setBanner("<b>" + playerName(1) + " SAVES MOV!</b> The quote was &ldquo;" +
+            state.quote + "&rdquo; — Mov is whole again, crowned and grateful. " + (isSpectatorHost() ? "Host: hit <b>New quote</b> to deal the next one." : "Hit <b>New quote</b> for the next round."), "good");
         }
         function loseRound(){
           state.over = true; state.winner = -1;
+          state.wins[0]++;
           playLimbSound(6);
           renderAll();
           setBanner("<b>Mov is gone.</b> The quote was &ldquo;" + state.quote +
-            "&rdquo;. Nobody saved him this time. Hit <b>New quote</b> and run it back.", "bad");
+            "&rdquo;. The guesser couldn't save him this time. " + (isSpectatorHost() ? "Host: hit <b>New quote</b> and run it back." : "Hit <b>New quote</b> and run it back."), "bad");
         }
         function registerMiss(){
           state.wrong++;
           if (state.wrong >= MAX_WRONG){ loseRound(); return true; }
-          state.turn = 1 - state.turn;
+          /* No turn pass — the same sole guesser keeps guessing. */
+          state.turn = 1;
           return false;
         }
 
@@ -1105,42 +1254,41 @@
           if (!state.quote || state.over || state.guessed[ch]) return;
           if (state.mode === "vowelless" && VOWELS[ch]) return;
           if (net.online && !net.applyingRemote){
-            if (state.turn !== net.myIdx){
-              setBanner("Hold up — it's <b>" + playerName(state.turn) + "</b>'s turn. Your phone will light up when you're up.", "");
+            if (isSpectatorHost()){
+              setBanner("You're the <b>host</b> — you watch this puzzle, you don't guess it. Only <b>" + playerName(1) + "</b> can pick letters, on their phone.", "");
               return;
             }
             if (net.role === "guest"){ sendAction({ type: "guess", ch: ch }); return; }
           }
           state.guessed[ch] = true;
-          var who = playerName(state.turn);
+          var who = playerName(1);
           if (state.quote.indexOf(ch) >= 0){
             if (allRevealed()){ winRound(); return; }
             renderAll();
             if (state.mode === "vowelless" && allConsonantsRevealed()){
               setBanner("<b>" + who + "</b> — that's every consonant on the board. The vowels stay hidden in Vowelless mode, so <b>solve the quote</b> to win it.", "");
             } else {
-              setBanner("<b>" + who + "</b> — <b>" + ch + "</b> is in there. Nice. Guess again, your turn holds.", "good");
+              setBanner("<b>" + who + "</b> — <b>" + ch + "</b> is in there. Nice. Keep guessing.", "good");
             }
           } else {
             state.wrongLetters.push(ch);
             if (registerMiss()) return;
             playLimbSound(state.wrong);
             renderAll();
-            setBanner("<b>" + who + "</b> — no <b>" + ch + "</b>. Mov loses a piece and stares right at where it was. <b>" +
-              playerName(state.turn) + "</b>, you're up.", "bad");
+            setBanner("<b>" + who + "</b> — no <b>" + ch + "</b>. Mov loses a piece. Keep going, <b>" + who + "</b> — you're still the guesser.", "bad");
           }
         }
 
         function attemptSolve(val){
           if (!state.quote || state.over || !val) return;
           if (net.online && !net.applyingRemote){
-            if (state.turn !== net.myIdx){
-              setBanner("Hold up — it's <b>" + playerName(state.turn) + "</b>'s turn. Solves count only on your turn.", "");
+            if (isSpectatorHost()){
+              setBanner("You're the <b>host</b> — solves are the guesser's job. Sit back and watch Mov sweat.", "");
               return;
             }
             if (net.role === "guest"){ sendAction({ type: "solve", text: val }); return; }
           }
-          var who = playerName(state.turn);
+          var who = playerName(1);
           if (normalize(val) === normalize(state.quote)){
             el("solveInput").value = "";
             winRound();
@@ -1149,8 +1297,7 @@
             if (registerMiss()) return;
             playLimbSound(state.wrong);
             renderAll();
-            setBanner("<b>" + who + "</b> — that solve ain't it. Mov pays for it with a piece. <b>" +
-              playerName(state.turn) + "</b>, you're up.", "bad");
+            setBanner("<b>" + who + "</b> — that solve ain't it. Mov pays for it with a piece. Keep guessing, <b>" + who + "</b>.", "bad");
           }
         }
 
@@ -1162,16 +1309,24 @@
         });
 
         function newRound(){
-          if (!quotesReady || !QUOTES.length){
+          var active = activeDbForRound();
+          var pool = active.data;
+          /* Host fallback: if Slot B was chosen but not loaded, use built-in rather than mixing in Slot A */
+          if (net.role === "host" && oppSource === "opponent" && !oppDb) pool = bundledDb;
+          if (!pool || !pool.length){
             renderAll();
-            setBanner("No quote list loaded yet — tap <b>Load my quotes file</b> above and pick your private quotes file from this device to deal the first puzzle.", "");
+            setBanner(net.role === "host"
+              ? "No quotes in the opponent database you picked — load that file above or choose a different source for the guest, then deal again."
+              : "No quote list loaded yet — load a quotes file above to deal the first puzzle.", "");
             return;
           }
+          var poolQuotes = dbToQuotes(pool);
           var idx;
-          do { idx = Math.floor(Math.random() * QUOTES.length); }
-          while (QUOTES.length > 1 && idx === state.lastQuoteIdx);
+          do { idx = Math.floor(Math.random() * poolQuotes.length); }
+          while (poolQuotes.length > 1 && idx === state.lastQuoteIdx);
           state.lastQuoteIdx = idx;
-          state.quote = QUOTES[idx];
+          state.dbLabel = (net.role === "host" && oppSource === "opponent" && !oppDb) ? "Built-in list (Slot B not loaded yet)" : active.label;
+          state.quote = poolQuotes[idx];
           state.guessed = {}; state.wrong = 0; state.wrongLetters = [];
           state.over = false; state.winner = -1;
           el("solveInput").value = "";
@@ -1193,23 +1348,23 @@
           newRound();
         }
         function doReset(){
-          state.wins = [0,0]; state.round = 1; state.turn = 0; newRound();
-          setBanner("Scores wiped clean. <b>" + playerName(0) + "</b> opens the new game.", "");
+          state.wins = [0,0]; state.round = 1; state.turn = 1; newRound();
+          setBanner("Scores wiped clean. New game — <b>" + playerName(1) + "</b> guesses, <b>" + playerName(0) + "</b> hosts and watches.", "");
         }
         el("modeRegular").addEventListener("click", function(){
-          if (net.role === "guest"){ sendAction({ type: "mode", mode: "regular" }); return; }
+          if (net.role === "guest"){ setBanner("Mode is the <b>host's</b> call — the host sets the challenge, you solve it.", ""); return; }
           setMode("regular");
         });
         el("modeVowelless").addEventListener("click", function(){
-          if (net.role === "guest"){ sendAction({ type: "mode", mode: "vowelless" }); return; }
+          if (net.role === "guest"){ setBanner("Mode is the <b>host's</b> call — the host sets the challenge, you solve it.", ""); return; }
           setMode("vowelless");
         });
         el("newRoundBtn").addEventListener("click", function(){
-          if (net.role === "guest"){ sendAction({ type: "newRound" }); return; }
+          if (net.role === "guest"){ setBanner("The <b>host</b> deals the next quote — sit tight, watcher is in control.", ""); return; }
           state.round++; newRound();
         });
         el("resetBtn").addEventListener("click", function(){
-          if (net.role === "guest"){ sendAction({ type: "reset" }); return; }
+          if (net.role === "guest"){ setBanner("Reset is the <b>host's</b> call.", ""); return; }
           doReset();
         });
         /* Sound is a per-phone preference — never synced, never sent. */
@@ -1254,22 +1409,24 @@
           net.online = false; net.role = ""; net.myIdx = -1; net.code = "";
         }
         function leaveRoom(silent){
+          var wasHost = net.role === "host";
           teardownPeer();
           roomUI(false);
-          if (!silent) setOnlineStatus("You left the room. You're back to pass-and-play on this device.", "");
+          if (!silent) setOnlineStatus("You left the room. You're back to solo guessing on this device.", "");
           renderAll();
+          if (!wasHost && !state.quote) newRound();
         }
         function hostHandleAction(msg){
           if (!msg || typeof msg !== "object") return;
           net.applyingRemote = true;
           try {
-            if (msg.type === "guess" && typeof msg.ch === "string" && state.turn === 1) guess(msg.ch.toUpperCase());
-            else if (msg.type === "solve" && state.turn === 1) attemptSolve(String(msg.text || "").trim());
-            else if (msg.type === "newRound"){ state.round++; newRound(); }
-            else if (msg.type === "mode") setMode(msg.mode === "vowelless" ? "vowelless" : "regular");
-            else if (msg.type === "reset") doReset();
+            /* Guest is the ONLY sender allowed to guess/solve. Setup actions
+               (newRound / mode / reset / database) are host-only and are
+               deliberately ignored if a guest sends them. */
+            if (msg.type === "guess" && typeof msg.ch === "string") guess(msg.ch.toUpperCase());
+            else if (msg.type === "solve") attemptSolve(String(msg.text || "").trim());
             else if (msg.type === "name" || msg.type === "hello"){
-              el("name1").value = String(msg.name || "Player 2").slice(0, 18);
+              el("name1").value = String(msg.name || "Guesser").slice(0, 18);
               renderPlayers(); broadcast();
             }
           } finally { net.applyingRemote = false; }
@@ -1284,7 +1441,7 @@
             if (!net.online) return;
             net.conn = null;
             setOnlineStatus(isHost
-              ? "Player 2's phone disconnected. The room is still open — they can rejoin with the same code."
+              ? "The guest's phone disconnected. The room is still open — they can rejoin with the same code and keep guessing."
               : "The host's phone disconnected. Leave the room and join again once they're back.", "err");
           });
         }
@@ -1302,13 +1459,14 @@
             net.online = true;
             el("roomCode").textContent = net.code;
             roomUI(true);
-            setOnlineStatus("Room " + net.code + " is live! Read the code to Player 2 — on their phone they open this same page, type the code, and tap Join room. Waiting for them to connect…", "live");
-            renderAll();
+            setOnlineStatus("Room " + net.code + " is live — you're the host and watcher. Pick the opponent database above, read the code to the guest, and they'll do all the guessing. Waiting for them to connect…", "live");
+            /* Deal from the opponent slot the host picked, so the guest's first puzzle uses it */
+            newRound();
           });
           peer.on("connection", function(conn){
             conn.on("open", function(){
               wireConn(conn, true);
-              setOnlineStatus("Player 2 is connected — you're playing live! You're Player 1 and you open the guessing.", "live");
+              setOnlineStatus("Guest connected — you're hosting and watching live! They do all the guessing; you deal new quotes, set the mode, and control the opponent database.", "live");
               broadcast();
             });
           });
@@ -1340,14 +1498,14 @@
               net.online = true;
               wireConn(conn, false);
               roomUI(true);
-              setOnlineStatus("You're in room " + code + " — playing live as Player 2! Player 1 opens the guessing; your keyboard lights up on your turn.", "live");
+              setOnlineStatus("You're in room " + code + " — you're the guesser! Every letter and solve is yours; the host is watching the same board live and chose the database this puzzle came from.", "live");
               sendAction({ type: "hello", name: el("name1").value });
               renderAll();
             });
           });
           peer.on("error", function(err){
             if (err && err.type === "peer-unavailable"){
-              setOnlineStatus("No room found with code " + code + ". Make sure Player 1 has created the room and the code is exact.", "err");
+              setOnlineStatus("No room found with code " + code + ". Make sure the host has created the room and the code is exact.", "err");
             } else {
               setOnlineStatus("Connection problem (" + (err && err.type ? err.type : "unknown") + "). Check your internet and try again.", "err");
             }
@@ -1371,16 +1529,16 @@
         buildKeyboard();
         renderAll();
         setBanner("Loading the quote list — first puzzle coming right up.", "");
+        refreshOppStatus();
         loadBundledQuotes().then(function(loaded){
           if (loaded){
-            setDbStatus("Quote list ready: " + QUOTES.length + " quote" + (QUOTES.length === 1 ? "" : "s") + " loaded from the database file beside the game.", "live");
-            /* A guest who already received a board from the host keeps it —
-               only start a fresh round when no quote is on the board yet. */
+            setDbStatus("Built-in list ready: " + QUOTES.length + " quote" + (QUOTES.length === 1 ? "" : "s") + " in Slot A until you load your own file. Opponent slot stays separate.", "live");
+            refreshOppStatus();
             if (!state.quote) newRound();
             else renderAll();
           } else {
             renderAll();
-            setBanner("The quote list beside the game couldn&rsquo;t be loaded. Tap <b>Load my quotes file</b> above and pick a quotes file from this device to start.", "");
+            setBanner("The built-in quote list couldn&rsquo;t be loaded. Load a quotes file into Slot A above to start.", "");
           }
         });
       })();
