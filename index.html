@@ -355,6 +355,31 @@
       }
       .howto-lede{ font-size:18px !important; color:var(--ink) !important; }
 
+
+      .menu-head-actions{ gap:10px; flex-wrap:wrap; }
+      .single-btn{
+        border:1px solid var(--purple); background:var(--purple); color:#fff;
+        font:700 15px "Barlow",sans-serif; border-radius:999px; cursor:pointer; padding:10px 22px; min-height:3rem;
+        box-shadow:0 0 16px rgba(188,61,255,.35);
+      }
+      .single-btn:hover{ background:var(--purple-bright); border-color:var(--purple-bright); }
+      .menu-lede{ margin:18px 0 0; font-size:16px; color:var(--muted); line-height:1.55; max-width:640px; }
+      .menu-lede b{ color:var(--ink); }
+      .play-options-4{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:18px 0 0; }
+      @media (max-width:840px){ .play-options-4{ grid-template-columns:1fr; } }
+      .option-card.mixed{ border-color:#7a5a12; border-color:rgba(57,255,20,.35); background-image:radial-gradient(320px 140px at 15% 0%, rgba(57,255,20,.10), transparent 65%), radial-gradient(320px 140px at 85% 0%, rgba(188,61,255,.12), transparent 65%); }
+      .option-card.mixed .opt-tag{ color:#d9b8ff; }
+      .single-load{ margin-top:18px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; }
+      .single-load h2{ margin:0 0 4px; font-family:"Bebas Neue",sans-serif; font-weight:400; font-size:24px; letter-spacing:.05em; }
+      .single-load p{ color:var(--muted); font-size:14.5px; line-height:1.55; margin:0 0 6px; }
+      .host-db-picker{ margin-top:14px; border-top:1px solid var(--line); padding-top:12px; }
+      .host-db-picker label{ font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); display:block; margin-bottom:6px; }
+      .host-db-picker select{ width:100%; max-width:520px; background:var(--bg2); border:1px solid var(--line); border-radius:10px; color:var(--ink); font:600 14.5px "Barlow",sans-serif; padding:10px 12px; min-height:3rem; outline:none; }
+      .host-db-picker select:focus{ border-color:var(--purple); }
+      .template-download{ margin:14px 0; border:1px solid var(--neon-dim); background:rgba(57,255,20,.06); border-radius:10px; padding:14px 16px; }
+      .template-download p{ margin:0 0 10px; }
+      .download-link{ display:inline-flex; align-items:center; gap:8px; border:1px solid var(--neon); color:var(--neon-bright); background:transparent; font:700 15px "Barlow",sans-serif; border-radius:10px; padding:10px 18px; min-height:3rem; cursor:pointer; text-decoration:none; }
+      .download-link:hover{ background:var(--neon); color:#0a1403; }
       footer{ margin-top:26px; text-align:center; color:#5d5b6a; font-size:13px; letter-spacing:.06em; }
       footer .crown{ color:var(--neon); text-shadow:0 0 10px rgba(57,255,20,.6); }
 
@@ -375,37 +400,12 @@
           <p>The movie-quote hangman. <b>Save Mov — or watch him come apart.</b></p>
         </div>
         <div class="menu-head-actions">
+          <button class="single-btn" type="button" id="singlePlayerBtnMenu">Single Player</button>
           <button class="howto-btn" type="button" id="howToBtnMenu">How To Play</button>
         </div>
       </header>
 
-      <section class="play-options" aria-label="Choose how to play">
-        <div class="option-card king">
-          <span class="opt-tag">King's database</span>
-          <h2>Play the King</h2>
-          <p>Quotes dealt from the King's list — king-quotes.json.</p>
-          <p class="opt-count" id="kingCount">Loading the King's list…</p>
-          <button class="btn neon" type="button" id="playKingBtn">Start — King's quotes</button>
-        </div>
-        <div class="option-card queen">
-          <span class="opt-tag">Queen's database</span>
-          <h2>Play the Queen</h2>
-          <p>Quotes dealt from the Queen's list — queen-quotes.json.</p>
-          <p class="opt-count" id="queenCount">Loading the Queen's list…</p>
-          <button class="btn purple" type="button" id="playQueenBtn">Start — Queen's quotes</button>
-        </div>
-        <div class="option-card custom">
-          <span class="opt-tag">On-the-fly · No database</span>
-          <h2>Custom Quote</h2>
-          <p>Type any movie quote right now and play it straight away.</p>
-          <form class="custom-form" id="customForm">
-            <textarea id="customQuoteInput" rows="2" maxlength="140" placeholder="TYPE THE QUOTE HERE…" aria-label="Your custom quote"></textarea>
-            <input id="customMovieInput" type="text" maxlength="60" placeholder="Movie (optional — shown after the round)" aria-label="Movie for your custom quote (optional)" />
-            <p class="custom-status" id="customStatus"></p>
-            <button class="btn" type="submit" id="startCustomBtn" style="border-color:#256b42;">Start — Custom quote</button>
-          </form>
-        </div>
-      </section>
+      <p class="menu-lede">Two ways to play, nothing else crowding the page. <b>Single Player</b> is all yours on this device. <b>Two phones</b> below is for hosting and watching while someone else plays.</p>
 
       <section class="online-panel" aria-label="Online two-phone play">
         <h2>Two phones — <span class="neon">Host &amp; Player</span></h2>
@@ -421,13 +421,70 @@
           <input id="joinCode" type="text" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code to join" />
           <button class="btn" type="button" id="leaveBtn" hidden>Leave room</button>
         </form>
+        <div class="host-db-picker">
+          <label for="oppSource">Host: Player puzzles come from</label>
+          <select id="oppSource" aria-label="Choose which database the Player plays from in multiplayer">
+            <option value="bundled">King's built-in list (king-quotes.json)</option>
+            <option value="mine">King's database (king-quotes.json you loaded in Single Player)</option>
+            <option value="opponent">Queen's database (queen-quotes.json you loaded in Single Player)</option>
+          </select>
+          <p class="db-status" id="oppDbStatus" style="margin-top:8px;">Player puzzles come from the King's built-in list. In multiplayer each puzzle is picked at random from the one database you choose here — the lists are never mixed.</p>
+          <p class="online-hint">Multiplayer is random from the single database above, unless you deal a Custom Quote from Single Player while hosting. Load King / Queen files from the Single Player screen first if you want to host from them.</p>
+        </div>
+      </section>
+      </div><!-- /viewMenu -->
+
+      <!-- ================= SINGLE PLAYER VIEW ================= -->
+      <div id="viewSingle" hidden>
+      <div class="game-topbar">
+        <button class="back-btn" type="button" id="returnFromSingleBtn">← Return to Menu</button>
+        <span class="now-playing">Hangmov · <b>Single Player</b></span>
+        <span class="spacer"></span>
+        <button class="howto-btn" type="button" id="howToBtnSingle" style="padding:8px 16px;min-height:2.5rem;">How To</button>
+      </div>
+      <p style="color:var(--muted);font-size:15.5px;line-height:1.6;margin:6px 0 0;max-width:680px;">All single-player options live here. Every database pick below is <b style="color:var(--ink);">random</b> — no fixed order, and the last quote won't repeat straight away — so rounds stay unpredictable.</p>
+
+      <section class="play-options-4" aria-label="Single player options">
+        <div class="option-card king">
+          <span class="opt-tag">King's database only</span>
+          <h2>Play the King</h2>
+          <p>Random quotes from the King's list — king-quotes.json only.</p>
+          <p class="opt-count" id="kingCount">Loading the King's list…</p>
+          <button class="btn neon" type="button" id="playKingBtn">Start — King's quotes</button>
+        </div>
+        <div class="option-card queen">
+          <span class="opt-tag">Queen's database only</span>
+          <h2>Play the Queen</h2>
+          <p>Random quotes from the Queen's list — queen-quotes.json only.</p>
+          <p class="opt-count" id="queenCount">Loading the Queen's list…</p>
+          <button class="btn purple" type="button" id="playQueenBtn">Start — Queen's quotes</button>
+        </div>
+        <div class="option-card mixed">
+          <span class="opt-tag">Any database · King + Queen</span>
+          <h2>Play Any — Mixed</h2>
+          <p>Random quotes from <b style="color:var(--ink);">both</b> lists combined — King and Queen alike, in one shuffled pool.</p>
+          <p class="opt-count" id="mixedCount">Loading both lists…</p>
+          <button class="btn" type="button" id="playMixedBtn" style="border-color:var(--purple);">Start — Any database (mixed)</button>
+        </div>
+        <div class="option-card custom">
+          <span class="opt-tag">On-the-fly · No database</span>
+          <h2>Custom Quote</h2>
+          <p>Type any movie quote right now and play it straight away.</p>
+          <form class="custom-form" id="customForm">
+            <textarea id="customQuoteInput" rows="2" maxlength="140" placeholder="TYPE THE QUOTE HERE…" aria-label="Your custom quote"></textarea>
+            <input id="customMovieInput" type="text" maxlength="60" placeholder="Movie (optional — shown after the round)" aria-label="Movie for your custom quote (optional)" />
+            <p class="custom-status" id="customStatus"></p>
+            <button class="btn" type="submit" id="startCustomBtn" style="border-color:#256b42;">Start — Custom quote</button>
+          </form>
+        </div>
       </section>
 
-      <section class="db-panel" aria-label="Quote databases">
-        <h2>Quote databases, <span class="neon">kept separate</span></h2>
+      <section class="single-load" aria-label="Load your own quote files">
+        <h2>Load your own lists <span style="color:var(--muted);font-size:14px;font-family:Barlow,sans-serif;letter-spacing:0;">(optional, this session only)</span></h2>
+        <p>Files are read in your browser only and never uploaded. Loading one list never overwrites the other. Need the format? Download <b style="color:var(--ink);">quote-template.json</b> from the How To Play page.</p>
         <div class="db-grid">
           <div class="db-card">
-            <h3><span>King's file — king-quotes.json</span>King's database</h3>
+            <h3><span>King's file — king-quotes.json</span>King's list</h3>
             <p class="db-status" id="dbStatus">Loading the King's list…</p>
             <div class="db-actions">
               <label class="file-label" for="quotesFile">Load king-quotes.json</label>
@@ -435,27 +492,18 @@
             </div>
           </div>
           <div class="db-card opp">
-            <h3><span>Queen's file — queen-quotes.json</span>Queen's database (host picks)</h3>
-            <label for="oppSource" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px;">Host: draw Player puzzles from</label>
-            <select id="oppSource" aria-label="Choose which database the Player plays from">
-              <option value="bundled">King's built-in list (assets/king-quotes.json)</option>
-              <option value="mine">King's database (king-quotes.json)</option>
-              <option value="opponent">Queen's database (queen-quotes.json)</option>
-            </select>
-            <p class="db-status" id="oppDbStatus">Queen's slot: using the King's built-in list. Load queen-quotes.json below to give the Player the Queen's own list.</p>
+            <h3><span>Queen's file — queen-quotes.json</span>Queen's list</h3>
+            <p class="db-status" id="oppDbStatusSingle">Queen's slot: load queen-quotes.json to play her own list. Until then Queen-only play falls back to the King's list, and Mixed plays from the King alone.</p>
             <div class="db-actions">
               <label class="file-label" for="quotesFileOpp" style="background:var(--purple);border-color:var(--purple);color:#fff;">Load queen-quotes.json</label>
               <input id="quotesFileOpp" type="file" accept=".json,application/json" hidden aria-label="Choose the Queen's quotes file (queen-quotes.json)" />
-              <button class="btn" type="button" id="useOppBtn">Use this for next puzzle</button>
+              <button class="btn" type="button" id="useOppBtn">Use Queen's list for next puzzle</button>
             </div>
           </div>
         </div>
-        <div class="db-actions" style="margin-top:12px;">
-          <button class="btn purple" type="button" id="templateBtn">Download king-quotes.json template</button>
-          <button class="btn" type="button" id="templateBtnQueen">Download queen-quotes.json template</button>
-        </div>
       </section>
-      </div><!-- /viewMenu -->
+      </div><!-- /viewSingle -->
+
 
       <!-- ================= GAME VIEW ================= -->
       <div id="viewGame" hidden>
@@ -685,16 +733,19 @@
           <ul>
             <li><b>The Player</b> is the only person who picks letters and solves. Nobody else can guess.</li>
             <li><b>The Host</b> sets up the game — the round, the mode, and which database the Player's puzzles come from — and <b>watches the same board live</b>. The host's keyboard and solve box are locked; hosting is spectating, not playing.</li>
-            <li><b>Playing solo on one device?</b> Then you're the Player. Just pick King's quotes, Queen's quotes, or a custom quote from the menu and play.</li>
+            <li><b>Playing solo on one device?</b> Then you're the Player. Tap <b>Single Player</b> on the main page and pick King's quotes, Queen's quotes, Any — Mixed, or a custom quote.</li>
           </ul>
           <p>The scoreboard keeps two tallies: <b>Saved</b> (rounds the Player won) and <b>Mov claimed</b> (rounds Mov didn't survive). <b>Reset scores</b> wipes both and starts a fresh game — that's the host's call in a two-phone game.</p>
 
-          <h2>The three ways <span class="neon">to start</span></h2>
+          <h2>Ways <span class="neon">to start</span> — tap Single Player</h2>
+          <p>All solo options live behind the <b>Single Player</b> button on the main page — tap it to see them.</p>
           <ul>
-            <li><b>King's quotes</b> — puzzles are dealt at random from the King's database, king-quotes.json.</li>
-            <li><b>Queen's quotes</b> — puzzles are dealt at random from the Queen's database, queen-quotes.json. The two lists are kept completely separate and never mix.</li>
-            <li><b>Custom quote</b> — type any quote on the menu and it becomes the puzzle immediately, no database needed. Add the movie name if you like; it's only shown after the round ends, never during play. Hosting a two-phone game? Deal a custom quote and it goes straight to your Player's phone — perfect for a quote only you know.</li>
+            <li><b>King's quotes</b> — puzzles are picked <b>at random</b> from the King's database only, king-quotes.json.</li>
+            <li><b>Queen's quotes</b> — puzzles are picked <b>at random</b> from the Queen's database only, queen-quotes.json.</li>
+            <li><b>Any — Mixed (single player)</b> — puzzles are picked <b>at random from both databases combined</b> — King and Queen alike, in one pool.</li>
+            <li><b>Custom quote</b> — type any quote in Single Player and it becomes the puzzle immediately, no database needed. Add the movie name if you like; it's only shown after the round ends, never during play. Hosting a two-phone game? Deal a custom quote and it goes straight to your Player's phone — perfect for a quote only you know.</li>
           </ul>
+          <p><b>How random works:</b> every New Quote pick is a fresh random draw from the chosen pool (using <code>Math.random()</code>), with only the immediately previous quote held out so it can't repeat back-to-back. There's no fixed order and no cycling through the list. In <b>multiplayer</b>, the host's one chosen database is the pool — King <i>or</i> Queen, never mixed — unless the host deals a Custom Quote. In <b>single player</b>, King-only and Queen-only stay separate too; only <b>Any — Mixed</b> combines them.</p>
           <p>Once a game starts, the screen shows <b>only the game</b> — Mov, the board, the keyboard, and the controls. Tap <b>Return to Menu</b> at the top any time to go back and pick a different way to play.</p>
 
           <h2>Game <span class="neon">modes</span></h2>
@@ -706,7 +757,7 @@
 
           <h2>Two phones: <span class="purp">host &amp; player</span></h2>
           <ol>
-            <li>On the host's phone, open the menu and tap <b>Create a room — I'll host &amp; watch</b>. Pick which database the Player plays from in the Queen's database card (King's built-in list, King's, or Queen's).</li>
+            <li>On the host's phone, open the menu and tap <b>Create a room — I'll host &amp; watch</b>. Pick which database the Player plays from with the picker under the room buttons on the main page (King's built-in list, King's, or Queen's). Load King / Queen files first from the Single Player screen if you want to host from a loaded file.</li>
             <li>The host gets a <b>5-letter room code</b> — read it out to the Player.</li>
             <li>On the Player's phone, open this same page, type the code in the menu, and tap <b>Join room — I'll play</b>.</li>
             <li>From then on the board, Mov, lost limbs, and saves sync live to both phones — but the keyboard and solve box only work on the Player's phone.</li>
@@ -715,11 +766,11 @@
           <p>Only the one puzzle being played is ever sent to the Player's phone — <b>never the host's whole list</b> — so the Player can't peek at what's coming. If a phone disconnects, the game says so on screen; the Player can leave and rejoin with the same code while the host's room is still open.</p>
 
           <h2>The quote <span class="neon">databases</span></h2>
-          <p>The game loads its built-in lists on startup: the King's from <b>assets/king-quotes.json</b> and the Queen's from <b>assets/queen-quotes.json</b>. You can replace either one for this session from the menu: load a <b>king-quotes.json</b> into the King's slot or a <b>queen-quotes.json</b> into the Queen's slot. Loading one slot <b>never</b> overwrites the other. Files are read in the browser only, kept for this session, and never uploaded — if the tab closes, load the file again.</p>
+          <p>The game loads its built-in lists on startup: the King's from <b>assets/king-quotes.json</b> and the Queen's from <b>assets/queen-quotes.json</b>. You can replace either one for this session from the <b>Single Player</b> screen: load a <b>king-quotes.json</b> into the King's slot or a <b>queen-quotes.json</b> into the Queen's slot. Loading one slot <b>never</b> overwrites the other. Files are read in the browser only, kept for this session, and never uploaded — if the tab closes, load the file again.</p>
           <p>Both files share one format, so King's and Queen's lists stay interchangeable:</p>
           <pre>{
   "version": 1,
-  "name": "Hangmov Quotes Database — king-quotes.json / queen-quotes.json",
+  "name": "Hangmov Quotes — quote-template.json (save as king-quotes.json or queen-quotes.json)",
   "quotes": [
     {
       "quote": "YOUR QUOTE GOES HERE.",
@@ -730,7 +781,10 @@
   ]
 }</pre>
           <p><b>quote</b> is the only required field — the full text, exactly as it should appear on the board. <b>movie</b> and <b>year</b> are optional (leave the movie blank and the year <code>null</code> if unknown); a movie credit is only ever shown after a round ends. <b>difficulty</b> is <code>easy</code>, <code>medium</code>, or <code>hard</code> — and remember, shorter quotes are harder.</p>
-          <p>Starting from scratch? Use <b>Download king-quotes.json template</b> or <b>Download queen-quotes.json template</b> on the menu, keep the exact same structure and field names, and swap in your own entries.</p>
+          <div class="template-download">
+            <p><b>Starting from scratch?</b> Download the template, keep the exact same structure and field names, and swap in your own entries. The same file works for either list — save your filled copy as <code>king-quotes.json</code> or <code>queen-quotes.json</code> and load it from the Single Player screen.</p>
+            <button class="download-link" type="button" id="templateBtnHowto">↓ Download quote-template.json</button>
+          </div>
         </div>
       </div><!-- /viewHowto -->
 
@@ -756,7 +810,7 @@
         var myDb = null;
         var oppDb = null;
         var oppSource = "bundled"; /* bundled | mine | opponent */
-        var playMode = "king"; /* king | queen | custom — chosen on the menu */
+        var playMode = "king"; /* king | queen | mixed | custom — chosen in Single Player (mixed = single-player only, King + Queen combined) */
         var customDb = null; /* one-entry list built from the on-the-fly custom quote */
         var QUOTES = [];
         var QUOTE_DATA = [];
@@ -779,6 +833,15 @@
             }
             if (playMode === "king" || oppSource === "mine") return { data: myDb || bundledDb, label: "King's database (king-quotes.json)" };
             return { data: bundledDb, label: "King's built-in list (king-quotes.json)" };
+          }
+          if (playMode === "mixed"){
+            /* Single player only: one combined pool, King + Queen alike.
+               Host/multiplayer never uses mixed — the host picks ONE database. */
+            var kingPool = myDb || bundledDb || [];
+            var queenPool = oppDb || [];
+            var combined = kingPool.concat(queenPool);
+            if (!combined.length) return { data: null, label: "Any database — King + Queen mixed" };
+            return { data: combined, label: queenPool.length ? "Any database — King + Queen mixed" : "Any database — King's list only (Queen's list not loaded yet)" };
           }
           if (playMode === "queen"){
             if (oppDb) return { data: oppDb, label: "Queen's database (queen-quotes.json)" };
@@ -815,6 +878,7 @@
         var state = {
           mode: "regular",
           quote: "",
+          lastQuote: "",
           lastQuoteIdx: -1,
           guessed: {},
           wrong: 0,
@@ -1096,19 +1160,21 @@
           s.className = "db-status" + (kind ? " " + kind : "");
         }
         function setOppDbStatus(text, kind){
-          var s = el("oppDbStatus");
-          if (!s) return;
-          s.textContent = text;
-          s.className = "db-status" + (kind ? " " + kind : "");
+          ["oppDbStatus", "oppDbStatusSingle"].forEach(function(id){
+            var s = el(id);
+            if (!s) return;
+            s.textContent = text;
+            s.className = "db-status" + (kind ? " " + kind : "");
+          });
         }
         function refreshOppStatus(){
           if (oppSource === "mine"){
-            setOppDbStatus("Queen's slot: Player puzzles come from King's database (king-quotes.json) — " + (myDb ? myDb.length : (bundledDb ? bundledDb.length : 0)) + " quote(s). queen-quotes.json stays separate and untouched.", "live");
+            setOppDbStatus("Player puzzles come from King's database (king-quotes.json) — " + (myDb ? myDb.length : (bundledDb ? bundledDb.length : 0)) + " quote(s). queen-quotes.json stays separate and untouched.", "live");
           } else if (oppSource === "opponent"){
-            if (oppDb) setOppDbStatus("Queen's slot: Player puzzles come from Queen's database (queen-quotes.json) — " + oppDb.length + " quote(s). King's list is untouched.", "live");
-            else setOppDbStatus("Queen's slot: you picked queen-quotes.json, but none is loaded yet — load it below, or puzzles fall back to the King's built-in list until you do.", "err");
+            if (oppDb) setOppDbStatus("Player puzzles come from Queen's database (queen-quotes.json) — " + oppDb.length + " quote(s). King's list is untouched.", "live");
+            else setOppDbStatus("You picked queen-quotes.json, but none is loaded yet — load it from the Single Player screen, or puzzles fall back to the King's built-in list until you do.", "err");
           } else {
-            setOppDbStatus("Queen's slot: Player puzzles come from the King's built-in list (king-quotes.json)" + (bundledDb ? " — " + bundledDb.length + " quote(s)" : "") + ". King's and Queen's slots stay separate.", oppDb || myDb ? "live" : "");
+            setOppDbStatus("Player puzzles come from the King's built-in list (king-quotes.json)" + (bundledDb ? " — " + bundledDb.length + " quote(s)" : "") + ". King's and Queen's slots stay separate.", oppDb || myDb ? "live" : "");
           }
         }
         /* Pure parser: returns a parsed array or null. It never writes to
@@ -1225,25 +1291,26 @@
           if (net.role === "host") newRound();
           else setOppDbStatus("Saved for hosting: when you create a room, Player puzzles will come from " + (oppSource === "mine" ? "King's database (king-quotes.json)" : oppSource === "opponent" ? "Queen's database (queen-quotes.json)" : "the King's built-in list (king-quotes.json)") + ".", "live");
         });
-        function downloadTemplate(filename, displayName){
+        function downloadTemplate(){
           var template = {
             version: 1,
-            name: displayName,
-            about: "Private quotes file for Hangmov (" + filename + "). Keep the top-level structure and field names exactly as they are and add your own entries to the quotes array. quote is required; movie, year and difficulty are optional. In hangman, shorter quotes are harder and longer quotes are easier.",
+            name: "Hangmov Quotes Template — quote-template.json",
+            about: "Template for a Hangmov quotes file. Keep the top-level structure and field names exactly as they are and add your own entries to the quotes array. Save the filled file as king-quotes.json or queen-quotes.json and load it from the Single Player screen. quote is required; movie, year and difficulty are optional. In hangman, shorter quotes are harder and longer quotes are easier.",
             example_entry: { quote: "YOUR QUOTE GOES HERE.", movie: "", year: null, difficulty: "medium" },
-            quotes: []
+            quotes: [
+              { quote: "YOUR QUOTE GOES HERE.", movie: "", year: null, difficulty: "medium" }
+            ]
           };
           var blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
           var url = URL.createObjectURL(blob);
           var a = document.createElement("a");
-          a.href = url; a.download = filename;
+          a.href = url; a.download = "quote-template.json";
           document.body.appendChild(a); a.click();
           document.body.removeChild(a);
           setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
-          setDbStatus(filename + " template downloaded. Fill its \"quotes\" array with your own entries — king-quotes.json and queen-quotes.json use the same format, so lists stay compatible — then load it with its Load button on the menu.", "");
         }
-        el("templateBtn").addEventListener("click", function(){ downloadTemplate("king-quotes.json", "King's Hangmov Quotes"); });
-        el("templateBtnQueen").addEventListener("click", function(){ downloadTemplate("queen-quotes.json", "Queen's Hangmov Quotes"); });
+        var _tbh = el("templateBtnHowto");
+        if (_tbh) _tbh.addEventListener("click", function(){ downloadTemplate(); });
 
         /* ---------- Mov rendering ---------- */
         function renderMov(){
@@ -1531,22 +1598,25 @@
           if (!pool || !pool.length){
             renderAll();
             setBanner(net.role === "host"
-              ? "No quotes in the database you picked for the Player — return to the menu to load king-quotes.json or queen-quotes.json or choose a different source, then deal again."
-              : "No quote list loaded yet — return to the menu and load king-quotes.json to deal a puzzle.", "");
+              ? "No quotes in the database you picked for the Player — open Single Player to load king-quotes.json or queen-quotes.json, or choose a different source on the menu, then deal again."
+              : "No quote list loaded yet — open Single Player and load king-quotes.json to deal a puzzle.", "");
             return;
           }
           var poolQuotes = dbToQuotes(pool);
-          /* Bounded pick: choose from every index except the last round's,
-             so this can never spin — an unbounded retry loop here would
-             freeze the whole page when dealing a new quote. */
+          /* Truly random pick (verified): a fresh Math.random() draw on every
+             round — no order, no cycling. The only hold-out is the exact quote
+             just played (matched by text, so switching King / Queen / Mixed
+             pools can't leak a repeat), and the candidate list is built in one
+             bounded pass so dealing can never spin or freeze the page. */
           var candidates = [];
           for (var ci = 0; ci < poolQuotes.length; ci++){
-            if (poolQuotes.length > 1 && ci === state.lastQuoteIdx) continue;
+            if (poolQuotes.length > 1 && poolQuotes[ci] === state.lastQuote) continue;
             candidates.push(ci);
           }
-          if (!candidates.length) candidates = [0];
+          if (!candidates.length) candidates = poolQuotes.map(function(_, i){ return i; });
           var idx = candidates[Math.floor(Math.random() * candidates.length)];
           state.lastQuoteIdx = idx;
+          state.lastQuote = poolQuotes[idx];
           state.dbLabel = (net.role === "host" && oppSource === "opponent" && !oppDb) ? "King's built-in list (queen-quotes.json not loaded yet)" : active.label;
           state.quote = poolQuotes[idx];
           state.guessed = {}; state.wrong = 0; state.wrongLetters = [];
@@ -1610,6 +1680,7 @@
         function showView(name){
           currentView = name;
           el("viewMenu").hidden = name !== "menu";
+          var _vs = el("viewSingle"); if (_vs) _vs.hidden = name !== "single";
           el("viewGame").hidden = name !== "game";
           el("viewHowto").hidden = name !== "howto";
           window.scrollTo(0, 0);
@@ -1620,21 +1691,27 @@
           np.className = "now-playing" + (playMode === "queen" ? " queen" : playMode === "custom" ? " custom" : "");
           np.innerHTML = playMode === "custom"
             ? "Now playing · <b>Custom quote</b>"
-            : playMode === "queen"
+            : playMode === "mixed"
+              ? "Now playing · <b>Any — King + Queen mixed</b>"
+              : playMode === "queen"
               ? "Now playing · <b>Queen's quotes</b>"
               : "Now playing · <b>King's quotes</b>";
           var nr = el("newRoundBtn");
           if (nr && playMode === "custom" && net.role !== "guest") nr.textContent = "Replay custom quote";
         }
         function updateMenuCounts(){
-          var kc = el("kingCount"), qc = el("queenCount");
+          var kc = el("kingCount"), qc = el("queenCount"), mc = el("mixedCount");
           var kingN = myDb ? myDb.length : (bundledDb ? bundledDb.length : 0);
+          var queenN = oppDb ? oppDb.length : 0;
           if (kc) kc.textContent = bundledDb || myDb
             ? kingN + " quote" + (kingN === 1 ? "" : "s") + " ready" + (myDb ? " — your loaded king-quotes.json" : " — built-in list")
             : "Couldn't load king-quotes.json — load it below.";
           if (qc) qc.textContent = oppDb
             ? oppDb.length + " quote" + (oppDb.length === 1 ? "" : "s") + " ready in queen-quotes.json"
-            : "No Queen's list loaded yet — load queen-quotes.json below, or this falls back to the King's list.";
+            : "No Queen's list loaded yet — queen-quotes.json is currently empty / not loaded, so this falls back to the King's list.";
+          if (mc) mc.textContent = (bundledDb || myDb || oppDb)
+            ? (kingN + queenN) + " quote" + ((kingN + queenN) === 1 ? "" : "s") + " in the mixed pool — " + kingN + " King + " + queenN + " Queen" + (queenN ? "" : " (add Queen quotes to mix both)")
+            : "No lists loaded yet — load a list below first.";
         }
         function startGame(source){
           playMode = source;
@@ -1645,6 +1722,7 @@
             oppSource = "opponent";
             var selQ = el("oppSource"); if (selQ) selQ.value = "opponent";
           }
+          /* mixed: leave oppSource alone — it's the multiplayer picker. Solo mixed reads both slots directly. */
           refreshOppStatus();
           updateNowPlaying();
           showView("game");
@@ -1658,6 +1736,10 @@
         }
         el("playKingBtn").addEventListener("click", function(){ startGame("king"); });
         el("playQueenBtn").addEventListener("click", function(){ startGame("queen"); });
+        var _pmb = el("playMixedBtn"); if (_pmb) _pmb.addEventListener("click", function(){ startGame("mixed"); });
+        var _spb = el("singlePlayerBtnMenu"); if (_spb) _spb.addEventListener("click", function(){ updateMenuCounts(); showView("single"); });
+        var _rsb = el("returnFromSingleBtn"); if (_rsb) _rsb.addEventListener("click", function(){ showView("menu"); });
+        var _hts = el("howToBtnSingle"); if (_hts) _hts.addEventListener("click", function(){ howtoReturnTo = "single"; showView("howto"); });
         el("returnToMenuBtn").addEventListener("click", function(){ showView("menu"); updateMenuCounts(); });
         el("howToBtnMenu").addEventListener("click", function(){ howtoReturnTo = "menu"; showView("howto"); });
         el("howToBtnGame").addEventListener("click", function(){ howtoReturnTo = "game"; showView("howto"); });
@@ -1836,7 +1918,7 @@
         buildKeyboard();
         renderAll();
         showView("menu");
-        setBanner("Pick King's quotes, Queen's quotes, or a custom quote from the menu to start.", "");
+        setBanner("Open Single Player to pick King's quotes, Queen's quotes, Any — Mixed, or a custom quote to start.", "");
         refreshOppStatus();
         updateMenuCounts();
         loadBundledQuotes().then(function(loaded){
@@ -1844,12 +1926,12 @@
         }).then(function(loaded){
           updateMenuCounts();
           if (loaded){
-            setDbStatus("King's list ready: " + QUOTES.length + " quote" + (QUOTES.length === 1 ? "" : "s") + " from king-quotes.json. Load a different king-quotes.json here to play with that list instead. Queen's slot (queen-quotes.json) stays separate.", "live");
+            setDbStatus("King's list ready: " + QUOTES.length + " quote" + (QUOTES.length === 1 ? "" : "s") + " from king-quotes.json. Load a different king-quotes.json in Single Player to play with that list instead. Queen's slot (queen-quotes.json) stays separate.", "live");
             refreshOppStatus();
             /* Menu-first: no puzzle is dealt until the player picks King, Queen, or Custom on the menu. */
             if (state.quote) renderAll();
           } else {
-            setDbStatus("king-quotes.json couldn't be loaded. Load king-quotes.json into the King's slot here to play the King's quotes.", "err");
+            setDbStatus("king-quotes.json couldn't be loaded. Load king-quotes.json into the King's slot in Single Player to play the King's quotes.", "err");
             updateMenuCounts();
           }
         });
