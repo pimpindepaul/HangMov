@@ -327,7 +327,7 @@
 
       <section class="db-panel" aria-label="Quote databases">
         <h2>King &amp; Queen databases, <span class="gold">kept separate</span></h2>
-        <p class="db-status">The King's list (<b>king-quotes.json</b>) and the Queen's list (<b>queen-quotes.json</b>) live in separate slots and never overwrite each other. Solo play uses the <b>King's</b> list. When you host, puzzles for the Player are drawn only from the database you choose on the right — King's, Queen's, or the built-in starter list.</p>
+        <p class="db-status">The King's list (<b>king-quotes.json</b>) and the Queen's list (<b>queen-quotes.json</b>) live in separate slots and never overwrite each other. Solo play uses the <b>King's</b> list. When you host, puzzles for the Player are drawn only from the database you choose on the right — King's, Queen's, or the King's built-in list.</p>
         <div class="db-grid">
           <div class="db-card">
             <h3><span>King's file — king-quotes.json</span>King's database</h3>
@@ -343,11 +343,11 @@
             <p>Only the host's choice here decides what the Player plays. The Player never receives this list — only one puzzle at a time. Load queen-quotes.json here to use the Queen's own list.</p>
             <label for="oppSource" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px;">Host: draw Player puzzles from</label>
             <select id="oppSource" aria-label="Choose which database the Player plays from">
-              <option value="bundled">Built-in starter list (assets/king-quotes.json)</option>
+              <option value="bundled">King's built-in list (assets/king-quotes.json)</option>
               <option value="mine">King's database (king-quotes.json)</option>
               <option value="opponent">Queen's database (queen-quotes.json)</option>
             </select>
-            <p class="db-status" id="oppDbStatus">Queen's slot: using the built-in starter list. Load queen-quotes.json below to give the Player the Queen's own list.</p>
+            <p class="db-status" id="oppDbStatus">Queen's slot: using the King's built-in list. Load queen-quotes.json below to give the Player the Queen's own list.</p>
             <div class="db-actions">
               <label class="file-label" for="quotesFileOpp" style="background:var(--purple);border-color:var(--purple);color:#fff;">Load queen-quotes.json</label>
               <input id="quotesFileOpp" type="file" accept=".json,application/json" hidden aria-label="Choose the Queen's quotes file (queen-quotes.json)" />
@@ -555,7 +555,7 @@
           <details class="db-help">
             <summary>Quote database — the shared format for your private file</summary>
             <div class="db-body">
-              The game loads its built-in starter quotes on startup from <b>assets/king-quotes.json</b> and deals the first puzzle automatically. Databases are kept in <b>separate slots</b>: the <b>King's database (king-quotes.json)</b> is for solo play, the <b>Queen's database (queen-quotes.json)</b> is a separate list the host can load for the Player. Loading one slot never overwrites the other. When hosting, use the <b>Player's database</b> picker to choose which file the Player's puzzles come from — built-in starter list, King's, or Queen's. A file you load is read in the browser only, for this session. A two-phone game sends only the puzzle being played to the Player — never any list.
+              The game loads the King's built-in quotes on startup from <b>assets/king-quotes.json</b> and deals the first puzzle automatically. Databases are kept in <b>separate slots</b>: the <b>King's database (king-quotes.json)</b> is for solo play, the <b>Queen's database (queen-quotes.json)</b> is a separate list the host can load for the Player. Loading one slot never overwrites the other. When hosting, use the <b>Player's database</b> picker to choose which file the Player's puzzles come from — King's built-in list, King's, or Queen's. A file you load is read in the browser only, for this session. A two-phone game sends only the puzzle being played to the Player — never any list.
               <pre>{
   "version": 1,
   "name": "Hangmov Quotes Database — king-quotes.json / queen-quotes.json",
@@ -582,7 +582,7 @@
     <script>
       (function(){
         "use strict";
-        /* Quotes load on startup from data:application/json;base64,ewogICJ2ZXJzaW9uIjogMSwKICAibmFtZSI6ICJLaW5nJ3MgSGFuZ21vdiBRdW90ZXMiLAogICJhYm91dCI6ICJUaGUgS2luZydzIHF1b3RlcyBkYXRhYmFzZSBmb3IgSGFuZ21vdiAoa2luZy1xdW90ZXMuanNvbikuIFRoZSBnYW1lIGxvYWRzIHRoaXMgZmlsZSBhdXRvbWF0aWNhbGx5IG9uIHN0YXJ0dXAgYW5kIGRlYWxzIHRoZSBmaXJzdCBwdXp6bGUgcmlnaHQgYXdheS4gQWRkIHlvdXIgb3duIGVudHJpZXMgdG8gdGhlIHF1b3RlcyBhcnJheSB0byBncm93IHRoZSBLaW5nJ3MgbGlzdC4gVGhpcyBpcyBvbmUgb2Ygb25seSB0d28gZGF0YWJhc2UgZmlsZXMg4oCUIHRoZSBvdGhlciBpcyBxdWVlbi1xdW90ZXMuanNvbiwgdGhlIFF1ZWVuJ3Mgc2VwYXJhdGUgbGlzdC4gQm90aCB1c2UgdGhpcyBleGFjdCBzYW1lIGZvcm1hdCBzbyB0aGV5IHN0YXkgY29tcGF0aWJsZSBhbmQgbmV2ZXIgbWl4LiIsCiAgImZpZWxkcyI6IHsKICAgICJkaWZmaWN1bHR5IjogIk9wdGlvbmFsLiBPbmUgb2Y6IGVhc3ksIG1lZGl1bSwgaGFyZC4gTm90ZTogaW4gaGFuZ21hbiBTSE9SVEVSIHF1b3RlcyBhcmUgSEFSREVSIChmZXdlciBsZXR0ZXJzIHRvIGhpdCwgbGVzcyBjb250ZXh0KSwgYW5kIExPTkdFUiBxdW90ZXMgYXJlIEVBU0lFUiAobW9yZSBjaGFuY2VzIGZvciBsZXR0ZXJzIHRvIGxhbmQpLiBSYXRlIGJ5IGxlbmd0aCBhbmQgZmFtaWxpYXJpdHksIG5vdCBsZW5ndGggYWxvbmUuIiwKICAgICJtb3ZpZSI6ICJPcHRpb25hbC4gVGhlIGZpbG0gdGhlIHF1b3RlIGlzIGZyb20uIExlYXZlIGFzIGFuIGVtcHR5IHN0cmluZyBpZiB1bmtub3duLiBTaG93biBvbmx5IGFmdGVyIGEgcm91bmQgZW5kcywgbmV2ZXIgZHVyaW5nIHBsYXkuIiwKICAgICJxdW90ZSI6ICJSRVFVSVJFRC4gVGhlIGZ1bGwgcXVvdGUgdGV4dCwgZXhhY3RseSBhcyBpdCBzaG91bGQgYXBwZWFyIG9uIHRoZSBib2FyZC4gUHVuY3R1YXRpb24gaXMgc2hvd24gYXV0b21hdGljYWxseTsgb25seSBBLVogbGV0dGVycyBhcmUgZ3Vlc3NlZC4iLAogICAgInllYXIiOiAiT3B0aW9uYWwuIFRoZSBmaWxtJ3MgcmVsZWFzZSB5ZWFyIGFzIGEgbnVtYmVyLCBvciBudWxsIGlmIHVua25vd24uIgogIH0sCiAgImV4YW1wbGVfZW50cnkiOiB7CiAgICAiZGlmZmljdWx0eSI6ICJtZWRpdW0iLAogICAgIm1vdmllIjogIiIsCiAgICAicXVvdGUiOiAiWU9VUiBRVU9URSBHT0VTIEhFUkUuIiwKICAgICJ5ZWFyIjogbnVsbAogIH0sCiAgInF1b3RlcyI6IFsKICAgIHsKICAgICAgImRpZmZpY3VsdHkiOiAiaGFyZCIsCiAgICAgICJtb3ZpZSI6ICIiLAogICAgICAicXVvdGUiOiAiVGFrZSBpdCEgVGFrZSB0aGUgbGVnISIsCiAgICAgICJ5ZWFyIjogbnVsbAogICAgfSwKICAgIHsKICAgICAgImRpZmZpY3VsdHkiOiAiZWFzeSIsCiAgICAgICJtb3ZpZSI6ICIiLAogICAgICAicXVvdGUiOiAiV2hhdD8gWW91IHdlbnQgb3ZlciBteSBoZWxtZXQ/IiwKICAgICAgInllYXIiOiBudWxsCiAgICB9LAogICAgewogICAgICAiZGlmZmljdWx0eSI6ICJtZWRpdW0iLAogICAgICAibW92aWUiOiAiIiwKICAgICAgInF1b3RlIjogIlN0b3AgZmlkZ2V0aW5nLCB3b3JtISIsCiAgICAgICJ5ZWFyIjogbnVsbAogICAgfQogIF0KfQo=, fetched from
+        /* Quotes load on startup from data:application/json;base64,eyJhYm91dCI6IlRoZSBLaW5nJ3MgcXVvdGVzIGRhdGFiYXNlIGZvciBIYW5nbW92IChraW5nLXF1b3Rlcy5qc29uKS4gVGhlIGdhbWUgbG9hZHMgdGhpcyBmaWxlIGF1dG9tYXRpY2FsbHkgb24gc3RhcnR1cCBhbmQgZGVhbHMgdGhlIGZpcnN0IHB1enpsZSByaWdodCBhd2F5LiBBZGQgeW91ciBvd24gZW50cmllcyB0byB0aGUgcXVvdGVzIGFycmF5IHRvIGdyb3cgdGhlIEtpbmcncyBsaXN0LiBUaGlzIGlzIG9uZSBvZiBvbmx5IHR3byBkYXRhYmFzZSBmaWxlcyDigJQgdGhlIG90aGVyIGlzIHF1ZWVuLXF1b3Rlcy5qc29uLCB0aGUgUXVlZW4ncyBzZXBhcmF0ZSBsaXN0LiBCb3RoIHVzZSB0aGlzIGV4YWN0IHNhbWUgZm9ybWF0IHNvIHRoZXkgc3RheSBjb21wYXRpYmxlIGFuZCBuZXZlciBtaXguIiwiZXhhbXBsZV9lbnRyeSI6eyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiIiLCJxdW90ZSI6IllPVVIgUVVPVEUgR09FUyBIRVJFLiIsInllYXIiOm51bGx9LCJmaWVsZHMiOnsiZGlmZmljdWx0eSI6Ik9wdGlvbmFsLiBPbmUgb2Y6IGVhc3ksIG1lZGl1bSwgaGFyZC4gTm90ZTogaW4gaGFuZ21hbiBTSE9SVEVSIHF1b3RlcyBhcmUgSEFSREVSIChmZXdlciBsZXR0ZXJzIHRvIGhpdCwgbGVzcyBjb250ZXh0KSwgYW5kIExPTkdFUiBxdW90ZXMgYXJlIEVBU0lFUiAobW9yZSBjaGFuY2VzIGZvciBsZXR0ZXJzIHRvIGxhbmQpLiBSYXRlIGJ5IGxlbmd0aCBhbmQgZmFtaWxpYXJpdHksIG5vdCBsZW5ndGggYWxvbmUuIiwibW92aWUiOiJPcHRpb25hbC4gVGhlIGZpbG0gdGhlIHF1b3RlIGlzIGZyb20uIExlYXZlIGFzIGFuIGVtcHR5IHN0cmluZyBpZiB1bmtub3duLiBTaG93biBvbmx5IGFmdGVyIGEgcm91bmQgZW5kcywgbmV2ZXIgZHVyaW5nIHBsYXkuIiwicXVvdGUiOiJSRVFVSVJFRC4gVGhlIGZ1bGwgcXVvdGUgdGV4dCwgZXhhY3RseSBhcyBpdCBzaG91bGQgYXBwZWFyIG9uIHRoZSBib2FyZC4gUHVuY3R1YXRpb24gaXMgc2hvd24gYXV0b21hdGljYWxseTsgb25seSBBLVogbGV0dGVycyBhcmUgZ3Vlc3NlZC4iLCJ5ZWFyIjoiT3B0aW9uYWwuIFRoZSBmaWxtJ3MgcmVsZWFzZSB5ZWFyIGFzIGEgbnVtYmVyLCBvciBudWxsIGlmIHVua25vd24uIn0sIm5hbWUiOiJLaW5nJ3MgSGFuZ21vdiBRdW90ZXMiLCJxdW90ZXMiOlt7ImRpZmZpY3VsdHkiOiJlYXN5IiwibW92aWUiOiJCZWRhenpsZWQiLCJxdW90ZSI6IlRoZSBkZXZpbCBjaGVhdGVkIG1lIG91dCBvZiBhIGhhbWJ1cmdlciEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6IkV2b2x1dGlvbiIsInF1b3RlIjoiVGFrZSBpdCEgVGFrZSB0aGUgbGVnISIsInllYXIiOm51bGx9LHsiZGlmZmljdWx0eSI6ImVhc3kiLCJtb3ZpZSI6IkV2b2x1dGlvbiIsInF1b3RlIjoiRnJ1aXQgYmFza2V0IGZvciBHZW5lcmFsIFdpbHNvbiEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJoYXJkIiwibW92aWUiOiJUaGUgR29sZGVuIENoaWxkIiwicXVvdGUiOiJDaHVua3kgYXNzZXM/IiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiZWFzeSIsIm1vdmllIjoiVGhlIEdvbGRlbiBDaGlsZCIsInF1b3RlIjoiVGhhdCdzIHRoZSBkdWRlIHRoYXQgdG9vayBteSBtb25leSEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6Ik1lbiBpbiBCbGFjayAzIiwicXVvdGUiOiJQZW9wbGUgd2lsbCBiZSBtb3ZlZC4iLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6IlJ1c2ggSG91ciIsInF1b3RlIjoiWW91IHdhbnQgYW55IGZpdmVzIHdpdGggdGhhdD8iLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJlYXN5IiwibW92aWUiOiJTcGFjZSBCYWxscyIsInF1b3RlIjoiV2hhdD8gWW91IHdlbnQgb3ZlciBteSBoZWxtZXQ/IiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiJTcGFjZSBCYWxscyIsInF1b3RlIjoiU21va2UgaWYgeW91IGdvdCAnZW0uIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiU3BhY2UgQmFsbHMiLCJxdW90ZSI6Ikx1ZGljcm91cyBzcGVlZCwgZ28hIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiVGl0YW4gQS5FLiIsInF1b3RlIjoiU3RvcCBmaWRnZXRpbmcsIHdvcm0hIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiVHJvcGljIFRodW5kZXIiLCJxdW90ZSI6IlN0dXBpZCBhc3MgSmFjay4uLiIsInllYXIiOm51bGx9XSwidmVyc2lvbiI6MX0=, fetched from
            beside this page, and the first puzzle is dealt right away.
            Players can also load their own private quotes file from their
            own device to play with that list instead; a loaded file is
@@ -590,7 +590,7 @@
            QUOTES holds the plain quote strings the game picks from;
            QUOTE_DATA holds the full database entries (movie / year / difficulty). */
         /* Separated databases — never mixed:
-           bundledDb = built-in starter list (king-quotes.json), myDb = King's slot (king-quotes.json, solo / host's own),
+           bundledDb = King's built-in list (king-quotes.json), myDb = King's slot (king-quotes.json, solo / host's own),
            oppDb = Queen's slot (queen-quotes.json, separate file for the Player). QUOTES/QUOTE_DATA
            are kept as a live view of the SOLO list for board helpers. */
         var bundledDb = null;
@@ -611,9 +611,9 @@
           if (net && net.role === "host"){
             if (oppSource === "mine") return { data: myDb || bundledDb, label: "King's database (king-quotes.json)" };
             if (oppSource === "opponent" && oppDb) return { data: oppDb, label: "Queen's database (queen-quotes.json)" };
-            return { data: bundledDb, label: "Built-in starter list (king-quotes.json)" };
+            return { data: bundledDb, label: "King's built-in list (king-quotes.json)" };
           }
-          return { data: myDb || bundledDb, label: myDb ? "King's database (king-quotes.json)" : "Built-in starter list (king-quotes.json)" };
+          return { data: myDb || bundledDb, label: myDb ? "King's database (king-quotes.json)" : "King's built-in list (king-quotes.json)" };
         }
         function activeQuotesReady(){
           var a = activeDbForRound();
@@ -664,16 +664,30 @@
            Sounds are purely local: each phone plays its own from the game
            state, so a two-phone game stays in sync without sending audio. */
         var audioCtx = null;
+        var audioBroken = false;
         var soundOn = true;
         function ac(){
-          if (!soundOn) return null;
-          if (!audioCtx){
-            var AC = window.AudioContext || window.webkitAudioContext;
-            if (!AC) return null;
-            try { audioCtx = new AC(); } catch (e) { return null; }
-          }
-          if (audioCtx.state === "suspended") audioCtx.resume();
-          return audioCtx;
+          if (!soundOn || audioBroken) return null;
+          try {
+            if (!audioCtx){
+              var AC = window.AudioContext || window.webkitAudioContext;
+              if (!AC) return null;
+              audioCtx = new AC();
+            }
+            if (audioCtx.state === "suspended"){
+              var p = audioCtx.resume();
+              if (p && typeof p.catch === "function") p.catch(function(){});
+            }
+            return audioCtx;
+          } catch (e) { return null; }
+        }
+        /* Sounds must NEVER be able to break the game: on some phones the
+           WebAudio calls below can throw (suspended/interrupted context,
+           automation-timeline errors). Every sound entry point is wrapped
+           so a failure just silences that sound — the guess, the render
+           and the sync always go through. */
+        function safeSound(fn){
+          try { fn(); } catch (e) { audioBroken = true; }
         }
         /* Pitch-glide tone: points are [secondsFromStart, frequency] pairs. */
         function sweep(type, points, dur, vol, delay){
@@ -736,6 +750,7 @@
         }
         function playLimbSound(stage){
           if (!soundOn) return;
+          safeSound(function(){
           switch (stage){
             case 1: /* left arm — boing */
               sweep("sine", [[0,160],[0.07,430],[0.15,150],[0.23,340],[0.31,190],[0.40,260],[0.5,215]], 0.55, 0.26);
@@ -757,14 +772,17 @@
               buzzer();
               break;
           }
+          });
         }
         function playFanfare(){
           if (!soundOn) return;
+          safeSound(function(){
           note(523.25, 0,    0.16, "triangle", 0.22); /* C5 */
           note(659.25, 0.11, 0.16, "triangle", 0.22); /* E5 */
           note(783.99, 0.22, 0.16, "triangle", 0.22); /* G5 */
           note(1046.5, 0.33, 0.55, "triangle", 0.24); /* C6 */
           note(1318.5, 0.33, 0.55, "sine",     0.12); /* E6 sparkle */
+          });
         }
         /* Browsers only unlock audio after a tap or keypress — warm the
            context up on any interaction so remote-triggered sounds on the
@@ -798,12 +816,18 @@
         }
         function sendAction(action){
           if (net.role === "guest" && net.conn && net.conn.open){
-            try { net.conn.send(action); } catch (e) {}
+            try { net.conn.send(action); return true; } catch (e) {}
           }
+          return false;
+        }
+        function guestConnLost(){
+          setOnlineStatus("The connection to the host dropped — your taps can't reach the game right now. Leave the room and rejoin with the same code once the host is back.", "err");
+          setBanner("Connection to the <b>host</b> dropped — that guess didn't reach the game. Leave the room and rejoin to keep playing.", "bad");
         }
         function applyState(s){
           if (!s) return;
           net.applyingRemote = true;
+          try {
           var prevWrong = state.wrong, prevOver = state.over, hadBoard = !!state.quote;
           state.quote = String(s.quote || ""); state.lastQuoteIdx = s.lastQuoteIdx;
           state.guessed = {};
@@ -848,7 +872,12 @@
               playLimbSound(state.wrong);
             }
           }
-          net.applyingRemote = false;
+          } finally {
+            /* Always release the lock — if it stuck on, this phone's later
+               guesses would silently stop reaching the host and the board
+               would look frozen. */
+            net.applyingRemote = false;
+          }
         }
         function isSpectatorHost(){ return net.online && net.role === "host"; }
         function canGuess(){
@@ -906,9 +935,9 @@
             setOppDbStatus("Queen's slot: Player puzzles come from King's database (king-quotes.json) — " + (myDb ? myDb.length : (bundledDb ? bundledDb.length : 0)) + " quote(s). queen-quotes.json stays separate and untouched.", "live");
           } else if (oppSource === "opponent"){
             if (oppDb) setOppDbStatus("Queen's slot: Player puzzles come from Queen's database (queen-quotes.json) — " + oppDb.length + " quote(s). King's list is untouched.", "live");
-            else setOppDbStatus("Queen's slot: you picked queen-quotes.json, but none is loaded yet — load it below, or puzzles fall back to the built-in starter list until you do.", "err");
+            else setOppDbStatus("Queen's slot: you picked queen-quotes.json, but none is loaded yet — load it below, or puzzles fall back to the King's built-in list until you do.", "err");
           } else {
-            setOppDbStatus("Queen's slot: Player puzzles come from the built-in starter list (king-quotes.json)" + (bundledDb ? " — " + bundledDb.length + " quote(s)" : "") + ". King's and Queen's slots stay separate.", oppDb || myDb ? "live" : "");
+            setOppDbStatus("Queen's slot: Player puzzles come from the King's built-in list (king-quotes.json)" + (bundledDb ? " — " + bundledDb.length + " quote(s)" : "") + ". King's and Queen's slots stay separate.", oppDb || myDb ? "live" : "");
           }
         }
         /* Pure parser: returns a parsed array or null. It never writes to
@@ -932,13 +961,13 @@
           });
           return parsed.length ? parsed : null;
         }
-        /* Startup: fetch the King's quote list from data:application/json;base64,ewogICJ2ZXJzaW9uIjogMSwKICAibmFtZSI6ICJLaW5nJ3MgSGFuZ21vdiBRdW90ZXMiLAogICJhYm91dCI6ICJUaGUgS2luZydzIHF1b3RlcyBkYXRhYmFzZSBmb3IgSGFuZ21vdiAoa2luZy1xdW90ZXMuanNvbikuIFRoZSBnYW1lIGxvYWRzIHRoaXMgZmlsZSBhdXRvbWF0aWNhbGx5IG9uIHN0YXJ0dXAgYW5kIGRlYWxzIHRoZSBmaXJzdCBwdXp6bGUgcmlnaHQgYXdheS4gQWRkIHlvdXIgb3duIGVudHJpZXMgdG8gdGhlIHF1b3RlcyBhcnJheSB0byBncm93IHRoZSBLaW5nJ3MgbGlzdC4gVGhpcyBpcyBvbmUgb2Ygb25seSB0d28gZGF0YWJhc2UgZmlsZXMg4oCUIHRoZSBvdGhlciBpcyBxdWVlbi1xdW90ZXMuanNvbiwgdGhlIFF1ZWVuJ3Mgc2VwYXJhdGUgbGlzdC4gQm90aCB1c2UgdGhpcyBleGFjdCBzYW1lIGZvcm1hdCBzbyB0aGV5IHN0YXkgY29tcGF0aWJsZSBhbmQgbmV2ZXIgbWl4LiIsCiAgImZpZWxkcyI6IHsKICAgICJkaWZmaWN1bHR5IjogIk9wdGlvbmFsLiBPbmUgb2Y6IGVhc3ksIG1lZGl1bSwgaGFyZC4gTm90ZTogaW4gaGFuZ21hbiBTSE9SVEVSIHF1b3RlcyBhcmUgSEFSREVSIChmZXdlciBsZXR0ZXJzIHRvIGhpdCwgbGVzcyBjb250ZXh0KSwgYW5kIExPTkdFUiBxdW90ZXMgYXJlIEVBU0lFUiAobW9yZSBjaGFuY2VzIGZvciBsZXR0ZXJzIHRvIGxhbmQpLiBSYXRlIGJ5IGxlbmd0aCBhbmQgZmFtaWxpYXJpdHksIG5vdCBsZW5ndGggYWxvbmUuIiwKICAgICJtb3ZpZSI6ICJPcHRpb25hbC4gVGhlIGZpbG0gdGhlIHF1b3RlIGlzIGZyb20uIExlYXZlIGFzIGFuIGVtcHR5IHN0cmluZyBpZiB1bmtub3duLiBTaG93biBvbmx5IGFmdGVyIGEgcm91bmQgZW5kcywgbmV2ZXIgZHVyaW5nIHBsYXkuIiwKICAgICJxdW90ZSI6ICJSRVFVSVJFRC4gVGhlIGZ1bGwgcXVvdGUgdGV4dCwgZXhhY3RseSBhcyBpdCBzaG91bGQgYXBwZWFyIG9uIHRoZSBib2FyZC4gUHVuY3R1YXRpb24gaXMgc2hvd24gYXV0b21hdGljYWxseTsgb25seSBBLVogbGV0dGVycyBhcmUgZ3Vlc3NlZC4iLAogICAgInllYXIiOiAiT3B0aW9uYWwuIFRoZSBmaWxtJ3MgcmVsZWFzZSB5ZWFyIGFzIGEgbnVtYmVyLCBvciBudWxsIGlmIHVua25vd24uIgogIH0sCiAgImV4YW1wbGVfZW50cnkiOiB7CiAgICAiZGlmZmljdWx0eSI6ICJtZWRpdW0iLAogICAgIm1vdmllIjogIiIsCiAgICAicXVvdGUiOiAiWU9VUiBRVU9URSBHT0VTIEhFUkUuIiwKICAgICJ5ZWFyIjogbnVsbAogIH0sCiAgInF1b3RlcyI6IFsKICAgIHsKICAgICAgImRpZmZpY3VsdHkiOiAiaGFyZCIsCiAgICAgICJtb3ZpZSI6ICIiLAogICAgICAicXVvdGUiOiAiVGFrZSBpdCEgVGFrZSB0aGUgbGVnISIsCiAgICAgICJ5ZWFyIjogbnVsbAogICAgfSwKICAgIHsKICAgICAgImRpZmZpY3VsdHkiOiAiZWFzeSIsCiAgICAgICJtb3ZpZSI6ICIiLAogICAgICAicXVvdGUiOiAiV2hhdD8gWW91IHdlbnQgb3ZlciBteSBoZWxtZXQ/IiwKICAgICAgInllYXIiOiBudWxsCiAgICB9LAogICAgewogICAgICAiZGlmZmljdWx0eSI6ICJtZWRpdW0iLAogICAgICAibW92aWUiOiAiIiwKICAgICAgInF1b3RlIjogIlN0b3AgZmlkZ2V0aW5nLCB3b3JtISIsCiAgICAgICJ5ZWFyIjogbnVsbAogICAgfQogIF0KfQo=
+        /* Startup: fetch the King's quote list from data:application/json;base64,eyJhYm91dCI6IlRoZSBLaW5nJ3MgcXVvdGVzIGRhdGFiYXNlIGZvciBIYW5nbW92IChraW5nLXF1b3Rlcy5qc29uKS4gVGhlIGdhbWUgbG9hZHMgdGhpcyBmaWxlIGF1dG9tYXRpY2FsbHkgb24gc3RhcnR1cCBhbmQgZGVhbHMgdGhlIGZpcnN0IHB1enpsZSByaWdodCBhd2F5LiBBZGQgeW91ciBvd24gZW50cmllcyB0byB0aGUgcXVvdGVzIGFycmF5IHRvIGdyb3cgdGhlIEtpbmcncyBsaXN0LiBUaGlzIGlzIG9uZSBvZiBvbmx5IHR3byBkYXRhYmFzZSBmaWxlcyDigJQgdGhlIG90aGVyIGlzIHF1ZWVuLXF1b3Rlcy5qc29uLCB0aGUgUXVlZW4ncyBzZXBhcmF0ZSBsaXN0LiBCb3RoIHVzZSB0aGlzIGV4YWN0IHNhbWUgZm9ybWF0IHNvIHRoZXkgc3RheSBjb21wYXRpYmxlIGFuZCBuZXZlciBtaXguIiwiZXhhbXBsZV9lbnRyeSI6eyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiIiLCJxdW90ZSI6IllPVVIgUVVPVEUgR09FUyBIRVJFLiIsInllYXIiOm51bGx9LCJmaWVsZHMiOnsiZGlmZmljdWx0eSI6Ik9wdGlvbmFsLiBPbmUgb2Y6IGVhc3ksIG1lZGl1bSwgaGFyZC4gTm90ZTogaW4gaGFuZ21hbiBTSE9SVEVSIHF1b3RlcyBhcmUgSEFSREVSIChmZXdlciBsZXR0ZXJzIHRvIGhpdCwgbGVzcyBjb250ZXh0KSwgYW5kIExPTkdFUiBxdW90ZXMgYXJlIEVBU0lFUiAobW9yZSBjaGFuY2VzIGZvciBsZXR0ZXJzIHRvIGxhbmQpLiBSYXRlIGJ5IGxlbmd0aCBhbmQgZmFtaWxpYXJpdHksIG5vdCBsZW5ndGggYWxvbmUuIiwibW92aWUiOiJPcHRpb25hbC4gVGhlIGZpbG0gdGhlIHF1b3RlIGlzIGZyb20uIExlYXZlIGFzIGFuIGVtcHR5IHN0cmluZyBpZiB1bmtub3duLiBTaG93biBvbmx5IGFmdGVyIGEgcm91bmQgZW5kcywgbmV2ZXIgZHVyaW5nIHBsYXkuIiwicXVvdGUiOiJSRVFVSVJFRC4gVGhlIGZ1bGwgcXVvdGUgdGV4dCwgZXhhY3RseSBhcyBpdCBzaG91bGQgYXBwZWFyIG9uIHRoZSBib2FyZC4gUHVuY3R1YXRpb24gaXMgc2hvd24gYXV0b21hdGljYWxseTsgb25seSBBLVogbGV0dGVycyBhcmUgZ3Vlc3NlZC4iLCJ5ZWFyIjoiT3B0aW9uYWwuIFRoZSBmaWxtJ3MgcmVsZWFzZSB5ZWFyIGFzIGEgbnVtYmVyLCBvciBudWxsIGlmIHVua25vd24uIn0sIm5hbWUiOiJLaW5nJ3MgSGFuZ21vdiBRdW90ZXMiLCJxdW90ZXMiOlt7ImRpZmZpY3VsdHkiOiJlYXN5IiwibW92aWUiOiJCZWRhenpsZWQiLCJxdW90ZSI6IlRoZSBkZXZpbCBjaGVhdGVkIG1lIG91dCBvZiBhIGhhbWJ1cmdlciEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6IkV2b2x1dGlvbiIsInF1b3RlIjoiVGFrZSBpdCEgVGFrZSB0aGUgbGVnISIsInllYXIiOm51bGx9LHsiZGlmZmljdWx0eSI6ImVhc3kiLCJtb3ZpZSI6IkV2b2x1dGlvbiIsInF1b3RlIjoiRnJ1aXQgYmFza2V0IGZvciBHZW5lcmFsIFdpbHNvbiEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJoYXJkIiwibW92aWUiOiJUaGUgR29sZGVuIENoaWxkIiwicXVvdGUiOiJDaHVua3kgYXNzZXM/IiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiZWFzeSIsIm1vdmllIjoiVGhlIEdvbGRlbiBDaGlsZCIsInF1b3RlIjoiVGhhdCdzIHRoZSBkdWRlIHRoYXQgdG9vayBteSBtb25leSEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6Ik1lbiBpbiBCbGFjayAzIiwicXVvdGUiOiJQZW9wbGUgd2lsbCBiZSBtb3ZlZC4iLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6IlJ1c2ggSG91ciIsInF1b3RlIjoiWW91IHdhbnQgYW55IGZpdmVzIHdpdGggdGhhdD8iLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJlYXN5IiwibW92aWUiOiJTcGFjZSBCYWxscyIsInF1b3RlIjoiV2hhdD8gWW91IHdlbnQgb3ZlciBteSBoZWxtZXQ/IiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiJTcGFjZSBCYWxscyIsInF1b3RlIjoiU21va2UgaWYgeW91IGdvdCAnZW0uIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiU3BhY2UgQmFsbHMiLCJxdW90ZSI6Ikx1ZGljcm91cyBzcGVlZCwgZ28hIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiVGl0YW4gQS5FLiIsInF1b3RlIjoiU3RvcCBmaWRnZXRpbmcsIHdvcm0hIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiVHJvcGljIFRodW5kZXIiLCJxdW90ZSI6IlN0dXBpZCBhc3MgSmFjay4uLiIsInllYXIiOm51bGx9XSwidmVyc2lvbiI6MX0=
            beside the game. When it loads, the first puzzle is dealt
            immediately — no file picking first. The Queen's bundled file
            (data:application/json;base64,ewogICJ2ZXJzaW9uIjogMSwKICAibmFtZSI6ICJRdWVlbidzIEhhbmdtb3YgUXVvdGVzIiwKICAiYWJvdXQiOiAiVGhlIFF1ZWVuJ3MgcXVvdGVzIGRhdGFiYXNlIGZvciBIYW5nbW92IChxdWVlbi1xdW90ZXMuanNvbikuIEFkZCB0aGUgUXVlZW4ncyBvd24gZW50cmllcyB0byB0aGUgcXVvdGVzIGFycmF5IHRvIGJ1aWxkIGhlciBsaXN0LiBUaGUgaG9zdCBjYW4gbG9hZCB0aGlzIGZpbGUgaW50byB0aGUgUXVlZW4ncyBzbG90IHNvIHRoZSBQbGF5ZXIncyBwdXp6bGVzIGNvbWUgZnJvbSBpdC4gVGhpcyBpcyBvbmUgb2Ygb25seSB0d28gZGF0YWJhc2UgZmlsZXMg4oCUIHRoZSBvdGhlciBpcyBraW5nLXF1b3Rlcy5qc29uLCB0aGUgS2luZydzIHNlcGFyYXRlIGxpc3QuIEJvdGggdXNlIHRoaXMgZXhhY3Qgc2FtZSBmb3JtYXQgc28gdGhleSBzdGF5IGNvbXBhdGlibGUgYW5kIG5ldmVyIG1peC4iLAogICJmaWVsZHMiOiB7CiAgICAiZGlmZmljdWx0eSI6ICJPcHRpb25hbC4gT25lIG9mOiBlYXN5LCBtZWRpdW0sIGhhcmQuIE5vdGU6IGluIGhhbmdtYW4gU0hPUlRFUiBxdW90ZXMgYXJlIEhBUkRFUiAoZmV3ZXIgbGV0dGVycyB0byBoaXQsIGxlc3MgY29udGV4dCksIGFuZCBMT05HRVIgcXVvdGVzIGFyZSBFQVNJRVIgKG1vcmUgY2hhbmNlcyBmb3IgbGV0dGVycyB0byBsYW5kKS4gUmF0ZSBieSBsZW5ndGggYW5kIGZhbWlsaWFyaXR5LCBub3QgbGVuZ3RoIGFsb25lLiIsCiAgICAibW92aWUiOiAiT3B0aW9uYWwuIFRoZSBmaWxtIHRoZSBxdW90ZSBpcyBmcm9tLiBMZWF2ZSBhcyBhbiBlbXB0eSBzdHJpbmcgaWYgdW5rbm93bi4gU2hvd24gb25seSBhZnRlciBhIHJvdW5kIGVuZHMsIG5ldmVyIGR1cmluZyBwbGF5LiIsCiAgICAicXVvdGUiOiAiUkVRVUlSRUQuIFRoZSBmdWxsIHF1b3RlIHRleHQsIGV4YWN0bHkgYXMgaXQgc2hvdWxkIGFwcGVhciBvbiB0aGUgYm9hcmQuIFB1bmN0dWF0aW9uIGlzIHNob3duIGF1dG9tYXRpY2FsbHk7IG9ubHkgQS1aIGxldHRlcnMgYXJlIGd1ZXNzZWQuIiwKICAgICJ5ZWFyIjogIk9wdGlvbmFsLiBUaGUgZmlsbSdzIHJlbGVhc2UgeWVhciBhcyBhIG51bWJlciwgb3IgbnVsbCBpZiB1bmtub3duLiIKICB9LAogICJleGFtcGxlX2VudHJ5IjogewogICAgImRpZmZpY3VsdHkiOiAibWVkaXVtIiwKICAgICJtb3ZpZSI6ICIiLAogICAgInF1b3RlIjogIllPVVIgUVVPVEUgR09FUyBIRVJFLiIsCiAgICAieWVhciI6IG51bGwKICB9LAogICJxdW90ZXMiOiBbXQp9Cg==) is loaded separately into her slot
            when it contains quotes. There is no other database file. */
         function loadBundledQuotes(){
-          var paths = ["data:application/json;base64,ewogICJ2ZXJzaW9uIjogMSwKICAibmFtZSI6ICJLaW5nJ3MgSGFuZ21vdiBRdW90ZXMiLAogICJhYm91dCI6ICJUaGUgS2luZydzIHF1b3RlcyBkYXRhYmFzZSBmb3IgSGFuZ21vdiAoa2luZy1xdW90ZXMuanNvbikuIFRoZSBnYW1lIGxvYWRzIHRoaXMgZmlsZSBhdXRvbWF0aWNhbGx5IG9uIHN0YXJ0dXAgYW5kIGRlYWxzIHRoZSBmaXJzdCBwdXp6bGUgcmlnaHQgYXdheS4gQWRkIHlvdXIgb3duIGVudHJpZXMgdG8gdGhlIHF1b3RlcyBhcnJheSB0byBncm93IHRoZSBLaW5nJ3MgbGlzdC4gVGhpcyBpcyBvbmUgb2Ygb25seSB0d28gZGF0YWJhc2UgZmlsZXMg4oCUIHRoZSBvdGhlciBpcyBxdWVlbi1xdW90ZXMuanNvbiwgdGhlIFF1ZWVuJ3Mgc2VwYXJhdGUgbGlzdC4gQm90aCB1c2UgdGhpcyBleGFjdCBzYW1lIGZvcm1hdCBzbyB0aGV5IHN0YXkgY29tcGF0aWJsZSBhbmQgbmV2ZXIgbWl4LiIsCiAgImZpZWxkcyI6IHsKICAgICJkaWZmaWN1bHR5IjogIk9wdGlvbmFsLiBPbmUgb2Y6IGVhc3ksIG1lZGl1bSwgaGFyZC4gTm90ZTogaW4gaGFuZ21hbiBTSE9SVEVSIHF1b3RlcyBhcmUgSEFSREVSIChmZXdlciBsZXR0ZXJzIHRvIGhpdCwgbGVzcyBjb250ZXh0KSwgYW5kIExPTkdFUiBxdW90ZXMgYXJlIEVBU0lFUiAobW9yZSBjaGFuY2VzIGZvciBsZXR0ZXJzIHRvIGxhbmQpLiBSYXRlIGJ5IGxlbmd0aCBhbmQgZmFtaWxpYXJpdHksIG5vdCBsZW5ndGggYWxvbmUuIiwKICAgICJtb3ZpZSI6ICJPcHRpb25hbC4gVGhlIGZpbG0gdGhlIHF1b3RlIGlzIGZyb20uIExlYXZlIGFzIGFuIGVtcHR5IHN0cmluZyBpZiB1bmtub3duLiBTaG93biBvbmx5IGFmdGVyIGEgcm91bmQgZW5kcywgbmV2ZXIgZHVyaW5nIHBsYXkuIiwKICAgICJxdW90ZSI6ICJSRVFVSVJFRC4gVGhlIGZ1bGwgcXVvdGUgdGV4dCwgZXhhY3RseSBhcyBpdCBzaG91bGQgYXBwZWFyIG9uIHRoZSBib2FyZC4gUHVuY3R1YXRpb24gaXMgc2hvd24gYXV0b21hdGljYWxseTsgb25seSBBLVogbGV0dGVycyBhcmUgZ3Vlc3NlZC4iLAogICAgInllYXIiOiAiT3B0aW9uYWwuIFRoZSBmaWxtJ3MgcmVsZWFzZSB5ZWFyIGFzIGEgbnVtYmVyLCBvciBudWxsIGlmIHVua25vd24uIgogIH0sCiAgImV4YW1wbGVfZW50cnkiOiB7CiAgICAiZGlmZmljdWx0eSI6ICJtZWRpdW0iLAogICAgIm1vdmllIjogIiIsCiAgICAicXVvdGUiOiAiWU9VUiBRVU9URSBHT0VTIEhFUkUuIiwKICAgICJ5ZWFyIjogbnVsbAogIH0sCiAgInF1b3RlcyI6IFsKICAgIHsKICAgICAgImRpZmZpY3VsdHkiOiAiaGFyZCIsCiAgICAgICJtb3ZpZSI6ICIiLAogICAgICAicXVvdGUiOiAiVGFrZSBpdCEgVGFrZSB0aGUgbGVnISIsCiAgICAgICJ5ZWFyIjogbnVsbAogICAgfSwKICAgIHsKICAgICAgImRpZmZpY3VsdHkiOiAiZWFzeSIsCiAgICAgICJtb3ZpZSI6ICIiLAogICAgICAicXVvdGUiOiAiV2hhdD8gWW91IHdlbnQgb3ZlciBteSBoZWxtZXQ/IiwKICAgICAgInllYXIiOiBudWxsCiAgICB9LAogICAgewogICAgICAiZGlmZmljdWx0eSI6ICJtZWRpdW0iLAogICAgICAibW92aWUiOiAiIiwKICAgICAgInF1b3RlIjogIlN0b3AgZmlkZ2V0aW5nLCB3b3JtISIsCiAgICAgICJ5ZWFyIjogbnVsbAogICAgfQogIF0KfQo=", "king-quotes.json"];
+          var paths = ["data:application/json;base64,eyJhYm91dCI6IlRoZSBLaW5nJ3MgcXVvdGVzIGRhdGFiYXNlIGZvciBIYW5nbW92IChraW5nLXF1b3Rlcy5qc29uKS4gVGhlIGdhbWUgbG9hZHMgdGhpcyBmaWxlIGF1dG9tYXRpY2FsbHkgb24gc3RhcnR1cCBhbmQgZGVhbHMgdGhlIGZpcnN0IHB1enpsZSByaWdodCBhd2F5LiBBZGQgeW91ciBvd24gZW50cmllcyB0byB0aGUgcXVvdGVzIGFycmF5IHRvIGdyb3cgdGhlIEtpbmcncyBsaXN0LiBUaGlzIGlzIG9uZSBvZiBvbmx5IHR3byBkYXRhYmFzZSBmaWxlcyDigJQgdGhlIG90aGVyIGlzIHF1ZWVuLXF1b3Rlcy5qc29uLCB0aGUgUXVlZW4ncyBzZXBhcmF0ZSBsaXN0LiBCb3RoIHVzZSB0aGlzIGV4YWN0IHNhbWUgZm9ybWF0IHNvIHRoZXkgc3RheSBjb21wYXRpYmxlIGFuZCBuZXZlciBtaXguIiwiZXhhbXBsZV9lbnRyeSI6eyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiIiLCJxdW90ZSI6IllPVVIgUVVPVEUgR09FUyBIRVJFLiIsInllYXIiOm51bGx9LCJmaWVsZHMiOnsiZGlmZmljdWx0eSI6Ik9wdGlvbmFsLiBPbmUgb2Y6IGVhc3ksIG1lZGl1bSwgaGFyZC4gTm90ZTogaW4gaGFuZ21hbiBTSE9SVEVSIHF1b3RlcyBhcmUgSEFSREVSIChmZXdlciBsZXR0ZXJzIHRvIGhpdCwgbGVzcyBjb250ZXh0KSwgYW5kIExPTkdFUiBxdW90ZXMgYXJlIEVBU0lFUiAobW9yZSBjaGFuY2VzIGZvciBsZXR0ZXJzIHRvIGxhbmQpLiBSYXRlIGJ5IGxlbmd0aCBhbmQgZmFtaWxpYXJpdHksIG5vdCBsZW5ndGggYWxvbmUuIiwibW92aWUiOiJPcHRpb25hbC4gVGhlIGZpbG0gdGhlIHF1b3RlIGlzIGZyb20uIExlYXZlIGFzIGFuIGVtcHR5IHN0cmluZyBpZiB1bmtub3duLiBTaG93biBvbmx5IGFmdGVyIGEgcm91bmQgZW5kcywgbmV2ZXIgZHVyaW5nIHBsYXkuIiwicXVvdGUiOiJSRVFVSVJFRC4gVGhlIGZ1bGwgcXVvdGUgdGV4dCwgZXhhY3RseSBhcyBpdCBzaG91bGQgYXBwZWFyIG9uIHRoZSBib2FyZC4gUHVuY3R1YXRpb24gaXMgc2hvd24gYXV0b21hdGljYWxseTsgb25seSBBLVogbGV0dGVycyBhcmUgZ3Vlc3NlZC4iLCJ5ZWFyIjoiT3B0aW9uYWwuIFRoZSBmaWxtJ3MgcmVsZWFzZSB5ZWFyIGFzIGEgbnVtYmVyLCBvciBudWxsIGlmIHVua25vd24uIn0sIm5hbWUiOiJLaW5nJ3MgSGFuZ21vdiBRdW90ZXMiLCJxdW90ZXMiOlt7ImRpZmZpY3VsdHkiOiJlYXN5IiwibW92aWUiOiJCZWRhenpsZWQiLCJxdW90ZSI6IlRoZSBkZXZpbCBjaGVhdGVkIG1lIG91dCBvZiBhIGhhbWJ1cmdlciEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6IkV2b2x1dGlvbiIsInF1b3RlIjoiVGFrZSBpdCEgVGFrZSB0aGUgbGVnISIsInllYXIiOm51bGx9LHsiZGlmZmljdWx0eSI6ImVhc3kiLCJtb3ZpZSI6IkV2b2x1dGlvbiIsInF1b3RlIjoiRnJ1aXQgYmFza2V0IGZvciBHZW5lcmFsIFdpbHNvbiEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJoYXJkIiwibW92aWUiOiJUaGUgR29sZGVuIENoaWxkIiwicXVvdGUiOiJDaHVua3kgYXNzZXM/IiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiZWFzeSIsIm1vdmllIjoiVGhlIEdvbGRlbiBDaGlsZCIsInF1b3RlIjoiVGhhdCdzIHRoZSBkdWRlIHRoYXQgdG9vayBteSBtb25leSEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6Ik1lbiBpbiBCbGFjayAzIiwicXVvdGUiOiJQZW9wbGUgd2lsbCBiZSBtb3ZlZC4iLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6IlJ1c2ggSG91ciIsInF1b3RlIjoiWW91IHdhbnQgYW55IGZpdmVzIHdpdGggdGhhdD8iLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJlYXN5IiwibW92aWUiOiJTcGFjZSBCYWxscyIsInF1b3RlIjoiV2hhdD8gWW91IHdlbnQgb3ZlciBteSBoZWxtZXQ/IiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiJTcGFjZSBCYWxscyIsInF1b3RlIjoiU21va2UgaWYgeW91IGdvdCAnZW0uIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiU3BhY2UgQmFsbHMiLCJxdW90ZSI6Ikx1ZGljcm91cyBzcGVlZCwgZ28hIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiVGl0YW4gQS5FLiIsInF1b3RlIjoiU3RvcCBmaWRnZXRpbmcsIHdvcm0hIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiVHJvcGljIFRodW5kZXIiLCJxdW90ZSI6IlN0dXBpZCBhc3MgSmFjay4uLiIsInllYXIiOm51bGx9XSwidmVyc2lvbiI6MX0=", "king-quotes.json"];
           function tryPath(i){
             if (i >= paths.length) return Promise.resolve(false);
             return fetch(paths[i], { cache: "no-cache" }).then(function(r){
@@ -1000,7 +1029,7 @@
             oppDb = parsed; oppSource = "opponent";
             var sel = el("oppSource"); if (sel) sel.value = "opponent";
             refreshOppStatus();
-            setOppDbStatus("Queen's database (queen-quotes.json) loaded: " + parsed.length + " quote" + (parsed.length === 1 ? "" : "s") + " ready for the Player. King's list (" + (myDb ? myDb.length + " quotes" : "built-in starter") + ") was not touched.", "live");
+            setOppDbStatus("Queen's database (queen-quotes.json) loaded: " + parsed.length + " quote" + (parsed.length === 1 ? "" : "s") + " ready for the Player. King's list (" + (myDb ? myDb.length + " quotes" : "built-in list") + ") was not touched.", "live");
             if (net.role === "host" && net.online) newRound();
           }, function(kind){
             setOppDbStatus(kind === "empty" ? "That queen-quotes.json file has no quotes yet — add entries under \"quotes\" and load it again." : "That queen-quotes.json file could not be read as a valid quotes .json file.", "err");
@@ -1023,7 +1052,7 @@
           if (net.role === "guest"){ setOppDbStatus("You're the Player — the host picks your database. Your choice here only affects games you host.", "err"); return; }
           refreshOppStatus();
           if (net.role === "host") newRound();
-          else setOppDbStatus("Saved for hosting: when you create a room, Player puzzles will come from " + (oppSource === "mine" ? "King's database (king-quotes.json)" : oppSource === "opponent" ? "Queen's database (queen-quotes.json)" : "the built-in starter list (king-quotes.json)") + ".", "live");
+          else setOppDbStatus("Saved for hosting: when you create a room, Player puzzles will come from " + (oppSource === "mine" ? "King's database (king-quotes.json)" : oppSource === "opponent" ? "Queen's database (queen-quotes.json)" : "the King's built-in list (king-quotes.json)") + ".", "live");
         });
         function downloadTemplate(filename, displayName){
           var template = {
@@ -1243,18 +1272,18 @@
           state.over = true; state.winner = 1;
           state.wins[1]++;
           state.wrong = 0; // Mov restored
-          playFanfare();
           renderAll();
           setBanner("<b>" + playerName(1) + " SAVES MOV!</b> The quote was &ldquo;" +
             state.quote + "&rdquo; — Mov is whole again, crowned and grateful. " + (isSpectatorHost() ? "Host: hit <b>New quote</b> to deal the next one." : "Hit <b>New quote</b> for the next round."), "good");
+          playFanfare();
         }
         function loseRound(){
           state.over = true; state.winner = -1;
           state.wins[0]++;
-          playLimbSound(6);
           renderAll();
           setBanner("<b>Mov is gone.</b> The quote was &ldquo;" + state.quote +
             "&rdquo;. The Player couldn't save him this time. " + (isSpectatorHost() ? "Host: hit <b>New quote</b> and run it back." : "Hit <b>New quote</b> and run it back."), "bad");
+          playLimbSound(6);
         }
         function registerMiss(){
           state.wrong++;
@@ -1273,7 +1302,7 @@
               setBanner("You're the <b>host</b> — you watch this puzzle, you don't guess it. Only <b>" + playerName(1) + "</b> can pick letters, on their phone.", "");
               return;
             }
-            if (net.role === "guest"){ sendAction({ type: "guess", ch: ch }); return; }
+            if (net.role === "guest"){ if (!sendAction({ type: "guess", ch: ch })) guestConnLost(); return; }
           }
           state.guessed[ch] = true;
           var who = playerName(1);
@@ -1288,9 +1317,9 @@
           } else {
             state.wrongLetters.push(ch);
             if (registerMiss()) return;
-            playLimbSound(state.wrong);
             renderAll();
             setBanner("<b>" + who + "</b> — no <b>" + ch + "</b>. Mov loses a piece. Keep going, <b>" + who + "</b> — you're still the Player.", "bad");
+            playLimbSound(state.wrong);
           }
         }
 
@@ -1301,7 +1330,7 @@
               setBanner("You're the <b>host</b> — solves are the Player's job. Sit back and watch Mov sweat.", "");
               return;
             }
-            if (net.role === "guest"){ sendAction({ type: "solve", text: val }); return; }
+            if (net.role === "guest"){ if (!sendAction({ type: "solve", text: val })) guestConnLost(); return; }
           }
           var who = playerName(1);
           if (normalize(val) === normalize(state.quote)){
@@ -1310,9 +1339,9 @@
           } else {
             el("solveInput").value = "";
             if (registerMiss()) return;
-            playLimbSound(state.wrong);
             renderAll();
             setBanner("<b>" + who + "</b> — that solve ain't it. Mov pays for it with a piece. Keep guessing, <b>" + who + "</b>.", "bad");
+            playLimbSound(state.wrong);
           }
         }
 
@@ -1326,7 +1355,7 @@
         function newRound(){
           var active = activeDbForRound();
           var pool = active.data;
-          /* Host fallback: if Queen's database was chosen but not loaded, use the King's starter list rather than mixing in a loaded King file */
+          /* Host fallback: if Queen's database was chosen but not loaded, use the King's built-in list rather than mixing in a loaded King file */
           if (net.role === "host" && oppSource === "opponent" && !oppDb) pool = bundledDb;
           if (!pool || !pool.length){
             renderAll();
@@ -1336,11 +1365,18 @@
             return;
           }
           var poolQuotes = dbToQuotes(pool);
-          var idx;
-          do { idx = Math.floor(Math.random() * poolQuotes.length); }
-          while (poolQuotes.length > 1 && idx === state.lastQuoteIdx);
+          /* Bounded pick: choose from every index except the last round's,
+             so this can never spin — an unbounded retry loop here would
+             freeze the whole page when dealing a new quote. */
+          var candidates = [];
+          for (var ci = 0; ci < poolQuotes.length; ci++){
+            if (poolQuotes.length > 1 && ci === state.lastQuoteIdx) continue;
+            candidates.push(ci);
+          }
+          if (!candidates.length) candidates = [0];
+          var idx = candidates[Math.floor(Math.random() * candidates.length)];
           state.lastQuoteIdx = idx;
-          state.dbLabel = (net.role === "host" && oppSource === "opponent" && !oppDb) ? "Built-in starter list (queen-quotes.json not loaded yet)" : active.label;
+          state.dbLabel = (net.role === "host" && oppSource === "opponent" && !oppDb) ? "King's built-in list (queen-quotes.json not loaded yet)" : active.label;
           state.quote = poolQuotes[idx];
           state.guessed = {}; state.wrong = 0; state.wrongLetters = [];
           state.over = false; state.winner = -1;
@@ -1387,7 +1423,7 @@
           soundOn = !soundOn;
           this.textContent = soundOn ? "Sound effects: On" : "Sound effects: Off";
           this.setAttribute("aria-pressed", soundOn ? "true" : "false");
-          if (soundOn) playLimbSound(1); /* preview boing, so you know it's alive */
+          if (soundOn) { audioBroken = false; playLimbSound(1); } /* preview boing, so you know it's alive */
         });
         function onNameInput(i){
           renderPlayers();
@@ -1548,7 +1584,7 @@
         loadBundledQuotes().then(function(loaded){
           loadQueenBundledQuotes();
           if (loaded){
-            setDbStatus("King's starter list ready: " + QUOTES.length + " quote" + (QUOTES.length === 1 ? "" : "s") + " from king-quotes.json, until you load your own king-quotes.json file. Queen's slot (queen-quotes.json) stays separate.", "live");
+            setDbStatus("King's list ready: " + QUOTES.length + " quote" + (QUOTES.length === 1 ? "" : "s") + " from king-quotes.json. Load a different king-quotes.json above to play with that list instead. Queen's slot (queen-quotes.json) stays separate.", "live");
             refreshOppStatus();
             if (!state.quote) newRound();
             else renderAll();
