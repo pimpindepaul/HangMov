@@ -281,6 +281,79 @@
       .btn:disabled, .seg button:disabled{ opacity:.45; cursor:not-allowed; }
       .spectator-badge{ display:inline-block; border:1px solid var(--purple-dim); color:var(--purple-bright); border-radius:999px; padding:2px 9px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; margin-left:8px; vertical-align:middle; }
 
+      /* ---------- views: menu / game / how-to ---------- */
+      [hidden]{ display:none !important; }
+      .howto-btn{
+        border:1px solid var(--gold); background:transparent; color:var(--gold-bright);
+        font:700 15px "Barlow",sans-serif; border-radius:999px; cursor:pointer; padding:10px 22px; min-height:3rem;
+      }
+      .howto-btn:hover{ background:var(--gold); color:#141005; }
+      .menu-head-actions{ margin-left:auto; display:flex; align-items:flex-start; }
+      .play-options{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin:20px 0 0; }
+      @media (max-width:840px){ .play-options{ grid-template-columns:1fr; } }
+      .option-card{
+        background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+        padding:18px; display:flex; flex-direction:column; gap:8px; text-align:left;
+      }
+      .option-card.king{ border-color:var(--gold-dim); background-image:radial-gradient(320px 140px at 15% 0%, rgba(217,169,44,.13), transparent 65%); }
+      .option-card.queen{ border-color:var(--purple-dim); background-image:radial-gradient(320px 140px at 85% 0%, rgba(188,61,255,.14), transparent 65%); }
+      .option-card.custom{ border-color:#256b42; background-image:radial-gradient(320px 140px at 50% 0%, rgba(63,174,106,.10), transparent 65%); }
+      .option-card .opt-tag{ font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+      .option-card.king .opt-tag{ color:var(--gold-bright); }
+      .option-card.queen .opt-tag{ color:var(--purple-bright); }
+      .option-card.custom .opt-tag{ color:#7fd6a2; }
+      .option-card h2{ margin:0; font-family:"Bebas Neue",sans-serif; font-weight:400; font-size:32px; letter-spacing:.05em; line-height:1; }
+      .option-card p{ margin:0; font-size:14.5px; color:var(--muted); line-height:1.5; }
+      .option-card .opt-count{ font-size:13px; color:var(--ink); font-weight:600; }
+      .option-card .btn{ margin-top:auto; width:100%; }
+      .custom-form{ display:flex; flex-direction:column; gap:8px; margin-top:2px; }
+      .custom-form textarea, .custom-form input{
+        width:100%; background:var(--bg2); border:1px solid var(--line); border-radius:10px;
+        color:var(--ink); font:500 16px "Barlow",sans-serif; padding:10px 12px; outline:none; resize:vertical;
+      }
+      .custom-form textarea{ min-height:64px; text-transform:uppercase; letter-spacing:.04em; }
+      .custom-form textarea:focus, .custom-form input:focus{ border-color:var(--green); }
+      .custom-status{ font-size:13.5px; line-height:1.45; color:var(--muted); min-height:20px; margin:0; }
+      .custom-status.err{ color:var(--red-bright); }
+      .custom-status.live{ color:#7fd6a2; }
+      .game-topbar{
+        display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px;
+        padding:4px 0 14px; border-bottom:1px solid var(--line); margin-bottom:4px;
+      }
+      .game-topbar .spacer{ flex:1; }
+      .game-topbar .now-playing{ font-size:13px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+      .game-topbar .now-playing b{ color:var(--gold-bright); }
+      .game-topbar .now-playing.queen b{ color:var(--purple-bright); }
+      .game-topbar .now-playing.custom b{ color:#7fd6a2; }
+      .back-btn{
+        border:1px solid var(--line); background:var(--panel); color:var(--ink);
+        font:700 15px "Barlow",sans-serif; border-radius:10px; cursor:pointer; padding:10px 18px; min-height:3rem;
+      }
+      .back-btn:hover{ border-color:var(--gold); color:var(--gold-bright); }
+      .game-modebox{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+      .game-modebox .lbl{ font-size:11px; letter-spacing:.2em; color:var(--muted); text-transform:uppercase; }
+      /* ---------- how-to page ---------- */
+      .howto-page{ max-width:820px; }
+      .howto-page h2{
+        margin:26px 0 8px; font-family:"Bebas Neue",sans-serif; font-weight:400;
+        font-size:30px; letter-spacing:.05em; color:var(--ink);
+      }
+      .howto-page h2:first-of-type{ margin-top:18px; }
+      .howto-page h2 .gold{ color:var(--gold-bright); }
+      .howto-page h2 .purp{ color:var(--purple-bright); }
+      .howto-page p, .howto-page li{ font-size:16px; line-height:1.65; color:#d8d6de; }
+      .howto-page p{ margin:0 0 10px; }
+      .howto-page ol, .howto-page ul{ margin:6px 0 12px; padding-left:24px; }
+      .howto-page li{ margin-bottom:6px; }
+      .howto-page b{ color:var(--ink); }
+      .howto-page .gold{ color:var(--gold-bright); }
+      .howto-page code{ color:var(--purple-bright); font-size:14px; }
+      .howto-page pre{
+        margin:10px 0 14px; padding:14px; overflow-x:auto; background:var(--panel); border:1px solid var(--line);
+        border-radius:10px; color:var(--ink); font-size:13px; line-height:1.55;
+      }
+      .howto-lede{ font-size:18px !important; color:var(--ink) !important; }
+
       footer{ margin-top:26px; text-align:center; color:#5d5b6a; font-size:13px; letter-spacing:.06em; }
       footer .crown{ color:var(--gold); }
 
@@ -293,24 +366,49 @@
   <body>
     <div class="wrap">
 
+      <!-- ================= MENU VIEW ================= -->
+      <div id="viewMenu">
       <header class="top">
         <div class="brand">
           <h1>HANG<span class="mov">MOV</span></h1>
           <p>The movie-quote hangman. <b>Save Mov — or watch him come apart.</b></p>
         </div>
-        <div class="modebox">
-          <div class="lbl">Game mode</div>
-          <div class="seg" role="group" aria-label="Game mode">
-            <button type="button" id="modeRegular" aria-pressed="true">Regular<small>Every letter in play</small></button>
-            <button type="button" id="modeVowelless" aria-pressed="false">Vowelless<small>Challenge mode</small></button>
-          </div>
-          <p class="mode-note" id="modeNote">Standard rules: guess any letter, A–Z.</p>
+        <div class="menu-head-actions">
+          <button class="howto-btn" type="button" id="howToBtnMenu">How To Play</button>
         </div>
       </header>
 
+      <section class="play-options" aria-label="Choose how to play">
+        <div class="option-card king">
+          <span class="opt-tag">King's database</span>
+          <h2>Play the King</h2>
+          <p>Quotes dealt from the King's list — king-quotes.json.</p>
+          <p class="opt-count" id="kingCount">Loading the King's list…</p>
+          <button class="btn gold" type="button" id="playKingBtn">Start — King's quotes</button>
+        </div>
+        <div class="option-card queen">
+          <span class="opt-tag">Queen's database</span>
+          <h2>Play the Queen</h2>
+          <p>Quotes dealt from the Queen's list — queen-quotes.json.</p>
+          <p class="opt-count" id="queenCount">Loading the Queen's list…</p>
+          <button class="btn purple" type="button" id="playQueenBtn">Start — Queen's quotes</button>
+        </div>
+        <div class="option-card custom">
+          <span class="opt-tag">On-the-fly · No database</span>
+          <h2>Custom Quote</h2>
+          <p>Type any movie quote right now and play it straight away.</p>
+          <form class="custom-form" id="customForm">
+            <textarea id="customQuoteInput" rows="2" maxlength="140" placeholder="TYPE THE QUOTE HERE…" aria-label="Your custom quote"></textarea>
+            <input id="customMovieInput" type="text" maxlength="60" placeholder="Movie (optional — shown after the round)" aria-label="Movie for your custom quote (optional)" />
+            <p class="custom-status" id="customStatus"></p>
+            <button class="btn" type="submit" id="startCustomBtn" style="border-color:#256b42;">Start — Custom quote</button>
+          </form>
+        </div>
+      </section>
+
       <section class="online-panel" aria-label="Online two-phone play">
-        <h2>Host watches, <span class="gold">Player plays</span></h2>
-        <p class="online-status" id="onlineStatus">Hangman has one Player. On this device you're playing solo. Create a room to host: you'll set the puzzle and watch it live, and the second person — the Player who joins — will be the only one who can pick letters or solve.</p>
+        <h2>Two phones — <span class="gold">Host &amp; Player</span></h2>
+        <p class="online-status" id="onlineStatus">Solo on this device for now. Create a room to host and watch, or join a room to play. Full steps are on the How To page.</p>
         <form class="online-actions" id="joinForm">
           <button class="btn gold" type="button" id="createRoomBtn">Create a room — I'll host &amp; watch</button>
           <button class="btn purple" type="submit" id="joinBtn">Join room — I'll play</button>
@@ -322,16 +420,13 @@
           <input id="joinCode" type="text" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code to join" />
           <button class="btn" type="button" id="leaveBtn" hidden>Leave room</button>
         </form>
-        <p class="online-hint">How it works: the <b>host</b> taps <b>Create a room</b>, picks the Player's database below — King's or Queen's, and reads out the 5-letter code. The <b>Player</b> opens this same page, types the code, and taps <b>Join room</b>. From then on the board, Mov, lost limbs and saves sync live to both phones — but the keyboard and solve box only work on the Player's phone. The host's keyboard is locked to watching. Only the one puzzle being played is ever sent to the Player, never the host's whole list.</p>
       </section>
 
       <section class="db-panel" aria-label="Quote databases">
-        <h2>King &amp; Queen databases, <span class="gold">kept separate</span></h2>
-        <p class="db-status">The King's list (<b>king-quotes.json</b>) and the Queen's list (<b>queen-quotes.json</b>) live in separate slots and never overwrite each other. Solo play uses the <b>King's</b> list. When you host, puzzles for the Player are drawn only from the database you choose on the right — King's, Queen's, or the King's built-in list.</p>
+        <h2>Quote databases, <span class="gold">kept separate</span></h2>
         <div class="db-grid">
           <div class="db-card">
             <h3><span>King's file — king-quotes.json</span>King's database</h3>
-            <p>The King's own list. Used when you play solo on this device. Loading king-quotes.json here never changes the Queen's slot.</p>
             <p class="db-status" id="dbStatus">Loading the King's list…</p>
             <div class="db-actions">
               <label class="file-label" for="quotesFile">Load king-quotes.json</label>
@@ -340,7 +435,6 @@
           </div>
           <div class="db-card opp">
             <h3><span>Queen's file — queen-quotes.json</span>Queen's database (host picks)</h3>
-            <p>Only the host's choice here decides what the Player plays. The Player never receives this list — only one puzzle at a time. Load queen-quotes.json here to use the Queen's own list.</p>
             <label for="oppSource" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px;">Host: draw Player puzzles from</label>
             <select id="oppSource" aria-label="Choose which database the Player plays from">
               <option value="bundled">King's built-in list (assets/king-quotes.json)</option>
@@ -359,8 +453,24 @@
           <button class="btn purple" type="button" id="templateBtn">Download king-quotes.json template</button>
           <button class="btn" type="button" id="templateBtnQueen">Download queen-quotes.json template</button>
         </div>
-        <p class="db-hint">Both files use the same shared JSON format, so King's and Queen's lists stay compatible — just load queen-quotes.json into the Queen's slot and king-quotes.json stays untouched in the King's slot. Files are read in the browser only, kept for this session, and never uploaded.</p>
       </section>
+      </div><!-- /viewMenu -->
+
+      <!-- ================= GAME VIEW ================= -->
+      <div id="viewGame" hidden>
+      <div class="game-topbar">
+        <button class="back-btn" type="button" id="returnToMenuBtn">← Return to Menu</button>
+        <span class="now-playing" id="nowPlaying">Now playing · <b>King's quotes</b></span>
+        <span class="spacer"></span>
+        <div class="game-modebox">
+          <span class="lbl" id="modeNote">Regular — every letter in play</span>
+          <div class="seg" role="group" aria-label="Game mode">
+            <button type="button" id="modeRegular" aria-pressed="true">Regular<small>Every letter in play</small></button>
+            <button type="button" id="modeVowelless" aria-pressed="false">Vowelless<small>Challenge mode</small></button>
+          </div>
+        </div>
+        <button class="howto-btn" type="button" id="howToBtnGame" style="padding:8px 16px;min-height:2.5rem;">How To</button>
+      </div>
 
       <section class="scoreboard" aria-label="Host and Player">
         <div class="pcard" id="card0">
@@ -544,19 +654,69 @@
             <button class="btn" type="button" id="soundBtn" aria-pressed="true">Sound effects: On</button>
           </div>
 
-          <div class="howto">
-            <b>How it plays:</b> One Player, one watcher. The <b>host sets the puzzle</b> (round, mode and which database the Player plays from — King's or Queen's) and <b>watches the same board live</b> — the host's keyboard and solve box are locked. Only the <b>Player picks letters and solves</b>. A correct letter reveals it; a <b>miss costs Mov a limb</b>. Complete the quote or nail the solve to save Mov. Six misses and Mov is down to a head with X&rsquo;d-out eyes.
-            Every lost limb comes with its own silly sound — a boing, a slide whistle, a squeak-pop, a sad trombone, a dramatic wail, and the final buzzer — and saving him earns a victory fanfare. The <b>Sound effects</b> button turns them off. Playing solo on one device? You're the Player.
-            <span class="gold">Vowelless mode:</span> the vowels A·E·I·O·U are locked out of the keyboard and stay hidden on the board — read the consonants, then win it with a solve.
-            <br /><b>Pimpification:</b> save Mov and he gets crowned — gold crown, chain already on. That&rsquo;s a Pimpire rescue.
-          </div>
-          <div class="role-note" id="roleNote"><b>Your role: Player (solo).</b> Pick letters and solve to save Mov. Create a room above to become the host and watch instead.</div>
+          <div class="role-note" id="roleNote"><b>Your role: Player (solo).</b> Pick letters and solve to save Mov.</div>
+        </section>
+      </div>
+      </div><!-- /viewGame -->
 
-          <details class="db-help">
-            <summary>Quote database — the shared format for your private file</summary>
-            <div class="db-body">
-              The game loads the King's built-in quotes on startup from <b>assets/king-quotes.json</b> and deals the first puzzle automatically. Databases are kept in <b>separate slots</b>: the <b>King's database (king-quotes.json)</b> is for solo play, the <b>Queen's database (queen-quotes.json)</b> is a separate list the host can load for the Player. Loading one slot never overwrites the other. When hosting, use the <b>Player's database</b> picker to choose which file the Player's puzzles come from — King's built-in list, King's, or Queen's. A file you load is read in the browser only, for this session. A two-phone game sends only the puzzle being played to the Player — never any list.
-              <pre>{
+      <!-- ================= HOW TO VIEW ================= -->
+      <div id="viewHowto" hidden>
+        <div class="game-topbar">
+          <button class="back-btn" type="button" id="returnFromHowtoBtn">← Back</button>
+          <span class="now-playing">Hangmov · <b>How To Play</b></span>
+        </div>
+        <div class="howto-page">
+          <p class="howto-lede">Everything you need to know — the goal, the roles, the modes, two-phone play, custom quotes, and the quote databases — all in one place.</p>
+
+          <h2>The <span class="gold">goal</span></h2>
+          <p>Hangmov is movie-quote hangman. A quote goes up on the board as blank tiles. Guess letters to reveal it — or type the whole quote to solve it. <b>Save Mov, the puppet, before he comes apart.</b></p>
+          <ol>
+            <li>Pick a letter. If it's in the quote, every tile with that letter flips over.</li>
+            <li>If it's <b>not</b> in the quote, that's a miss — and <b>every miss costs Mov a piece</b>: left arm, right arm, left leg, right leg, torso, then just the head.</li>
+            <li>Reveal the whole quote, or nail it with the <b>Solve</b> box, and Mov is saved — crowned with a gold crown. That's a Pimpire rescue.</li>
+            <li><b>Six misses</b> and Mov is finished: a head with X'd-out eyes. The quote is revealed so you can see what it was.</li>
+          </ol>
+          <p>Every lost limb has its own silly sound — a boing, a slide whistle, a squeak-pop, a sad trombone, a dramatic wail, and the final buzzer — and saving Mov earns a victory fanfare. The <b>Sound effects</b> button in the game turns them off. Sounds play on each phone separately.</p>
+          <p><b>One fair-play warning:</b> in hangman, <b>shorter quotes are harder</b>, not easier — fewer letters to hit and less context to read. Keep that in mind when you pick or write quotes.</p>
+
+          <h2>Who does <span class="gold">what</span></h2>
+          <p>Hangman here has exactly <b>one Player</b>. There are two roles:</p>
+          <ul>
+            <li><b>The Player</b> is the only person who picks letters and solves. Nobody else can guess.</li>
+            <li><b>The Host</b> sets up the game — the round, the mode, and which database the Player's puzzles come from — and <b>watches the same board live</b>. The host's keyboard and solve box are locked; hosting is spectating, not playing.</li>
+            <li><b>Playing solo on one device?</b> Then you're the Player. Just pick King's quotes, Queen's quotes, or a custom quote from the menu and play.</li>
+          </ul>
+          <p>The scoreboard keeps two tallies: <b>Saved</b> (rounds the Player won) and <b>Mov claimed</b> (rounds Mov didn't survive). <b>Reset scores</b> wipes both and starts a fresh game — that's the host's call in a two-phone game.</p>
+
+          <h2>The three ways <span class="gold">to start</span></h2>
+          <ul>
+            <li><b>King's quotes</b> — puzzles are dealt at random from the King's database, king-quotes.json.</li>
+            <li><b>Queen's quotes</b> — puzzles are dealt at random from the Queen's database, queen-quotes.json. The two lists are kept completely separate and never mix.</li>
+            <li><b>Custom quote</b> — type any quote on the menu and it becomes the puzzle immediately, no database needed. Add the movie name if you like; it's only shown after the round ends, never during play. Hosting a two-phone game? Deal a custom quote and it goes straight to your Player's phone — perfect for a quote only you know.</li>
+          </ul>
+          <p>Once a game starts, the screen shows <b>only the game</b> — Mov, the board, the keyboard, and the controls. Tap <b>Return to Menu</b> at the top any time to go back and pick a different way to play.</p>
+
+          <h2>Game <span class="gold">modes</span></h2>
+          <ul>
+            <li><b>Regular</b> — standard rules: guess any letter, A–Z.</li>
+            <li><b><span class="gold">Vowelless</span> (challenge mode)</b> — the vowels A·E·I·O·U are locked out of the keyboard and stay hidden on the board, even when every consonant is revealed. Read the consonants, work out the quote, then win it with a solve.</li>
+          </ul>
+          <p>The host (or the solo player) sets the mode at the top of the game screen. Switching modes deals a fresh quote and starts a new round.</p>
+
+          <h2>Two phones: <span class="purp">host &amp; player</span></h2>
+          <ol>
+            <li>On the host's phone, open the menu and tap <b>Create a room — I'll host &amp; watch</b>. Pick which database the Player plays from in the Queen's database card (King's built-in list, King's, or Queen's).</li>
+            <li>The host gets a <b>5-letter room code</b> — read it out to the Player.</li>
+            <li>On the Player's phone, open this same page, type the code in the menu, and tap <b>Join room — I'll play</b>.</li>
+            <li>From then on the board, Mov, lost limbs, and saves sync live to both phones — but the keyboard and solve box only work on the Player's phone.</li>
+            <li>The host deals each new quote with <b>New quote</b>, sets the mode, and can reset the scores. The Player just plays.</li>
+          </ol>
+          <p>Only the one puzzle being played is ever sent to the Player's phone — <b>never the host's whole list</b> — so the Player can't peek at what's coming. If a phone disconnects, the game says so on screen; the Player can leave and rejoin with the same code while the host's room is still open.</p>
+
+          <h2>The quote <span class="gold">databases</span></h2>
+          <p>The game loads its built-in lists on startup: the King's from <b>assets/king-quotes.json</b> and the Queen's from <b>assets/queen-quotes.json</b>. You can replace either one for this session from the menu: load a <b>king-quotes.json</b> into the King's slot or a <b>queen-quotes.json</b> into the Queen's slot. Loading one slot <b>never</b> overwrites the other. Files are read in the browser only, kept for this session, and never uploaded — if the tab closes, load the file again.</p>
+          <p>Both files share one format, so King's and Queen's lists stay interchangeable:</p>
+          <pre>{
   "version": 1,
   "name": "Hangmov Quotes Database — king-quotes.json / queen-quotes.json",
   "quotes": [
@@ -568,12 +728,10 @@
     }
   ]
 }</pre>
-              <b>quote</b> is the only required field — the full text, exactly as it should appear on the board. <b>movie</b> and <b>year</b> are optional (leave the movie blank and the year <code>null</code> if unknown); a movie credit is only ever shown after a round ends. <b>difficulty</b> is <code>easy</code>, <code>medium</code>, or <code>hard</code> — remember, in hangman <b>shorter quotes are harder</b>: fewer letters to hit and less context to read.
-              <p class="db-note">Building the Queen's database? Use <b>Download queen-quotes.json template</b> above (the King's template works the same way), keep the exact same structure and field names, and swap in your own entries — king-quotes.json and queen-quotes.json stay interchangeable with this game.</p>
-            </div>
-          </details>
-        </section>
-      </div>
+          <p><b>quote</b> is the only required field — the full text, exactly as it should appear on the board. <b>movie</b> and <b>year</b> are optional (leave the movie blank and the year <code>null</code> if unknown); a movie credit is only ever shown after a round ends. <b>difficulty</b> is <code>easy</code>, <code>medium</code>, or <code>hard</code> — and remember, shorter quotes are harder.</p>
+          <p>Starting from scratch? Use <b>Download king-quotes.json template</b> or <b>Download queen-quotes.json template</b> on the menu, keep the exact same structure and field names, and swap in your own entries.</p>
+        </div>
+      </div><!-- /viewHowto -->
 
       <footer><span class="crown">♛</span> &nbsp;HANGMOV · PIMPIRE EDITION&nbsp; <span class="crown">♛</span></footer>
     </div>
@@ -597,6 +755,8 @@
         var myDb = null;
         var oppDb = null;
         var oppSource = "bundled"; /* bundled | mine | opponent */
+        var playMode = "king"; /* king | queen | custom — chosen on the menu */
+        var customDb = null; /* one-entry list built from the on-the-fly custom quote */
         var QUOTES = [];
         var QUOTE_DATA = [];
         var quotesReady = false;
@@ -608,10 +768,20 @@
           quotesReady = !!solo && solo.length > 0;
         }
         function activeDbForRound(){
+          if (playMode === "custom" && customDb && customDb.length){
+            return { data: customDb, label: "Custom quote (on-the-fly)" };
+          }
           if (net && net.role === "host"){
-            if (oppSource === "mine") return { data: myDb || bundledDb, label: "King's database (king-quotes.json)" };
-            if (oppSource === "opponent" && oppDb) return { data: oppDb, label: "Queen's database (queen-quotes.json)" };
+            if (playMode === "queen" || oppSource === "opponent"){
+              if (oppDb) return { data: oppDb, label: "Queen's database (queen-quotes.json)" };
+              return { data: bundledDb, label: "King's built-in list (king-quotes.json)" };
+            }
+            if (playMode === "king" || oppSource === "mine") return { data: myDb || bundledDb, label: "King's database (king-quotes.json)" };
             return { data: bundledDb, label: "King's built-in list (king-quotes.json)" };
+          }
+          if (playMode === "queen"){
+            if (oppDb) return { data: oppDb, label: "Queen's database (queen-quotes.json)" };
+            return { data: bundledDb, label: "King's built-in list (Queen's list not loaded yet)" };
           }
           return { data: myDb || bundledDb, label: myDb ? "King's database (king-quotes.json)" : "King's built-in list (king-quotes.json)" };
         }
@@ -846,8 +1016,8 @@
             el("modeRegular").setAttribute("aria-pressed", s.mode === "regular" ? "true" : "false");
             el("modeVowelless").setAttribute("aria-pressed", s.mode === "vowelless" ? "true" : "false");
             el("modeNote").textContent = s.mode === "vowelless"
-              ? "Challenge mode: A·E·I·O·U are locked and stay hidden. Win it with a solve."
-              : "Standard rules: guess any letter, A–Z.";
+              ? "Vowelless — vowels locked, solve to win"
+              : "Regular — every letter in play";
           }
           if (s.names){
             for (var i = 0; i < 2; i++){
@@ -988,7 +1158,7 @@
             return r.json();
           }).then(function(data){
             var parsed = parseQuotesData(data);
-            if (parsed && !oppDb){ oppDb = parsed; refreshOppStatus(); }
+            if (parsed && !oppDb){ oppDb = parsed; refreshOppStatus(); updateMenuCounts(); }
             return !!parsed;
           }).catch(function(){ return false; });
         }
@@ -1011,7 +1181,7 @@
           readQuotesFile(file, function(parsed){
             myDb = parsed; syncSoloView(); state.lastQuoteIdx = -1;
             setDbStatus("King's database (king-quotes.json) loaded: " + parsed.length + " quote" + (parsed.length === 1 ? "" : "s") + " ready for solo play. Queen's slot (queen-quotes.json) was not touched.", "live");
-            refreshOppStatus();
+            refreshOppStatus(); updateMenuCounts();
             if (net.role === "guest" && state.quote){ renderAll(); return; }
             if (net.role === "host"){
               /* King's own list only affects Player puzzles if host chose King's database for them */
@@ -1028,7 +1198,7 @@
           readQuotesFile(file, function(parsed){
             oppDb = parsed; oppSource = "opponent";
             var sel = el("oppSource"); if (sel) sel.value = "opponent";
-            refreshOppStatus();
+            refreshOppStatus(); updateMenuCounts();
             setOppDbStatus("Queen's database (queen-quotes.json) loaded: " + parsed.length + " quote" + (parsed.length === 1 ? "" : "s") + " ready for the Player. King's list (" + (myDb ? myDb.length + " quotes" : "built-in list") + ") was not touched.", "live");
             if (net.role === "host" && net.online) newRound();
           }, function(kind){
@@ -1069,7 +1239,7 @@
           document.body.appendChild(a); a.click();
           document.body.removeChild(a);
           setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
-          setDbStatus(filename + " template downloaded. Fill its \"quotes\" array with your own entries — king-quotes.json and queen-quotes.json use the same format, so lists stay compatible — then load it with its Load button above.", "");
+          setDbStatus(filename + " template downloaded. Fill its \"quotes\" array with your own entries — king-quotes.json and queen-quotes.json use the same format, so lists stay compatible — then load it with its Load button on the menu.", "");
         }
         el("templateBtn").addEventListener("click", function(){ downloadTemplate("king-quotes.json", "King's Hangmov Quotes"); });
         el("templateBtnQueen").addEventListener("click", function(){ downloadTemplate("queen-quotes.json", "Queen's Hangmov Quotes"); });
@@ -1195,7 +1365,7 @@
           if (note){
             if (isSpectatorHost()) note.innerHTML = "<b>Your role: Host — watching.</b> You set the round, mode and the Player's database (King's or Queen's). Only <b>" + playerName(1) + "</b> can pick letters or solve on their phone.";
             else if (net.online && net.role === "guest") note.innerHTML = "<b>Your role: Player.</b> You're the only one who can pick letters or solve. The host is watching this same board live and chose the database this puzzle came from" + (state.dbLabel ? " (" + escapeHtml(state.dbLabel) + ")" : "") + ".";
-            else note.innerHTML = "<b>Your role: Player (solo).</b> Pick letters and solve to save Mov. Create a room above to become the host and watch instead.";
+            else note.innerHTML = "<b>Your role: Player (solo).</b> Pick letters and solve to save Mov. Return to the menu to host a two-phone room instead.";
           }
         }
 
@@ -1360,8 +1530,8 @@
           if (!pool || !pool.length){
             renderAll();
             setBanner(net.role === "host"
-              ? "No quotes in the database you picked for the Player — load king-quotes.json or queen-quotes.json above or choose a different source for the Player, then deal again."
-              : "No quote list loaded yet — load king-quotes.json above to deal the first puzzle.", "");
+              ? "No quotes in the database you picked for the Player — return to the menu to load king-quotes.json or queen-quotes.json or choose a different source, then deal again."
+              : "No quote list loaded yet — return to the menu and load king-quotes.json to deal a puzzle.", "");
             return;
           }
           var poolQuotes = dbToQuotes(pool);
@@ -1393,8 +1563,8 @@
           el("modeRegular").setAttribute("aria-pressed", mode === "regular" ? "true" : "false");
           el("modeVowelless").setAttribute("aria-pressed", mode === "vowelless" ? "true" : "false");
           el("modeNote").textContent = mode === "vowelless"
-            ? "Challenge mode: A·E·I·O·U are locked and stay hidden. Win it with a solve."
-            : "Standard rules: guess any letter, A–Z.";
+            ? "Vowelless — vowels locked, solve to win"
+            : "Regular — every letter in play";
           state.round++;
           newRound();
         }
@@ -1432,6 +1602,81 @@
         }
         el("name0").addEventListener("input", function(){ onNameInput(0); });
         el("name1").addEventListener("input", function(){ onNameInput(1); });
+
+        /* ---------- Views: menu / game / how-to ---------- */
+        var currentView = "menu";
+        var howtoReturnTo = "menu";
+        function showView(name){
+          currentView = name;
+          el("viewMenu").hidden = name !== "menu";
+          el("viewGame").hidden = name !== "game";
+          el("viewHowto").hidden = name !== "howto";
+          window.scrollTo(0, 0);
+        }
+        function updateNowPlaying(){
+          var np = el("nowPlaying");
+          if (!np) return;
+          np.className = "now-playing" + (playMode === "queen" ? " queen" : playMode === "custom" ? " custom" : "");
+          np.innerHTML = playMode === "custom"
+            ? "Now playing · <b>Custom quote</b>"
+            : playMode === "queen"
+              ? "Now playing · <b>Queen's quotes</b>"
+              : "Now playing · <b>King's quotes</b>";
+          var nr = el("newRoundBtn");
+          if (nr && playMode === "custom" && net.role !== "guest") nr.textContent = "Replay custom quote";
+        }
+        function updateMenuCounts(){
+          var kc = el("kingCount"), qc = el("queenCount");
+          var kingN = myDb ? myDb.length : (bundledDb ? bundledDb.length : 0);
+          if (kc) kc.textContent = bundledDb || myDb
+            ? kingN + " quote" + (kingN === 1 ? "" : "s") + " ready" + (myDb ? " — your loaded king-quotes.json" : " — built-in list")
+            : "Couldn't load king-quotes.json — load it below.";
+          if (qc) qc.textContent = oppDb
+            ? oppDb.length + " quote" + (oppDb.length === 1 ? "" : "s") + " ready in queen-quotes.json"
+            : "No Queen's list loaded yet — load queen-quotes.json below, or this falls back to the King's list.";
+        }
+        function startGame(source){
+          playMode = source;
+          if (source === "king"){
+            oppSource = myDb ? "mine" : "bundled";
+            var selK = el("oppSource"); if (selK) selK.value = oppSource;
+          } else if (source === "queen"){
+            oppSource = "opponent";
+            var selQ = el("oppSource"); if (selQ) selQ.value = "opponent";
+          }
+          refreshOppStatus();
+          updateNowPlaying();
+          showView("game");
+          if (net.role === "guest"){
+            /* The host deals — the guest just switches to the board and waits for the host's puzzle. */
+            renderAll();
+            return;
+          }
+          state.round = state.quote ? state.round + 1 : 1;
+          newRound();
+        }
+        el("playKingBtn").addEventListener("click", function(){ startGame("king"); });
+        el("playQueenBtn").addEventListener("click", function(){ startGame("queen"); });
+        el("returnToMenuBtn").addEventListener("click", function(){ showView("menu"); updateMenuCounts(); });
+        el("howToBtnMenu").addEventListener("click", function(){ howtoReturnTo = "menu"; showView("howto"); });
+        el("howToBtnGame").addEventListener("click", function(){ howtoReturnTo = "game"; showView("howto"); });
+        el("returnFromHowtoBtn").addEventListener("click", function(){ showView(howtoReturnTo); });
+        el("customForm").addEventListener("submit", function(ev){
+          ev.preventDefault();
+          var raw = el("customQuoteInput").value.trim().toUpperCase();
+          var status = el("customStatus");
+          var letters = raw.replace(/[^A-Z]/g, "").length;
+          if (!raw || letters < 3){
+            status.textContent = "Type a quote with at least 3 letters first — then hit Start.";
+            status.className = "custom-status err";
+            return;
+          }
+          status.textContent = "";
+          status.className = "custom-status";
+          customDb = [{ quote: raw, movie: el("customMovieInput").value.trim(), year: null, difficulty: "" }];
+          state.lastQuoteIdx = -1;
+          startGame("custom");
+        });
 
         /* ---------- Rooms: create / join / leave ---------- */
         function setOnlineStatus(text, kind){
@@ -1486,7 +1731,14 @@
           net.conn = conn;
           conn.on("data", function(msg){
             if (isHost) hostHandleAction(msg);
-            else if (msg && msg.type === "state") applyState(msg.state);
+            else if (msg && msg.type === "state"){
+              if (currentView !== "game" && currentView !== "howto") showView("game");
+              applyState(msg.state);
+              /* Guest's "now playing" label follows the host's chosen source */
+              var lbl = String((msg.state && msg.state.dbLabel) || "");
+              playMode = /Custom/i.test(lbl) ? "custom" : /Queen/i.test(lbl) ? "queen" : "king";
+              updateNowPlaying();
+            }
           });
           conn.on("close", function(){
             if (!net.online) return;
@@ -1510,8 +1762,10 @@
             net.online = true;
             el("roomCode").textContent = net.code;
             roomUI(true);
-            setOnlineStatus("Room " + net.code + " is live — you're the host and watcher. Pick the Player's database above (King's or Queen's), read the code to the Player, and they'll do all the playing. Waiting for them to connect…", "live");
+            setOnlineStatus("Room " + net.code + " is live — you're the host and watcher. The Player's database is the one you picked on the menu (King's or Queen's) — read the code to the Player and they'll do all the playing. Waiting for them to connect…", "live");
             /* Deal from the database the host picked for the Player, so the Player's first puzzle uses it */
+            updateNowPlaying();
+            showView("game");
             newRound();
           });
           peer.on("connection", function(conn){
@@ -1551,6 +1805,7 @@
               roomUI(true);
               setOnlineStatus("You're in room " + code + " — you're the Player! Every letter and solve is yours; the host is watching the same board live and chose the database this puzzle came from.", "live");
               sendAction({ type: "hello", name: el("name1").value });
+              showView("game");
               renderAll();
             });
           });
@@ -1579,18 +1834,22 @@
 
         buildKeyboard();
         renderAll();
-        setBanner("Loading the quote list — first puzzle coming right up.", "");
+        showView("menu");
+        setBanner("Pick King's quotes, Queen's quotes, or a custom quote from the menu to start.", "");
         refreshOppStatus();
+        updateMenuCounts();
         loadBundledQuotes().then(function(loaded){
-          loadQueenBundledQuotes();
+          return loadQueenBundledQuotes().then(function(){ return loaded; });
+        }).then(function(loaded){
+          updateMenuCounts();
           if (loaded){
-            setDbStatus("King's list ready: " + QUOTES.length + " quote" + (QUOTES.length === 1 ? "" : "s") + " from king-quotes.json. Load a different king-quotes.json above to play with that list instead. Queen's slot (queen-quotes.json) stays separate.", "live");
+            setDbStatus("King's list ready: " + QUOTES.length + " quote" + (QUOTES.length === 1 ? "" : "s") + " from king-quotes.json. Load a different king-quotes.json here to play with that list instead. Queen's slot (queen-quotes.json) stays separate.", "live");
             refreshOppStatus();
-            if (!state.quote) newRound();
-            else renderAll();
+            /* Menu-first: no puzzle is dealt until the player picks King, Queen, or Custom on the menu. */
+            if (state.quote) renderAll();
           } else {
-            renderAll();
-            setBanner("king-quotes.json couldn&rsquo;t be loaded. Load king-quotes.json into the King&rsquo;s slot above to start.", "");
+            setDbStatus("king-quotes.json couldn't be loaded. Load king-quotes.json into the King's slot here to play the King's quotes.", "err");
+            updateMenuCounts();
           }
         });
       })();
