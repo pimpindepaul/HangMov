@@ -1,16 +1,212 @@
 {
-    "about": "Queen quotes database for Hangmov. Same format as the King database: a top-level object with a quotes array, each entry quote, movie, difficulty. Copy this file, keep the structure, and add entries to the quotes array.",
+    "about": "Quote database for HangMov. The game (index.html) loads this file at startup \u2014 the quotes themselves are NOT stored in the game code. To stay compatible, every database must use this exact same format: a top-level object with a 'quotes' array, and each entry an object with the fields below. Copy this file, keep the structure, and just add, change, or remove entries in the 'quotes' array.",
     "example_entry": {
         "difficulty": "medium",
         "movie": "",
         "quote": "YOUR QUOTE GOES HERE."
     },
     "fields": {
-        "difficulty": "Optional. One of: easy, medium, hard. Note: in hangman SHORTER quotes are HARDER (fewer letters to hit, less context), and LONGER quotes are EASIER (more chances for letters to land). Rate by length and familiarity, not length alone.",
-        "movie": "Optional. The film the quote is from. Leave as an empty string if unknown. Shown only after a round ends, never during play.",
+        "difficulty": "OPTIONAL. One of: easy, medium, hard. Note: in hangman SHORTER quotes are HARDER (fewer letters to hit, less context), and LONGER quotes are EASIER (more chances for letters to land). Rate by length and familiarity, not length alone.",
+        "movie": "REQUIRED. The film the quote is from. Shown only after a round ends, never during play.",
         "quote": "REQUIRED. The full quote text, exactly as it should appear on the board. Punctuation is shown automatically; only A-Z letters are guessed."
     },
     "name": "HangMov Queen Quotes Database",
-    "quotes": [],
+    "quotes": [
+        {
+            "difficulty": "easy",
+            "movie": "Star Wars",
+            "quote": "May the Force be with you."
+        },
+        {
+            "difficulty": "easy",
+            "movie": "Forrest Gump",
+            "quote": "Life is like a box of chocolates."
+        },
+        {
+            "difficulty": "easy",
+            "movie": "Titanic",
+            "quote": "I'm the king of the world!"
+        },
+        {
+            "difficulty": "easy",
+            "movie": "Gone with the Wind",
+            "quote": "Frankly, my dear, I don't give a damn."
+        },
+        {
+            "difficulty": "easy",
+            "movie": "Top Gun",
+            "quote": "I feel the need, the need for speed."
+        },
+        {
+            "difficulty": "easy",
+            "movie": "Scarface",
+            "quote": "Say hello to my little friend!"
+        },
+        {
+            "difficulty": "easy",
+            "movie": "The Godfather Part II",
+            "quote": "Keep your friends close, but your enemies closer."
+        },
+        {
+            "difficulty": "medium",
+            "movie": "Casablanca",
+            "quote": "Here's looking at you, kid."
+        },
+        {
+            "difficulty": "medium",
+            "movie": "A Few Good Men",
+            "quote": "You can't handle the truth!"
+        },
+        {
+            "difficulty": "medium",
+            "movie": "The Wizard of Oz",
+            "quote": "There's no place like home."
+        },
+        {
+            "difficulty": "medium",
+            "movie": "Terminator 2: Judgment Day",
+            "quote": "Hasta la vista, baby."
+        },
+        {
+            "difficulty": "medium",
+            "movie": "Taxi Driver",
+            "quote": "You talkin' to me?"
+        },
+        {
+            "difficulty": "medium",
+            "movie": "The Sixth Sense",
+            "quote": "I see dead people."
+        },
+        {
+            "difficulty": "medium",
+            "movie": "Toy Story",
+            "quote": "To infinity and beyond!"
+        },
+        {
+            "difficulty": "medium",
+            "movie": "Jerry Maguire",
+            "quote": "You had me at hello."
+        },
+        {
+            "difficulty": "hard",
+            "movie": "The Terminator",
+            "quote": "I'll be back."
+        },
+        {
+            "difficulty": "hard",
+            "movie": "Dr. No",
+            "quote": "Bond. James Bond."
+        },
+        {
+            "difficulty": "hard",
+            "movie": "E.T. the Extra-Terrestrial",
+            "quote": "E.T. phone home."
+        },
+        {
+            "difficulty": "hard",
+            "movie": "Forrest Gump",
+            "quote": "Run, Forrest, run!"
+        },
+        {
+            "difficulty": "hard",
+            "movie": "Finding Nemo",
+            "quote": "Just keep swimming."
+        },
+        {
+            "difficulty": "medium",
+            "movie": "Iron Man",
+            "quote": "I am Iron Man."
+        },
+        {
+            "difficulty": "medium",
+            "movie": "Avengers: Endgame",
+            "quote": "I love you 3000."
+        },
+        {
+            "difficulty": "medium",
+            "movie": "The Avengers",
+            "quote": "Genius, billionaire, playboy, philanthropist."
+        },
+        {
+            "difficulty": "easy",
+            "movie": "Iron Man",
+            "quote": "Sometimes you gotta run before you can walk."
+        },
+        {
+            "difficulty": "hard",
+            "movie": "Deadpool",
+            "quote": "Maximum effort!"
+        },
+        {
+            "difficulty": "easy",
+            "movie": "Deadpool",
+            "quote": "With great power comes great irresponsibility."
+        },
+        {
+            "difficulty": "easy",
+            "movie": "Deadpool",
+            "quote": "You may be wondering why the red suit."
+        },
+        {
+            "difficulty": "easy",
+            "movie": "Spider-Man",
+            "quote": "With great power comes great responsibility."
+        },
+        {
+            "difficulty": "easy",
+            "movie": "Spider-Man 2",
+            "quote": "I believe there's a hero in all of us."
+        },
+        {
+            "difficulty": "medium",
+            "movie": "Spider-Man: Into the Spider-Verse",
+            "quote": "Anyone can wear the mask."
+        },
+        {
+            "difficulty": "easy",
+            "movie": "Bullet Train",
+            "quote": "You put peace out in the world, you get peace back."
+        },
+        {
+            "difficulty": "medium",
+            "movie": "Bullet Train",
+            "quote": "Hurt people hurt people."
+        },
+        {
+            "difficulty": "medium",
+            "movie": "Bullet Train",
+            "quote": "My bad luck is biblical."
+        },
+        {
+            "difficulty": "hard",
+            "movie": "The Mask",
+            "quote": "Smokin'!"
+        },
+        {
+            "difficulty": "hard",
+            "movie": "The Mask",
+            "quote": "Somebody stop me!"
+        },
+        {
+            "difficulty": "easy",
+            "movie": "The Mask",
+            "quote": "It's party time! P-A-R-T-Y? Because I gotta!"
+        },
+        {
+            "difficulty": "medium",
+            "movie": "Jerry Maguire",
+            "quote": "Help me help you."
+        },
+        {
+            "difficulty": "hard",
+            "movie": "Jerry Maguire",
+            "quote": "You complete me."
+        },
+        {
+            "difficulty": "easy",
+            "movie": "Jerry Maguire",
+            "quote": "Did you know the human head weighs 8 pounds?"
+        }
+    ],
     "version": 1
 }
