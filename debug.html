@@ -1,0 +1,2091 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Hangmov</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --bg:#0a0a0d;
+        --bg2:#101016;
+        --panel:#15151d;
+        --panel2:#1b1b25;
+        --line:#2a2a36;
+        --ink:#f4f2ec;
+        --muted:#a9a7b4;
+        --neon:#39ff14;
+        --neon-bright:#86ff5e;
+        --neon-dim:#1f7a0d;
+        --purple:#bc3dff;
+        --purple-bright:#d97bff;
+        --purple-dim:#4c1d95;
+        --red:#c1272d;
+        --red-bright:#e04444;
+        --green:#3fae6a;
+        --radius:14px;
+      }
+      html,body{ background:var(--bg); }
+      body{
+        margin:0; color:var(--ink);
+        font-family:"Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background:
+          radial-gradient(900px 480px at 50% -120px, rgba(57,255,20,.10), transparent 60%),
+          radial-gradient(720px 420px at 88% -80px, rgba(188,61,255,.13), transparent 60%),
+          linear-gradient(180deg, var(--bg2), var(--bg) 340px);
+        min-height:100vh;
+      }
+      .wrap{ max-width:1120px; margin:0 auto; padding:18px 16px 40px; }
+
+      /* ---------- header ---------- */
+      header.top{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:14px 22px; padding:6px 2px 16px; border-bottom:1px solid var(--line); }
+      .brand{ line-height:.9; }
+      .brand h1{
+        margin:0; font-family:"Bebas Neue", "Barlow", sans-serif; font-weight:400;
+        font-size:clamp(44px, 8vw, 68px); letter-spacing:.06em; color:var(--ink);
+      }
+      .brand h1 .mov{ color:var(--neon); text-shadow:0 0 22px rgba(57,255,20,.55), 0 0 46px rgba(57,255,20,.25); }
+      .brand p{ margin:6px 0 0; color:var(--muted); font-size:15px; letter-spacing:.02em; }
+      .brand p b{ color:var(--neon-bright); font-weight:600; }
+      .modebox{ margin-left:auto; }
+      .modebox .lbl{ font-size:11px; letter-spacing:.22em; color:var(--muted); text-transform:uppercase; margin-bottom:6px; text-align:right; }
+      .seg{ display:flex; background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:4px; gap:4px; }
+      .seg button{
+        border:0; background:transparent; color:var(--muted); cursor:pointer;
+        font:600 14px "Barlow",sans-serif; padding:8px 18px; border-radius:999px; min-height:2.5rem;
+      }
+      .seg button[aria-pressed="true"]{ background:var(--neon); color:#0a1403; box-shadow:0 0 16px rgba(57,255,20,.45); }
+      .seg button#modeVowelless[aria-pressed="true"]{ background:var(--purple); color:#fff; box-shadow:0 0 16px rgba(188,61,255,.5); }
+      ::selection{ background:var(--purple); color:#fff; }
+      .seg button small{ display:block; font-size:10.5px; font-weight:500; letter-spacing:.04em; opacity:.75; }
+      .mode-note{ margin-top:8px; font-size:13px; color:var(--muted); text-align:right; max-width:300px; margin-left:auto; }
+
+      /* ---------- scoreboard ---------- */
+      .scoreboard{ display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:stretch; margin:18px 0; }
+      .pcard{
+        background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+        padding:12px 14px; display:flex; align-items:center; gap:12px; transition:border-color .25s, box-shadow .25s;
+        min-width:0;
+      }
+      .pcard input{ min-width:0; }
+      @media (max-width:640px){
+        .scoreboard{ grid-template-columns:1fr; gap:8px; }
+        .vs{ text-align:center; padding:0; font-size:18px; }
+      }
+      .pcard.active{ border-color:var(--neon); box-shadow:0 0 0 1px var(--neon), 0 0 22px rgba(57,255,20,.28), 0 8px 28px rgba(57,255,20,.14); }
+      .pcard .avatar{
+        width:44px; height:44px; flex:0 0 44px; border-radius:50%;
+        display:grid; place-items:center; font-family:"Bebas Neue",sans-serif; font-size:22px;
+        background:var(--panel2); border:1px solid var(--line); color:var(--muted);
+      }
+      .pcard.active .avatar{ background:var(--neon); color:#0a1403; border-color:var(--neon); }
+      .pcard .who{ min-width:0; flex:1; }
+      .pcard input{
+        width:100%; background:transparent; border:0; border-bottom:1px dashed transparent;
+        color:var(--ink); font:600 17px "Barlow",sans-serif; padding:2px 0; outline:none;
+      }
+      .pcard input:focus{ border-bottom-color:var(--neon); }
+      .pcard .tag{ font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); margin-top:2px; }
+      .pcard.active .tag{ color:var(--neon-bright); }
+      .pcard .wins{ text-align:right; }
+      .pcard .wins .n{ font-family:"Bebas Neue",sans-serif; font-size:30px; line-height:1; color:var(--ink); }
+      .pcard .wins .w{ font-size:10.5px; letter-spacing:.18em; color:var(--muted); text-transform:uppercase; }
+      .vs{ align-self:center; font-family:"Bebas Neue",sans-serif; font-size:22px; color:var(--purple-bright); text-shadow:0 0 12px rgba(188,61,255,.55); letter-spacing:.1em; padding:0 2px; }
+
+      /* ---------- layout ---------- */
+      .stage-grid{ display:grid; grid-template-columns:340px 1fr; gap:16px; align-items:start; }
+      @media (max-width:840px){ .stage-grid{ grid-template-columns:1fr; } }
+
+      .mov-panel{
+        background:
+          radial-gradient(240px 240px at 50% 30%, rgba(244,242,236,.09), transparent 70%),
+          radial-gradient(200px 160px at 85% 0%, rgba(188,61,255,.12), transparent 70%),
+          var(--panel);
+        border:1px solid var(--line); border-radius:var(--radius);
+        padding:14px 14px 16px; text-align:center;
+      }
+      @media (max-width:840px){ .mov-panel{ max-width:420px; margin:0 auto; width:100%; } }
+      .mov-panel svg{ width:100%; max-width:300px; height:auto; display:block; margin:0 auto; }
+      .mov-status{ font-family:"Bebas Neue",sans-serif; font-size:24px; letter-spacing:.05em; margin-top:6px; }
+      .mov-status.danger{ color:var(--red-bright); }
+      .mov-status.saved{ color:var(--neon-bright); }
+      .limbs{ display:flex; justify-content:center; gap:6px; margin-top:10px; }
+      .limb{ width:34px; height:8px; border-radius:99px; background:var(--neon); box-shadow:0 0 8px rgba(57,255,20,.5); }
+      .limb.lost{ box-shadow:none; }
+      .limb.lost{ background:#33333f; }
+      .limb-lbl{ font-size:12px; color:var(--muted); letter-spacing:.14em; text-transform:uppercase; margin-top:7px; }
+
+      .play-panel{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:20px; }
+      @media (max-width:560px){ .play-panel{ padding:16px 14px; } }
+
+      .banner{
+        border:1px solid var(--neon-dim); background:rgba(57,255,20,.08);
+        border-radius:10px; padding:11px 14px; font-size:16px; line-height:1.45; margin-bottom:18px;
+      }
+      .banner b{ color:var(--neon-bright); }
+      .banner.bad{ border-color:#6e2327; background:rgba(193,39,45,.10); }
+      .banner.bad b{ color:var(--red-bright); }
+      .banner.good{ border-color:#256b42; background:rgba(63,174,106,.10); }
+      .banner.good b{ color:#7fd6a2; }
+
+      .quote-meta{ display:flex; flex-wrap:wrap; gap:8px 18px; font-size:12.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:12px; }
+      .quote-meta .round b{ color:var(--ink); }
+
+      /* quote tiles */
+      .board{ display:flex; flex-wrap:wrap; gap:14px 22px; margin:6px 0 4px; }
+      .word{ display:flex; gap:5px; }
+      .tile{
+        width:34px; height:46px; display:grid; place-items:center;
+        border-bottom:3px solid var(--neon); background:var(--panel2);
+        border-radius:6px 6px 0 0;
+        font-family:"Bebas Neue",sans-serif; font-size:26px; color:var(--ink);
+      }
+      .tile.hidden-letter{ color:transparent; }
+      .tile.revealed{ animation:flip .35s ease; }
+      .tile.punct{ border-bottom:0; background:transparent; width:16px; color:var(--neon-bright); }
+      @media (max-width:560px){ .tile{ width:27px; height:40px; font-size:22px; } .tile.punct{ width:12px; } .board{ gap:12px 16px; } .word{ gap:4px; } }
+      @keyframes flip{ from{ transform:rotateX(80deg); } to{ transform:rotateX(0); } }
+
+      .wrong-row{ margin:16px 0 4px; font-size:14.5px; color:var(--muted); min-height:22px; }
+      .wrong-row .wl{ color:var(--red-bright); font-weight:700; letter-spacing:.18em; }
+
+      /* keyboard */
+      .keyboard{ display:grid; grid-template-columns:repeat(7, 1fr); gap:7px; margin-top:14px; }
+      @media (min-width:561px){ .keyboard{ grid-template-columns:repeat(9, 1fr); } }
+      .key{
+        border:1px solid var(--line); background:var(--panel2); color:var(--ink);
+        font:600 17px "Barlow",sans-serif; border-radius:9px; cursor:pointer;
+        min-height:3rem; padding:6px 0; transition:transform .08s, background .15s, border-color .15s;
+      }
+      .key:hover:not(:disabled){ border-color:var(--neon); transform:translateY(-1px); }
+      .key:disabled{ cursor:default; }
+      .key.hit{ background:rgba(63,174,106,.16); border-color:#256b42; color:#7fd6a2; }
+      .key.miss{ background:rgba(193,39,45,.14); border-color:#6e2327; color:#8d8b98; text-decoration:line-through; }
+      .key.vowel-off{ background:rgba(188,61,255,.08); border-color:var(--purple-dim); color:var(--purple-bright); text-decoration:line-through; }
+
+      /* solve + controls */
+      .solve-row{ display:flex; gap:9px; margin-top:20px; flex-wrap:wrap; }
+      .solve-row input{
+        flex:1 1 220px; background:var(--bg2); border:1px solid var(--line); border-radius:10px;
+        color:var(--ink); font:500 16px "Barlow",sans-serif; padding:10px 14px; outline:none; min-height:3rem;
+      }
+      .solve-row input:focus{ border-color:var(--neon); }
+      .btn{
+        border:1px solid var(--line); background:var(--panel2); color:var(--ink);
+        font:600 15px "Barlow",sans-serif; border-radius:10px; cursor:pointer; padding:10px 18px; min-height:3rem;
+      }
+      .btn:hover{ border-color:var(--neon); }
+      .btn.neon{ background:var(--neon); border-color:var(--neon); color:#0a1403; box-shadow:0 0 16px rgba(57,255,20,.35); }
+      .btn.neon:hover{ background:var(--neon-bright); border-color:var(--neon-bright); box-shadow:0 0 22px rgba(57,255,20,.55); }
+      .btn.purple{ background:var(--purple); border-color:var(--purple); color:#fff; box-shadow:0 0 16px rgba(188,61,255,.35); }
+      .btn.purple:hover{ background:var(--purple-bright); border-color:var(--purple-bright); }
+      .controls{ display:flex; gap:9px; margin-top:12px; flex-wrap:wrap; }
+      .howto{ margin-top:22px; border-top:1px solid var(--line); padding-top:14px; color:var(--muted); font-size:14.5px; line-height:1.6; }
+      .howto b{ color:var(--ink); }
+      .howto .neon{ color:var(--neon-bright); }
+
+      /* ---------- online multiplayer ---------- */
+      .online-panel{
+        background:var(--panel); border:1px solid var(--purple-dim); border-radius:var(--radius);
+        padding:16px 18px; margin:18px 0 0;
+        background-image:radial-gradient(420px 160px at 12% 0%, rgba(57,255,20,.09), transparent 65%), radial-gradient(420px 180px at 95% 0%, rgba(188,61,255,.12), transparent 65%);
+      }
+      .online-panel h2{ margin:0 0 4px; font-family:"Bebas Neue",sans-serif; font-weight:400; font-size:26px; letter-spacing:.06em; color:var(--ink); }
+      .online-panel h2 .neon{ color:var(--purple-bright); text-shadow:0 0 14px rgba(188,61,255,.5); }
+      .online-status{ margin:0; color:var(--muted); font-size:14.5px; line-height:1.5; max-width:640px; }
+      .online-status.live{ color:#7fd6a2; }
+      .online-status.err{ color:var(--red-bright); }
+      .online-actions{ display:flex; flex-wrap:wrap; gap:10px; align-items:stretch; margin:13px 0 0; }
+      .online-actions input{
+        flex:1 1 200px; min-width:0; background:var(--bg2); border:1px solid var(--line); border-radius:10px;
+        color:var(--ink); font:600 17px "Barlow",sans-serif; letter-spacing:.28em; text-transform:uppercase;
+        padding:10px 14px; outline:none; min-height:3rem;
+      }
+      .online-actions input:focus{ border-color:var(--purple); box-shadow:0 0 0 1px var(--purple), 0 0 14px rgba(188,61,255,.25); }
+      .room-code-box{
+        display:flex; align-items:center; gap:10px; border:1px dashed var(--purple); border-radius:10px;
+        padding:6px 8px 6px 14px; background:rgba(188,61,255,.08);
+      }
+      .room-code-box[hidden]{ display:none; }
+      .room-code-box .rc-lbl{ font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); }
+      .room-code-box .rc{ font-family:"Bebas Neue",sans-serif; font-size:30px; letter-spacing:.22em; color:var(--purple-bright); line-height:1; }
+      .room-code-box button{
+        border:1px solid var(--line); background:var(--panel2); color:var(--ink); border-radius:8px;
+        font:600 13px "Barlow",sans-serif; padding:7px 12px; cursor:pointer; min-height:2.25rem;
+      }
+      .room-code-box button:hover{ border-color:var(--neon); }
+      .room-chip{ border:1px dashed var(--purple); color:var(--purple-bright); border-radius:999px; padding:5px 12px; font:700 13px "Barlow",sans-serif; letter-spacing:.18em; text-transform:uppercase; white-space:nowrap; }
+      .online-hint{ margin:11px 0 0; font-size:13px; color:#5d5b6a; line-height:1.55; }
+      .pcard input:disabled{ opacity:.55; border-bottom-color:transparent; }
+
+      /* ---------- private quote list loader ---------- */
+      .db-panel{
+        background:var(--panel); border:1px solid var(--neon-dim); border-radius:var(--radius);
+        padding:16px 18px; margin:18px 0 0;
+        background-image:radial-gradient(420px 160px at 10% 0%, rgba(57,255,20,.10), transparent 65%), radial-gradient(420px 180px at 95% 0%, rgba(188,61,255,.10), transparent 65%);
+      }
+      .db-panel h2{ margin:0 0 4px; font-family:"Bebas Neue",sans-serif; font-weight:400; font-size:26px; letter-spacing:.06em; color:var(--ink); }
+      .db-panel h2 .neon{ color:var(--neon-bright); }
+      .db-status{ margin:0; color:var(--muted); font-size:14.5px; line-height:1.5; max-width:680px; }
+      .db-status.live{ color:#7fd6a2; }
+      .db-status.err{ color:var(--red-bright); }
+      .db-actions{ display:flex; flex-wrap:wrap; gap:10px; align-items:stretch; margin:13px 0 0; }
+      .db-actions .file-label{
+        display:inline-flex; align-items:center; justify-content:center;
+        border:1px solid var(--neon); background:var(--neon); color:#0a1403;
+        font:600 15px "Barlow",sans-serif; border-radius:10px; cursor:pointer; padding:10px 18px; min-height:3rem;
+      }
+      .db-actions .file-label:hover{ background:var(--neon-bright); }
+      .db-hint{ margin:11px 0 0; font-size:13px; color:#5d5b6a; line-height:1.55; }
+
+      /* ---------- quote database help ---------- */
+      .db-help{ margin-top:16px; border:1px solid var(--line); border-radius:10px; background:var(--bg2); padding:0 14px; }
+      .db-help summary{
+        cursor:pointer; font:600 14.5px "Barlow",sans-serif; color:var(--neon-bright);
+        padding:12px 0; list-style:none; min-height:2.25rem;
+      }
+      .db-help summary::-webkit-details-marker{ display:none; }
+      .db-help summary::after{ content:"+"; float:right; color:var(--purple-bright); font-weight:700; }
+      .db-help[open ] summary::after{ content:"–"; }
+      .db-help .db-body{ padding:0 0 14px; color:var(--muted); font-size:14px; line-height:1.6; }
+      .db-help .db-body b{ color:var(--ink); }
+      .db-help .db-body code{ color:var(--purple-bright); font-size:13px; }
+      .db-help pre{
+        margin:10px 0; padding:12px; overflow-x:auto; background:var(--panel); border:1px solid var(--line);
+        border-radius:8px; color:var(--ink); font-size:12.5px; line-height:1.55;
+      }
+      .db-help .db-note{ margin:8px 0 0; }
+
+      /* ---------- separated databases ---------- */
+      .db-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+      @media (max-width:720px){ .db-grid{ grid-template-columns:1fr; } }
+      .db-card{ border:1px solid var(--line); border-radius:12px; background:var(--bg2); padding:14px; }
+      .db-card.opp{ border-color:var(--purple-dim); background:rgba(188,61,255,.05); }
+      .db-card h3{ margin:0 0 4px; font:600 16px "Barlow",sans-serif; color:var(--ink); }
+      .db-card h3 span{ font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); display:block; margin-bottom:3px; }
+      .db-card.opp h3 span{ color:var(--purple-bright); }
+      .db-card p{ margin:0 0 10px; font-size:13.5px; color:var(--muted); line-height:1.5; }
+      .db-card .db-status{ font-size:13.5px; }
+      .db-card select{
+        width:100%; background:var(--panel); border:1px solid var(--line); border-radius:10px; color:var(--ink);
+        font:600 14.5px "Barlow",sans-serif; padding:10px 12px; min-height:3rem; outline:none; margin-bottom:10px;
+      }
+      .db-card select:focus{ border-color:var(--purple); }
+      .role-note{ margin-top:12px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:13.5px; color:var(--muted); line-height:1.55; background:var(--panel); }
+      .role-note b{ color:var(--ink); }
+      .key:disabled{ opacity:.72; }
+      .btn:disabled, .seg button:disabled{ opacity:.45; cursor:not-allowed; }
+      .spectator-badge{ display:inline-block; border:1px solid var(--purple-dim); color:var(--purple-bright); border-radius:999px; padding:2px 9px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; margin-left:8px; vertical-align:middle; }
+
+      /* ---------- views: menu / game / how-to ---------- */
+      [hidden]{ display:none !important; }
+      .howto-btn{
+        border:1px solid var(--neon); background:transparent; color:var(--neon-bright);
+        font:700 15px "Barlow",sans-serif; border-radius:999px; cursor:pointer; padding:10px 22px; min-height:3rem;
+      }
+      .howto-btn:hover{ background:var(--neon); color:#0a1403; box-shadow:0 0 18px rgba(57,255,20,.5); }
+      .menu-head-actions{ margin-left:auto; display:flex; align-items:flex-start; }
+      .play-options{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin:20px 0 0; }
+      @media (max-width:840px){ .play-options{ grid-template-columns:1fr; } }
+      .option-card{
+        background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+        padding:18px; display:flex; flex-direction:column; gap:8px; text-align:left;
+      }
+      .option-card.king{ border-color:var(--neon-dim); background-image:radial-gradient(320px 140px at 15% 0%, rgba(57,255,20,.13), transparent 65%); }
+      .option-card.queen{ border-color:var(--purple-dim); background-image:radial-gradient(320px 140px at 85% 0%, rgba(188,61,255,.14), transparent 65%); }
+      .option-card.custom{ border-color:#256b42; background-image:radial-gradient(320px 140px at 50% 0%, rgba(63,174,106,.10), transparent 65%); }
+      .option-card .opt-tag{ font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+      .option-card.king .opt-tag{ color:var(--neon-bright); }
+      .option-card.queen .opt-tag{ color:var(--purple-bright); }
+      .option-card.custom .opt-tag{ color:#7fd6a2; }
+      .option-card h2{ margin:0; font-family:"Bebas Neue",sans-serif; font-weight:400; font-size:32px; letter-spacing:.05em; line-height:1; }
+      .option-card p{ margin:0; font-size:14.5px; color:var(--muted); line-height:1.5; }
+      .option-card .opt-count{ font-size:13px; color:var(--ink); font-weight:600; }
+      .option-card .btn{ margin-top:auto; width:100%; }
+      .custom-form{ display:flex; flex-direction:column; gap:8px; margin-top:2px; }
+      .custom-form textarea, .custom-form input{
+        width:100%; background:var(--bg2); border:1px solid var(--line); border-radius:10px;
+        color:var(--ink); font:500 16px "Barlow",sans-serif; padding:10px 12px; outline:none; resize:vertical;
+      }
+      .custom-form textarea{ min-height:64px; text-transform:uppercase; letter-spacing:.04em; }
+      .custom-form textarea:focus, .custom-form input:focus{ border-color:var(--green); }
+      .custom-status{ font-size:13.5px; line-height:1.45; color:var(--muted); min-height:20px; margin:0; }
+      .custom-status.err{ color:var(--red-bright); }
+      .custom-status.live{ color:#7fd6a2; }
+      .game-topbar{
+        display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px;
+        padding:4px 0 14px; border-bottom:1px solid var(--line); margin-bottom:4px;
+      }
+      .game-topbar .spacer{ flex:1; }
+      .game-topbar .now-playing{ font-size:13px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+      .game-topbar .now-playing b{ color:var(--neon-bright); }
+      .game-topbar .now-playing.queen b{ color:var(--purple-bright); }
+      .game-topbar .now-playing.custom b{ color:#7fd6a2; }
+      .back-btn{
+        border:1px solid var(--line); background:var(--panel); color:var(--ink);
+        font:700 15px "Barlow",sans-serif; border-radius:10px; cursor:pointer; padding:10px 18px; min-height:3rem;
+      }
+      .back-btn:hover{ border-color:var(--neon); color:var(--neon-bright); }
+      .game-modebox{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+      .game-modebox .lbl{ font-size:11px; letter-spacing:.2em; color:var(--muted); text-transform:uppercase; }
+      /* ---------- how-to page ---------- */
+      .howto-page{ max-width:820px; }
+      .howto-page h2{
+        margin:26px 0 8px; font-family:"Bebas Neue",sans-serif; font-weight:400;
+        font-size:30px; letter-spacing:.05em; color:var(--ink);
+      }
+      .howto-page h2:first-of-type{ margin-top:18px; }
+      .howto-page h2 .neon{ color:var(--neon-bright); }
+      .howto-page h2 .purp{ color:var(--purple-bright); }
+      .howto-page p, .howto-page li{ font-size:16px; line-height:1.65; color:#d8d6de; }
+      .howto-page p{ margin:0 0 10px; }
+      .howto-page ol, .howto-page ul{ margin:6px 0 12px; padding-left:24px; }
+      .howto-page li{ margin-bottom:6px; }
+      .howto-page b{ color:var(--ink); }
+      .howto-page .neon{ color:var(--neon-bright); }
+      .howto-page code{ color:var(--purple-bright); font-size:14px; }
+      .howto-page pre{
+        margin:10px 0 14px; padding:14px; overflow-x:auto; background:var(--panel); border:1px solid var(--line);
+        border-radius:10px; color:var(--ink); font-size:13px; line-height:1.55;
+      }
+      .howto-lede{ font-size:18px !important; color:var(--ink) !important; }
+
+
+      .menu-head-actions{ gap:10px; flex-wrap:wrap; }
+      .single-btn{
+        border:1px solid var(--purple); background:var(--purple); color:#fff;
+        font:700 15px "Barlow",sans-serif; border-radius:999px; cursor:pointer; padding:10px 22px; min-height:3rem;
+        box-shadow:0 0 16px rgba(188,61,255,.35);
+      }
+      .single-btn:hover{ background:var(--purple-bright); border-color:var(--purple-bright); }
+      .menu-lede{ margin:18px 0 0; font-size:16px; color:var(--muted); line-height:1.55; max-width:640px; }
+      .menu-lede b{ color:var(--ink); }
+      .play-options-4{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:18px 0 0; }
+      @media (max-width:840px){ .play-options-4{ grid-template-columns:1fr; } }
+      .option-card.mixed{ border-color:#7a5a12; border-color:rgba(57,255,20,.35); background-image:radial-gradient(320px 140px at 15% 0%, rgba(57,255,20,.10), transparent 65%), radial-gradient(320px 140px at 85% 0%, rgba(188,61,255,.12), transparent 65%); }
+      .option-card.mixed .opt-tag{ color:#d9b8ff; }
+      .single-load{ margin-top:18px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; }
+      .single-load h2{ margin:0 0 4px; font-family:"Bebas Neue",sans-serif; font-weight:400; font-size:24px; letter-spacing:.05em; }
+      .single-load p{ color:var(--muted); font-size:14.5px; line-height:1.55; margin:0 0 6px; }
+      .host-db-picker{ margin-top:14px; border-top:1px solid var(--line); padding-top:12px; }
+      .host-db-picker label{ font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); display:block; margin-bottom:6px; }
+      .host-db-picker select{ width:100%; max-width:520px; background:var(--bg2); border:1px solid var(--line); border-radius:10px; color:var(--ink); font:600 14.5px "Barlow",sans-serif; padding:10px 12px; min-height:3rem; outline:none; }
+      .host-db-picker select:focus{ border-color:var(--purple); }
+      .template-download{ margin:14px 0; border:1px solid var(--neon-dim); background:rgba(57,255,20,.06); border-radius:10px; padding:14px 16px; }
+      .template-download p{ margin:0 0 10px; }
+      .download-link{ display:inline-flex; align-items:center; gap:8px; border:1px solid var(--neon); color:var(--neon-bright); background:transparent; font:700 15px "Barlow",sans-serif; border-radius:10px; padding:10px 18px; min-height:3rem; cursor:pointer; text-decoration:none; }
+      .download-link:hover{ background:var(--neon); color:#0a1403; }
+      footer{ margin-top:26px; text-align:center; color:#5d5b6a; font-size:13px; letter-spacing:.06em; }
+      footer .crown{ color:var(--neon); text-shadow:0 0 10px rgba(57,255,20,.6); }
+
+      @media (prefers-reduced-motion: reduce){
+        .tile.revealed{ animation:none; }
+        .key{ transition:none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ================= MENU VIEW ================= -->
+      <div id="viewMenu">
+      <header class="top">
+        <div class="brand">
+          <h1>HANG<span class="mov">MOV</span></h1>
+          <p>The movie-quote hangman. <b>Save Mov — or watch him come apart.</b></p>
+        </div>
+        <div class="menu-head-actions">
+          <button class="single-btn" type="button" id="singlePlayerBtnMenu">Single Player</button>
+          <button class="howto-btn" type="button" id="howToBtnMenu">How To Play</button>
+        </div>
+      </header>
+
+      <p class="menu-lede">Two ways to play, nothing else crowding the page. <b>Single Player</b> is all yours on this device. <b>Two phones</b> below is for hosting and watching while someone else plays.</p>
+
+      <section class="online-panel" aria-label="Online two-phone play">
+        <h2>Two phones — <span class="neon">Host &amp; Player</span></h2>
+        <p class="online-status" id="onlineStatus">Solo on this device for now. Create a room to host and watch, or join a room to play. Full steps are on the How To page.</p>
+        <form class="online-actions" id="joinForm">
+          <button class="btn neon" type="button" id="createRoomBtn">Create a room — I'll host &amp; watch</button>
+          <input id="joinCode" type="text" maxlength="8" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code to join" />
+          <button class="btn purple" type="button" id="joinBtn">Join room — I'll play</button>
+          <div class="room-code-box" id="roomCodeBox" hidden>
+            <span class="rc-lbl">Room code</span>
+            <span class="rc" id="roomCode">-----</span>
+            <button type="button" id="copyCodeBtn">Copy code</button>
+          </div>
+          <button class="btn neon" type="button" id="enterRoomBtn" hidden>Enter the game — host &amp; watch</button>
+          <button class="btn" type="button" id="leaveBtn" hidden>Leave room</button>
+        </form>
+        <div class="host-db-picker">
+          <label for="oppSource">Host: Player puzzles come from</label>
+          <select id="oppSource" aria-label="Choose which database the Player plays from in multiplayer">
+            <option value="bundled">King's built-in list (king-quotes.json)</option>
+            <option value="mine">King's database (king-quotes.json you loaded in Single Player)</option>
+            <option value="opponent">Queen's database (queen-quotes.json you loaded in Single Player)</option>
+          </select>
+          <p class="db-status" id="oppDbStatus" style="margin-top:8px;">Player puzzles come from the King's built-in list. In multiplayer each puzzle is picked at random from the one database you choose here — the lists are never mixed.</p>
+          <p class="online-hint">Multiplayer is random from the single database above, unless you deal a Custom Quote from Single Player while hosting. Load King / Queen files from the Single Player screen first if you want to host from them.</p>
+        </div>
+      </section>
+      </div><!-- /viewMenu -->
+
+      <!-- ================= SINGLE PLAYER VIEW ================= -->
+      <div id="viewSingle" hidden>
+      <div class="game-topbar">
+        <button class="back-btn" type="button" id="returnFromSingleBtn">← Return to Menu</button>
+        <span class="now-playing">Hangmov · <b>Single Player</b></span>
+        <span class="spacer"></span>
+        <button class="howto-btn" type="button" id="howToBtnSingle" style="padding:8px 16px;min-height:2.5rem;">How To</button>
+      </div>
+      <p style="color:var(--muted);font-size:15.5px;line-height:1.6;margin:6px 0 0;max-width:680px;">All single-player options live here. Every database pick below is <b style="color:var(--ink);">random</b> — no fixed order, and the last quote won't repeat straight away — so rounds stay unpredictable.</p>
+
+      <section class="play-options-4" aria-label="Single player options">
+        <div class="option-card king">
+          <span class="opt-tag">King's database only</span>
+          <h2>Play the King</h2>
+          <p>Random quotes from the King's list — king-quotes.json only.</p>
+          <p class="opt-count" id="kingCount">Loading the King's list…</p>
+          <button class="btn neon" type="button" id="playKingBtn">Start — King's quotes</button>
+        </div>
+        <div class="option-card queen">
+          <span class="opt-tag">Queen's database only</span>
+          <h2>Play the Queen</h2>
+          <p>Random quotes from the Queen's list — queen-quotes.json only.</p>
+          <p class="opt-count" id="queenCount">Loading the Queen's list…</p>
+          <button class="btn purple" type="button" id="playQueenBtn">Start — Queen's quotes</button>
+        </div>
+        <div class="option-card mixed">
+          <span class="opt-tag">Any database · King + Queen</span>
+          <h2>Play Any — Mixed</h2>
+          <p>Random quotes from <b style="color:var(--ink);">both</b> lists combined — King and Queen alike, in one shuffled pool.</p>
+          <p class="opt-count" id="mixedCount">Loading both lists…</p>
+          <button class="btn" type="button" id="playMixedBtn" style="border-color:var(--purple);">Start — Any database (mixed)</button>
+        </div>
+        <div class="option-card custom">
+          <span class="opt-tag">On-the-fly · No database</span>
+          <h2>Custom Quote</h2>
+          <p>Type any movie quote right now and play it straight away.</p>
+          <form class="custom-form" id="customForm">
+            <textarea id="customQuoteInput" rows="2" maxlength="140" placeholder="TYPE THE QUOTE HERE…" aria-label="Your custom quote"></textarea>
+            <input id="customMovieInput" type="text" maxlength="60" placeholder="Movie (optional — shown after the round)" aria-label="Movie for your custom quote (optional)" />
+            <p class="custom-status" id="customStatus"></p>
+            <button class="btn" type="submit" id="startCustomBtn" style="border-color:#256b42;">Start — Custom quote</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="single-load" aria-label="Load your own quote files">
+        <h2>Load your own lists <span style="color:var(--muted);font-size:14px;font-family:Barlow,sans-serif;letter-spacing:0;">(optional, this session only)</span></h2>
+        <p>Files are read in your browser only and never uploaded. Loading one list never overwrites the other. Need the format? Download <b style="color:var(--ink);">quote-template.json</b> from the How To Play page.</p>
+        <div class="db-grid">
+          <div class="db-card">
+            <h3><span>King's file — king-quotes.json</span>King's list</h3>
+            <p class="db-status" id="dbStatus">Loading the King's list…</p>
+            <div class="db-actions">
+              <label class="file-label" for="quotesFile">Load king-quotes.json</label>
+              <input id="quotesFile" type="file" accept=".json,application/json" hidden aria-label="Choose the King's quotes file (king-quotes.json)" />
+            </div>
+          </div>
+          <div class="db-card opp">
+            <h3><span>Queen's file — queen-quotes.json</span>Queen's list</h3>
+            <p class="db-status" id="oppDbStatusSingle">Queen's slot: load queen-quotes.json to play her own list. Until then Queen-only play falls back to the King's list, and Mixed plays from the King alone.</p>
+            <div class="db-actions">
+              <label class="file-label" for="quotesFileOpp" style="background:var(--purple);border-color:var(--purple);color:#fff;">Load queen-quotes.json</label>
+              <input id="quotesFileOpp" type="file" accept=".json,application/json" hidden aria-label="Choose the Queen's quotes file (queen-quotes.json)" />
+              <button class="btn" type="button" id="useOppBtn">Use Queen's list for next puzzle</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      </div><!-- /viewSingle -->
+
+
+      <!-- ================= GAME VIEW ================= -->
+      <div id="viewGame" hidden>
+      <div class="game-topbar">
+        <button class="back-btn" type="button" id="returnToMenuBtn">← Return to Menu</button>
+        <span class="now-playing" id="nowPlaying">Now playing · <b>King's quotes</b></span>
+        <span class="room-chip" id="gameRoomCode" hidden></span>
+        <span class="spacer"></span>
+        <div class="game-modebox">
+          <span class="lbl" id="modeNote">Regular — every letter in play</span>
+          <div class="seg" role="group" aria-label="Game mode">
+            <button type="button" id="modeRegular" aria-pressed="true">Regular<small>Every letter in play</small></button>
+            <button type="button" id="modeVowelless" aria-pressed="false">Vowelless<small>Challenge mode</small></button>
+          </div>
+        </div>
+        <button class="howto-btn" type="button" id="howToBtnGame" style="padding:8px 16px;min-height:2.5rem;">How To</button>
+      </div>
+
+      <section class="scoreboard" aria-label="Host and Player">
+        <div class="pcard" id="card0">
+          <div class="avatar" aria-hidden="true">H</div>
+          <div class="who">
+            <input id="name0" value="Host" maxlength="18" aria-label="Host name" />
+            <div class="tag" id="tag0">Host · Watching</div>
+          </div>
+          <div class="wins"><div class="n" id="wins0">0</div><div class="w">Mov claimed</div></div>
+        </div>
+        <div class="vs" aria-hidden="true">HOSTS FOR</div>
+        <div class="pcard active" id="card1">
+          <div class="avatar" aria-hidden="true">P</div>
+          <div class="who">
+            <input id="name1" value="Player" maxlength="18" aria-label="Player name" />
+            <div class="tag" id="tag1">Playing now</div>
+          </div>
+          <div class="wins"><div class="n" id="wins1">0</div><div class="w">Saved</div></div>
+        </div>
+      </section>
+
+      <div class="stage-grid">
+
+        <section class="mov-panel" aria-label="Mov">
+          <svg id="movSvg" viewBox="0 0 300 430" role="img" aria-label="Mov the puppet">
+            <!-- stage floor -->
+            <ellipse cx="150" cy="398" rx="104" ry="14" fill="#000" opacity=".45"/>
+            <!-- crown (shown when saved) -->
+            <g id="crown" style="display:none">
+              <path d="M108 26 L122 6 L138 22 L150 2 L162 22 L178 6 L192 26 L190 40 L110 40 Z" fill="#39ff14" stroke="#86ff5e" stroke-width="2"/>
+              <circle cx="150" cy="30" r="4" fill="#bc3dff"/>
+              <circle cx="124" cy="32" r="3" fill="#f4f2ec"/>
+              <circle cx="176" cy="32" r="3" fill="#f4f2ec"/>
+            </g>
+            <!-- legs -->
+            <g id="legL">
+              <path d="M126 268 L146 268 L144 356 L124 356 Z" fill="#2b2b3a" stroke="#3d3d52" stroke-width="1"/>
+              <ellipse cx="132" cy="362" rx="17" ry="8" fill="#050507"/>
+            </g>
+            <g id="legR">
+              <path d="M154 268 L174 268 L176 356 L156 356 Z" fill="#2b2b3a" stroke="#3d3d52" stroke-width="1"/>
+              <ellipse cx="168" cy="362" rx="17" ry="8" fill="#050507"/>
+            </g>
+            <!-- arms -->
+            <g id="armL">
+              <path d="M112 158 L88 176 L74 236 L92 242 L104 196 L116 182 Z" fill="#101016"/>
+              <circle cx="84" cy="244" r="10" fill="#f4f2ec"/>
+            </g>
+            <g id="armR">
+              <path d="M188 158 L212 176 L226 236 L208 242 L196 196 L184 182 Z" fill="#101016"/>
+              <circle cx="216" cy="244" r="10" fill="#f4f2ec"/>
+            </g>
+            <!-- torso -->
+            <g id="torso">
+              <path d="M112 148 L188 148 L196 272 L104 272 Z" fill="#101016" stroke="#26262f" stroke-width="1.5"/>
+              <path d="M150 150 L132 150 L150 196 L168 150 Z" fill="#e9e6dd"/>
+              <path d="M132 150 L150 196 L138 226 L122 158 Z" fill="#1d1d27"/>
+              <path d="M168 150 L150 196 L162 226 L178 158 Z" fill="#1d1d27"/>
+              <!-- neon chain -->
+              <path d="M134 158 Q150 178 166 158" fill="none" stroke="#39ff14" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="150" cy="172" r="4" fill="#39ff14"/>
+              <!-- bowtie -->
+              <path d="M150 152 L132 142 L132 162 Z" fill="#c1272d"/>
+              <path d="M150 152 L168 142 L168 162 Z" fill="#c1272d"/>
+              <circle cx="150" cy="152" r="5" fill="#8f1d22"/>
+              <!-- buttons -->
+              <circle cx="150" cy="212" r="3" fill="#3a3a46"/>
+              <circle cx="150" cy="238" r="3" fill="#3a3a46"/>
+            </g>
+            <!-- head -->
+            <g id="head">
+              <!-- hair back -->
+              <path d="M98 92 Q92 20 150 16 Q208 20 202 92 L200 138 Q192 108 194 78 Q150 58 106 78 Q108 108 100 138 Z" fill="#0c0c10"/>
+              <!-- face -->
+              <ellipse cx="150" cy="92" rx="47" ry="57" fill="#f4f2ec"/>
+              <!-- hair fringe -->
+              <path d="M103 74 Q108 30 150 27 Q192 30 197 74 Q178 52 150 54 Q122 52 103 74 Z" fill="#0c0c10"/>
+              <!-- brows -->
+              <g id="browL"><path d="M116 66 L140 62" stroke="#0c0c10" stroke-width="5" stroke-linecap="round"/></g>
+              <g id="browR"><path d="M160 62 L184 66" stroke="#0c0c10" stroke-width="5" stroke-linecap="round"/></g>
+              <!-- eyes -->
+              <g id="eyesOpen">
+                <ellipse cx="128" cy="82" rx="11" ry="13" fill="#fff" stroke="#c9c6bb" stroke-width="1"/>
+                <ellipse cx="172" cy="82" rx="11" ry="13" fill="#fff" stroke="#c9c6bb" stroke-width="1"/>
+                <g id="pupils">
+                  <circle cx="128" cy="84" r="5.5" fill="#101014"/>
+                  <circle cx="172" cy="84" r="5.5" fill="#101014"/>
+                </g>
+              </g>
+              <g id="eyesX" style="display:none" stroke="#101014" stroke-width="5" stroke-linecap="round">
+                <path d="M119 73 L137 91 M137 73 L119 91"/>
+                <path d="M163 73 L181 91 M181 73 L163 91"/>
+              </g>
+              <!-- cheek spirals -->
+              <g fill="none" stroke="#c1272d" stroke-width="2.6">
+                <circle cx="113" cy="112" r="8.5"/>
+                <circle cx="113" cy="112" r="4.5"/>
+                <circle cx="187" cy="112" r="8.5"/>
+                <circle cx="187" cy="112" r="4.5"/>
+              </g>
+              <!-- nose -->
+              <path d="M150 88 L145 106 Q150 110 155 106" fill="none" stroke="#b9b5a8" stroke-width="2" stroke-linecap="round"/>
+              <!-- dummy jaw line -->
+              <path d="M110 122 Q150 134 190 122" fill="none" stroke="#c9c6bb" stroke-width="2"/>
+              <!-- mouths -->
+              <path id="mouthCalm" d="M128 124 Q150 133 172 124" fill="none" stroke="#101014" stroke-width="4" stroke-linecap="round"/>
+              <ellipse id="mouthShock" cx="150" cy="128" rx="10" ry="13" fill="#4a0d10" stroke="#101014" stroke-width="3" style="display:none"/>
+              <g id="mouthAgape" style="display:none">
+                <ellipse cx="150" cy="130" rx="14" ry="17" fill="#4a0d10" stroke="#101014" stroke-width="3"/>
+                <ellipse cx="150" cy="140" rx="8" ry="5" fill="#e04444"/>
+              </g>
+              <path id="mouthDead" d="M128 128 L138 122 L148 128 L158 122 L168 128 L174 124" fill="none" stroke="#101014" stroke-width="4" stroke-linecap="round" style="display:none"/>
+              <!-- stage faces: nervous grin (1) -->
+              <g id="mouthNervous" style="display:none">
+                <rect x="126" y="118" width="48" height="15" rx="7" fill="#fff" stroke="#101014" stroke-width="3"/>
+                <path d="M138 119 L138 132 M150 119 L150 132 M162 119 L162 132" stroke="#101014" stroke-width="2"/>
+              </g>
+              <!-- stage faces: wavy grimace (2) -->
+              <path id="mouthGrimace" d="M126 127 Q134 120 142 127 Q150 134 158 127 Q166 120 174 127" fill="none" stroke="#101014" stroke-width="4" stroke-linecap="round" style="display:none"/>
+              <!-- stage faces: tongue out (4) -->
+              <g id="mouthTongue" style="display:none">
+                <path d="M128 124 L172 124" stroke="#101014" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <path d="M159 124 L159 139 Q159 147 166 147 Q173 147 173 139 L173 124 Z" fill="#e04444" stroke="#101014" stroke-width="2.5"/>
+                <path d="M166 133 L166 143" stroke="#a12a2e" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <!-- stage faces: big happy grin (saved) -->
+              <g id="mouthHappy" style="display:none">
+                <path d="M124 117 Q150 147 176 117 Z" fill="#4a0d10" stroke="#101014" stroke-width="3"/>
+                <ellipse cx="150" cy="132" rx="8" ry="3.5" fill="#e04444"/>
+              </g>
+              <!-- stage faces: tongue lolling out (dead) -->
+              <path id="tongueDead" d="M166 129 Q174 129 175 138 Q176 147 169 147 Q163 147 164 137 Q164 131 166 129 Z" fill="#e04444" stroke="#101014" stroke-width="2" style="display:none"/>
+              <!-- stage faces: happy closed eyes (saved) -->
+              <g id="eyesHappy" style="display:none" fill="none" stroke="#101014" stroke-width="4.5" stroke-linecap="round">
+                <path d="M117 84 Q128 72 139 84"/>
+                <path d="M161 84 Q172 72 183 84"/>
+              </g>
+              <!-- stage faces: wide-eye rings (3) -->
+              <g id="eyeRings" style="display:none" fill="none" stroke="#b9b5a8" stroke-width="2">
+                <circle cx="128" cy="82" r="16"/>
+                <circle cx="172" cy="82" r="16"/>
+              </g>
+              <!-- stage faces: sweat drops (2+) -->
+              <g id="sweat" style="display:none" fill="#7cc7ff">
+                <path d="M97 40 Q90 54 97 59 Q104 54 97 40 Z"/>
+                <path d="M203 52 Q197 64 203 68 Q209 64 203 52 Z"/>
+              </g>
+              <!-- stage faces: popping forehead vein (5) -->
+              <g id="vein" style="display:none" stroke="#e04444" stroke-width="3" stroke-linecap="round" fill="none">
+                <path d="M174 32 L174 50 M165 41 L183 41 M168 35 L180 47 M180 35 L168 47"/>
+              </g>
+            </g>
+          </svg>
+          <div class="mov-status" id="movStatus">Mov is whole. For now.</div>
+          <div class="limbs" id="limbs" aria-hidden="true"></div>
+          <div class="limb-lbl" id="limbLbl">6 wrong guesses left</div>
+        </section>
+
+        <section class="play-panel">
+          <div class="banner" id="banner" role="status" aria-live="polite"></div>
+
+          <div class="quote-meta">
+            <span class="round">Round <b id="roundNum">1</b></span>
+            <span id="quoteInfo"></span>
+            <span id="modeTag">Regular mode</span>
+          </div>
+
+          <div class="board" id="board" aria-label="Movie quote board"></div>
+
+          <div class="wrong-row" id="wrongRow"></div>
+
+          <div class="keyboard" id="keyboard" aria-label="Letter keyboard"></div>
+
+          <form class="solve-row" id="solveForm">
+            <input id="solveInput" type="text" placeholder="Think you know it? Type the full quote…" autocomplete="off" aria-label="Type the full quote to solve" />
+            <button class="btn neon" type="submit">Solve it &amp; save Mov</button>
+          </form>
+          <div class="controls">
+            <button class="btn" type="button" id="newRoundBtn">New quote</button>
+            <button class="btn" type="button" id="resetBtn">Reset scores</button>
+            <button class="btn" type="button" id="soundBtn" aria-pressed="true">Sound effects: On</button>
+          </div>
+
+          <div class="role-note" id="roleNote"><b>Your role: Player (solo).</b> Pick letters and solve to save Mov.</div>
+        </section>
+      </div>
+      </div><!-- /viewGame -->
+
+      <!-- ================= HOW TO VIEW ================= -->
+      <div id="viewHowto" hidden>
+        <div class="game-topbar">
+          <button class="back-btn" type="button" id="returnFromHowtoBtn">← Back</button>
+          <span class="now-playing">Hangmov · <b>How To Play</b></span>
+        </div>
+        <div class="howto-page">
+          <p class="howto-lede">Everything you need to know — the goal, the roles, the modes, two-phone play, custom quotes, and the quote databases — all in one place.</p>
+
+          <h2>The <span class="neon">goal</span></h2>
+          <p>Hangmov is movie-quote hangman. A quote goes up on the board as blank tiles. Guess letters to reveal it — or type the whole quote to solve it. <b>Save Mov, the puppet, before he comes apart.</b></p>
+          <ol>
+            <li>Pick a letter. If it's in the quote, every tile with that letter flips over.</li>
+            <li>If it's <b>not</b> in the quote, that's a miss — and <b>every miss costs Mov a piece</b>: left arm, right arm, left leg, right leg, torso, then just the head.</li>
+            <li>Reveal the whole quote, or nail it with the <b>Solve</b> box, and Mov is saved — crowned with a neon crown. That's a Pimpire rescue.</li>
+            <li><b>Six misses</b> and Mov is finished: a head with X'd-out eyes. The quote is revealed so you can see what it was.</li>
+          </ol>
+          <p>Every lost limb has its own silly sound — a boing, a slide whistle, a squeak-pop, a sad trombone, a dramatic wail, and the final buzzer — and saving Mov earns a victory fanfare. The <b>Sound effects</b> button in the game turns them off. Sounds play on each phone separately.</p>
+          <p><b>One fair-play warning:</b> in hangman, <b>shorter quotes are harder</b>, not easier — fewer letters to hit and less context to read. Keep that in mind when you pick or write quotes.</p>
+
+          <h2>Who does <span class="neon">what</span></h2>
+          <p>Hangman here has exactly <b>one Player</b>. There are two roles:</p>
+          <ul>
+            <li><b>The Player</b> is the only person who picks letters and solves. Nobody else can guess.</li>
+            <li><b>The Host</b> sets up the game — the round, the mode, and which database the Player's puzzles come from — and <b>watches the same board live</b>. The host's keyboard and solve box are locked; hosting is spectating, not playing.</li>
+            <li><b>Playing solo on one device?</b> Then you're the Player. Tap <b>Single Player</b> on the main page and pick King's quotes, Queen's quotes, Any — Mixed, or a custom quote.</li>
+          </ul>
+          <p>The scoreboard keeps two tallies: <b>Saved</b> (rounds the Player won) and <b>Mov claimed</b> (rounds Mov didn't survive). <b>Reset scores</b> wipes both and starts a fresh game — that's the host's call in a two-phone game.</p>
+
+          <h2>Ways <span class="neon">to start</span> — tap Single Player</h2>
+          <p>All solo options live behind the <b>Single Player</b> button on the main page — tap it to see them.</p>
+          <ul>
+            <li><b>King's quotes</b> — puzzles are picked <b>at random</b> from the King's database only, king-quotes.json.</li>
+            <li><b>Queen's quotes</b> — puzzles are picked <b>at random</b> from the Queen's database only, queen-quotes.json.</li>
+            <li><b>Any — Mixed (single player)</b> — puzzles are picked <b>at random from both databases combined</b> — King and Queen alike, in one pool.</li>
+            <li><b>Custom quote</b> — type any quote in Single Player and it becomes the puzzle immediately, no database needed. Add the movie name if you like; it's only shown after the round ends, never during play. Hosting a two-phone game? Deal a custom quote and it goes straight to your Player's phone — perfect for a quote only you know.</li>
+          </ul>
+          <p><b>How random works:</b> every New Quote pick is a fresh random draw from the chosen pool (using <code>Math.random()</code>), with only the immediately previous quote held out so it can't repeat back-to-back. There's no fixed order and no cycling through the list. In <b>multiplayer</b>, the host's one chosen database is the pool — King <i>or</i> Queen, never mixed — unless the host deals a Custom Quote. In <b>single player</b>, King-only and Queen-only stay separate too; only <b>Any — Mixed</b> combines them.</p>
+          <p>Once a game starts, the screen shows <b>only the game</b> — Mov, the board, the keyboard, and the controls. Tap <b>Return to Menu</b> at the top any time to go back and pick a different way to play.</p>
+
+          <h2>Game <span class="neon">modes</span></h2>
+          <ul>
+            <li><b>Regular</b> — standard rules: guess any letter, A–Z.</li>
+            <li><b><span class="neon">Vowelless</span> (challenge mode)</b> — the vowels A·E·I·O·U are locked out of the keyboard and stay hidden on the board, even when every consonant is revealed. Read the consonants, work out the quote, then win it with a solve.</li>
+          </ul>
+          <p>The host (or the solo player) sets the mode at the top of the game screen. Switching modes deals a fresh quote and starts a new round.</p>
+
+          <h2>Two phones: <span class="purp">host &amp; player</span></h2>
+          <ol>
+            <li>On the host's phone, open the menu and tap <b>Create a room — I'll host &amp; watch</b>. Pick which database the Player plays from with the picker under the room buttons on the main page (King's built-in list, King's, or Queen's). Load King / Queen files first from the Single Player screen if you want to host from a loaded file.</li>
+            <li>The host stays on the menu with a <b>5-letter room code</b> on screen — send or read it to the Player first, then tap <b>Enter the game — host &amp; watch</b> when ready. The code also shows at the top of the game screen.</li>
+            <li>On the Player's phone, open this same page, type the code in the menu, and tap <b>Join room — I'll play</b>.</li>
+            <li><b>Return to Menu</b> doesn't leave the room — the code and an <b>Enter the game</b> button wait on the menu to take you straight back to the board. Only <b>Leave room</b> ends it.</li>
+            <li>From then on the board, Mov, lost limbs, and saves sync live to both phones — but the keyboard and solve box only work on the Player's phone.</li>
+            <li>The host deals each new quote with <b>New quote</b>, sets the mode, and can reset the scores. The Player just plays.</li>
+          </ol>
+          <p>Only the one puzzle being played is ever sent to the Player's phone — <b>never the host's whole list</b> — so the Player can't peek at what's coming. If a phone disconnects, the game says so on screen; the Player can leave and rejoin with the same code while the host's room is still open.</p>
+
+          <h2>Developer console <span class="purp">(Eruda — debug build)</span></h2>
+          <p>This is the <b>debug branch</b> of Hangmov: the <b>Eruda</b> developer console is built into the page so we can look inside the belly of the beast while hunting bugs. Tap the floating <b>Eruda button</b> on screen to open it.</p>
+          <ul>
+            <li><b>Console</b> — game messages and any errors, in the order they happen. This is the first place to look when something freezes or a tap does nothing.</li>
+            <li><b>Network</b> — the quote files and connections the page loads, and whether any of them failed.</li>
+            <li><b>Elements / Resources</b> — the page's insides: markup, styles, and stored files.</li>
+          </ul>
+          <p><b>Fair-play warning:</b> with Eruda on, anyone holding the phone can inspect the page — including the quote in play. This build is for debugging on both phones, not for a fair game. The main version of Hangmov does not carry Eruda.</p>
+
+          <h2>The quote <span class="neon">databases</span></h2>
+          <p>The game loads its built-in lists on startup: the King's from <b>assets/king-quotes.json</b> and the Queen's from <b>assets/queen-quotes.json</b>. You can replace either one for this session from the <b>Single Player</b> screen: load a <b>king-quotes.json</b> into the King's slot or a <b>queen-quotes.json</b> into the Queen's slot. Loading one slot <b>never</b> overwrites the other. Files are read in the browser only, kept for this session, and never uploaded — if the tab closes, load the file again.</p>
+          <p>Both files share one format, so King's and Queen's lists stay interchangeable:</p>
+          <pre>{
+  "version": 1,
+  "name": "Hangmov Quotes — quote-template.json (save as king-quotes.json or queen-quotes.json)",
+  "quotes": [
+    {
+      "quote": "YOUR QUOTE GOES HERE.",
+      "movie": "",
+      "year": null,
+      "difficulty": "medium"
+    }
+  ]
+}</pre>
+          <p><b>quote</b> is the only required field — the full text, exactly as it should appear on the board. <b>movie</b> and <b>year</b> are optional (leave the movie blank and the year <code>null</code> if unknown); a movie credit is only ever shown after a round ends. <b>difficulty</b> is <code>easy</code>, <code>medium</code>, or <code>hard</code> — and remember, shorter quotes are harder.</p>
+          <div class="template-download">
+            <p><b>Starting from scratch?</b> Download the template, keep the exact same structure and field names, and swap in your own entries. The same file works for either list — save your filled copy as <code>king-quotes.json</code> or <code>queen-quotes.json</code> and load it from the Single Player screen.</p>
+            <button class="download-link" type="button" id="templateBtnHowto">↓ Download quote-template.json</button>
+          </div>
+        </div>
+      </div><!-- /viewHowto -->
+
+      <footer><span class="crown">♛</span> &nbsp;HANGMOV · PIMPIRE EDITION · DEBUG BUILD — ERUDA ON&nbsp; <span class="crown">♛</span></footer>
+    </div>
+
+    <!-- DEBUG BRANCH ONLY: Eruda developer console, loaded before the game
+         so it captures the game's console output and errors from the start.
+         Remove this block (and the debug notes) before merging to main —
+         with Eruda on, anyone holding the phone can inspect the page,
+         including the quote in play. -->
+    <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+    <script>
+      if (window.eruda) {
+        eruda.init();
+        console.info("[Hangmov debug] Eruda developer console enabled — tap the floating Eruda button to inspect Console / Network / Elements.");
+      } else {
+        console.warn("[Hangmov debug] Eruda failed to load from the CDN; the game still runs without it.");
+      }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script>
+      (function(){
+        "use strict";
+        /* Quotes load on startup from data:application/json;base64,eyJhYm91dCI6IlRoZSBLaW5nJ3MgcXVvdGVzIGRhdGFiYXNlIGZvciBIYW5nbW92IChraW5nLXF1b3Rlcy5qc29uKS4gVGhlIGdhbWUgbG9hZHMgdGhpcyBmaWxlIGF1dG9tYXRpY2FsbHkgb24gc3RhcnR1cCBhbmQgZGVhbHMgdGhlIGZpcnN0IHB1enpsZSByaWdodCBhd2F5LiBBZGQgeW91ciBvd24gZW50cmllcyB0byB0aGUgcXVvdGVzIGFycmF5IHRvIGdyb3cgdGhlIEtpbmcncyBsaXN0LiBUaGlzIGlzIG9uZSBvZiBvbmx5IHR3byBkYXRhYmFzZSBmaWxlcyDigJQgdGhlIG90aGVyIGlzIHF1ZWVuLXF1b3Rlcy5qc29uLCB0aGUgUXVlZW4ncyBzZXBhcmF0ZSBsaXN0LiBCb3RoIHVzZSB0aGlzIGV4YWN0IHNhbWUgZm9ybWF0IHNvIHRoZXkgc3RheSBjb21wYXRpYmxlIGFuZCBuZXZlciBtaXguIiwiZXhhbXBsZV9lbnRyeSI6eyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiIiLCJxdW90ZSI6IllPVVIgUVVPVEUgR09FUyBIRVJFLiIsInllYXIiOm51bGx9LCJmaWVsZHMiOnsiZGlmZmljdWx0eSI6Ik9wdGlvbmFsLiBPbmUgb2Y6IGVhc3ksIG1lZGl1bSwgaGFyZC4gTm90ZTogaW4gaGFuZ21hbiBTSE9SVEVSIHF1b3RlcyBhcmUgSEFSREVSIChmZXdlciBsZXR0ZXJzIHRvIGhpdCwgbGVzcyBjb250ZXh0KSwgYW5kIExPTkdFUiBxdW90ZXMgYXJlIEVBU0lFUiAobW9yZSBjaGFuY2VzIGZvciBsZXR0ZXJzIHRvIGxhbmQpLiBSYXRlIGJ5IGxlbmd0aCBhbmQgZmFtaWxpYXJpdHksIG5vdCBsZW5ndGggYWxvbmUuIiwibW92aWUiOiJPcHRpb25hbC4gVGhlIGZpbG0gdGhlIHF1b3RlIGlzIGZyb20uIExlYXZlIGFzIGFuIGVtcHR5IHN0cmluZyBpZiB1bmtub3duLiBTaG93biBvbmx5IGFmdGVyIGEgcm91bmQgZW5kcywgbmV2ZXIgZHVyaW5nIHBsYXkuIiwicXVvdGUiOiJSRVFVSVJFRC4gVGhlIGZ1bGwgcXVvdGUgdGV4dCwgZXhhY3RseSBhcyBpdCBzaG91bGQgYXBwZWFyIG9uIHRoZSBib2FyZC4gUHVuY3R1YXRpb24gaXMgc2hvd24gYXV0b21hdGljYWxseTsgb25seSBBLVogbGV0dGVycyBhcmUgZ3Vlc3NlZC4iLCJ5ZWFyIjoiT3B0aW9uYWwuIFRoZSBmaWxtJ3MgcmVsZWFzZSB5ZWFyIGFzIGEgbnVtYmVyLCBvciBudWxsIGlmIHVua25vd24uIn0sIm5hbWUiOiJLaW5nJ3MgSGFuZ21vdiBRdW90ZXMiLCJxdW90ZXMiOlt7ImRpZmZpY3VsdHkiOiJlYXN5IiwibW92aWUiOiJCZWRhenpsZWQiLCJxdW90ZSI6IlRoZSBkZXZpbCBjaGVhdGVkIG1lIG91dCBvZiBhIGhhbWJ1cmdlciEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6IkV2b2x1dGlvbiIsInF1b3RlIjoiVGFrZSBpdCEgVGFrZSB0aGUgbGVnISIsInllYXIiOm51bGx9LHsiZGlmZmljdWx0eSI6ImVhc3kiLCJtb3ZpZSI6IkV2b2x1dGlvbiIsInF1b3RlIjoiRnJ1aXQgYmFza2V0IGZvciBHZW5lcmFsIFdpbHNvbiEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJoYXJkIiwibW92aWUiOiJUaGUgR29sZGVuIENoaWxkIiwicXVvdGUiOiJDaHVua3kgYXNzZXM/IiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiZWFzeSIsIm1vdmllIjoiVGhlIEdvbGRlbiBDaGlsZCIsInF1b3RlIjoiVGhhdCdzIHRoZSBkdWRlIHRoYXQgdG9vayBteSBtb25leSEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6Ik1lbiBpbiBCbGFjayAzIiwicXVvdGUiOiJQZW9wbGUgd2lsbCBiZSBtb3ZlZC4iLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6IlJ1c2ggSG91ciIsInF1b3RlIjoiWW91IHdhbnQgYW55IGZpdmVzIHdpdGggdGhhdD8iLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJlYXN5IiwibW92aWUiOiJTcGFjZSBCYWxscyIsInF1b3RlIjoiV2hhdD8gWW91IHdlbnQgb3ZlciBteSBoZWxtZXQ/IiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiJTcGFjZSBCYWxscyIsInF1b3RlIjoiU21va2UgaWYgeW91IGdvdCAnZW0uIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiU3BhY2UgQmFsbHMiLCJxdW90ZSI6Ikx1ZGljcm91cyBzcGVlZCwgZ28hIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiVGl0YW4gQS5FLiIsInF1b3RlIjoiU3RvcCBmaWRnZXRpbmcsIHdvcm0hIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiVHJvcGljIFRodW5kZXIiLCJxdW90ZSI6IlN0dXBpZCBhc3MgSmFjay4uLiIsInllYXIiOm51bGx9XSwidmVyc2lvbiI6MX0=, fetched from
+           beside this page, and the first puzzle is dealt right away.
+           Players can also load their own private quotes file from their
+           own device to play with that list instead; a loaded file is
+           parsed in the browser and kept in memory for this session only.
+           QUOTES holds the plain quote strings the game picks from;
+           QUOTE_DATA holds the full database entries (movie / year / difficulty). */
+        /* Separated databases — never mixed:
+           bundledDb = King's built-in list (king-quotes.json), myDb = King's slot (king-quotes.json, solo / host's own),
+           oppDb = Queen's slot (queen-quotes.json, separate file for the Player). QUOTES/QUOTE_DATA
+           are kept as a live view of the SOLO list for board helpers. */
+        var bundledDb = null;
+        var myDb = null;
+        var oppDb = null;
+        var oppSource = "bundled"; /* bundled | mine | opponent */
+        var playMode = "king"; /* king | queen | mixed | custom — chosen in Single Player (mixed = single-player only, King + Queen combined) */
+        var customDb = null; /* one-entry list built from the on-the-fly custom quote */
+        var QUOTES = [];
+        var QUOTE_DATA = [];
+        var quotesReady = false;
+        function dbToQuotes(db){ return db ? db.map(function(e){ return e.quote; }) : []; }
+        function syncSoloView(){
+          var solo = myDb || bundledDb;
+          QUOTE_DATA = solo || [];
+          QUOTES = dbToQuotes(solo);
+          quotesReady = !!solo && solo.length > 0;
+        }
+        function activeDbForRound(){
+          if (playMode === "custom" && customDb && customDb.length){
+            return { data: customDb, label: "Custom quote (on-the-fly)" };
+          }
+          if (net && net.role === "host"){
+            if (playMode === "queen" || oppSource === "opponent"){
+              if (oppDb) return { data: oppDb, label: "Queen's database (queen-quotes.json)" };
+              return { data: bundledDb, label: "King's built-in list (king-quotes.json)" };
+            }
+            if (playMode === "king" || oppSource === "mine") return { data: myDb || bundledDb, label: "King's database (king-quotes.json)" };
+            return { data: bundledDb, label: "King's built-in list (king-quotes.json)" };
+          }
+          if (playMode === "mixed"){
+            /* Single player only: one combined pool, King + Queen alike.
+               Host/multiplayer never uses mixed — the host picks ONE database. */
+            var kingPool = myDb || bundledDb || [];
+            var queenPool = oppDb || [];
+            var combined = kingPool.concat(queenPool);
+            if (!combined.length) return { data: null, label: "Any database — King + Queen mixed" };
+            return { data: combined, label: queenPool.length ? "Any database — King + Queen mixed" : "Any database — King's list only (Queen's list not loaded yet)" };
+          }
+          if (playMode === "queen"){
+            if (oppDb) return { data: oppDb, label: "Queen's database (queen-quotes.json)" };
+            return { data: bundledDb, label: "King's built-in list (Queen's list not loaded yet)" };
+          }
+          return { data: myDb || bundledDb, label: myDb ? "King's database (king-quotes.json)" : "King's built-in list (king-quotes.json)" };
+        }
+        function activeQuotesReady(){
+          var a = activeDbForRound();
+          return !!(a.data && a.data.length);
+        }
+        var VOWELS = {A:1,E:1,I:1,O:1,U:1};
+        var MAX_WRONG = 6;
+
+        var STAGE_TEXT = [
+          "Mov is whole. For now.",
+          "Left arm — GONE. Mov saw it happen.",
+          "Both arms gone. He's looking at the stumps.",
+          "Left leg too?! Mov is staring down in horror.",
+          "Just a torso. Mov stares straight down.",
+          "Torso gone. Only the head remains…",
+          "Mov is finished. X'd out."
+        ];
+        var LOOKS = [
+          {x:0,  y:0},   // whole, calm, straight ahead
+          {x:-6, y:3},   // left arm -> looks left
+          {x:6,  y:3},   // right arm -> looks right
+          {x:-5, y:7},   // left leg -> down-left
+          {x:0,  y:9},   // torso only -> straight down
+          {x:0,  y:9},   // head only -> straight down, harder
+          {x:0,  y:0}    // X eyes
+        ];
+
+        var state = {
+          mode: "regular",
+          quote: "",
+          lastQuote: "",
+          lastQuoteIdx: -1,
+          guessed: {},
+          wrong: 0,
+          wrongLetters: [],
+          turn: 1, /* always the Player (index 1) — host never guesses */
+          wins: [0,0], /* [0]=Mov claimed on a loss, [1]=Player saves */
+          round: 1,
+          over: false,
+          winner: -1,
+          dbLabel: ""
+        };
+
+        var el = function(id){ return document.getElementById(id); };
+        var boardEl = el("board"), kbEl = el("keyboard"), bannerEl = el("banner");
+
+        /* ---------- Silly sounds (WebAudio, synthesized live — no audio files) ----------
+           One cartoon noise per lost limb, plus a fanfare for a save.
+           Sounds are purely local: each phone plays its own from the game
+           state, so a two-phone game stays in sync without sending audio. */
+        var audioCtx = null;
+        var audioBroken = false;
+        var soundOn = true;
+        function ac(){
+          if (!soundOn || audioBroken) return null;
+          try {
+            if (!audioCtx){
+              var AC = window.AudioContext || window.webkitAudioContext;
+              if (!AC) return null;
+              audioCtx = new AC();
+            }
+            if (audioCtx.state === "suspended"){
+              var p = audioCtx.resume();
+              if (p && typeof p.catch === "function") p.catch(function(){});
+            }
+            return audioCtx;
+          } catch (e) { return null; }
+        }
+        /* Sounds must NEVER be able to break the game: on some phones the
+           WebAudio calls below can throw (suspended/interrupted context,
+           automation-timeline errors). Every sound entry point is wrapped
+           so a failure just silences that sound — the guess, the render
+           and the sync always go through. */
+        function safeSound(fn){
+          try { fn(); } catch (e) { audioBroken = true; }
+        }
+        /* Pitch-glide tone: points are [secondsFromStart, frequency] pairs. */
+        function sweep(type, points, dur, vol, delay){
+          var ctx = ac(); if (!ctx) return;
+          var t0 = ctx.currentTime + (delay || 0);
+          var osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(Math.max(20, points[0][1]), t0 + points[0][0]);
+          for (var i = 1; i < points.length; i++){
+            osc.frequency.linearRampToValueAtTime(Math.max(20, points[i][1]), t0 + points[i][0]);
+          }
+          var v = vol || 0.22;
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(v, t0 + 0.02);
+          g.gain.setValueAtTime(v, t0 + Math.max(0.02, dur - 0.08));
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(t0); osc.stop(t0 + dur + 0.05);
+        }
+        function note(freq, delay, dur, type, vol){
+          sweep(type || "triangle", [[0, freq]], dur, vol || 0.2, delay);
+        }
+        function sadTrombone(){
+          var ctx = ac(); if (!ctx) return;
+          var notes = [233.08, 220.0, 207.65, 196.0]; /* Bb A Ab G — wah wah wah wahhh */
+          notes.forEach(function(f, i){
+            var t0 = ctx.currentTime + i * 0.26;
+            var dur = i === 3 ? 0.75 : 0.26;
+            var osc = ctx.createOscillator(); osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(f, t0);
+            if (i === 3) osc.frequency.linearRampToValueAtTime(f * 0.93, t0 + dur);
+            var flt = ctx.createBiquadFilter(); flt.type = "lowpass"; flt.Q.value = 4;
+            flt.frequency.setValueAtTime(420, t0);
+            flt.frequency.linearRampToValueAtTime(1500, t0 + dur * 0.45);
+            flt.frequency.linearRampToValueAtTime(520, t0 + dur);
+            var g = ctx.createGain();
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(0.15, t0 + 0.03);
+            g.gain.setValueAtTime(0.15, t0 + Math.max(0.03, dur - 0.06));
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(flt); flt.connect(g); g.connect(ctx.destination);
+            osc.start(t0); osc.stop(t0 + dur + 0.05);
+          });
+        }
+        function buzzer(){
+          var ctx = ac(); if (!ctx) return;
+          [110, 138.5].forEach(function(f){
+            var t0 = ctx.currentTime;
+            var osc = ctx.createOscillator(); osc.type = "square"; osc.frequency.value = f;
+            var g = ctx.createGain();
+            g.gain.setValueAtTime(0.055, t0);
+            g.gain.setValueAtTime(0.055, t0 + 0.68);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.8);
+            var lfo = ctx.createOscillator(); lfo.frequency.value = 28;
+            var lg = ctx.createGain(); lg.gain.value = 0.028;
+            lfo.connect(lg); lg.connect(g.gain);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(t0); lfo.start(t0); osc.stop(t0 + 0.85); lfo.stop(t0 + 0.85);
+          });
+        }
+        function playLimbSound(stage){
+          if (!soundOn) return;
+          safeSound(function(){
+          switch (stage){
+            case 1: /* left arm — boing */
+              sweep("sine", [[0,160],[0.07,430],[0.15,150],[0.23,340],[0.31,190],[0.40,260],[0.5,215]], 0.55, 0.26);
+              break;
+            case 2: /* right arm — slide whistle down */
+              sweep("sine", [[0,1400],[0.1,1240],[0.25,880],[0.4,600],[0.6,300]], 0.65, 0.2);
+              break;
+            case 3: /* left leg — squeak-pop */
+              sweep("sine", [[0,820],[0.09,1750]], 0.1, 0.2);
+              sweep("square", [[0,430],[0.07,65]], 0.09, 0.16, 0.13);
+              break;
+            case 4: /* right leg — sad trombone */
+              sadTrombone();
+              break;
+            case 5: /* torso — dramatic descending wail */
+              sweep("triangle", [[0,880],[0.28,745],[0.55,540],[0.85,335],[1.12,175]], 1.2, 0.24);
+              break;
+            case 6: /* finished — buzzer */
+              buzzer();
+              break;
+          }
+          });
+        }
+        function playFanfare(){
+          if (!soundOn) return;
+          safeSound(function(){
+          note(523.25, 0,    0.16, "triangle", 0.22); /* C5 */
+          note(659.25, 0.11, 0.16, "triangle", 0.22); /* E5 */
+          note(783.99, 0.22, 0.16, "triangle", 0.22); /* G5 */
+          note(1046.5, 0.33, 0.55, "triangle", 0.24); /* C6 */
+          note(1318.5, 0.33, 0.55, "sine",     0.12); /* E6 sparkle */
+          });
+        }
+        /* Browsers only unlock audio after a tap or keypress — warm the
+           context up on any interaction so remote-triggered sounds on the
+           other phone can play too. */
+        document.addEventListener("pointerdown", function(){ ac(); });
+        document.addEventListener("keydown", function(){ ac(); });
+
+        /* ---------- Online multiplayer (PeerJS / WebRTC, host-authoritative) ---------- */
+        var PEER_PREFIX = "hangmov-pimpire-v1-";
+        /* Relay (TURN) servers on top of PeerJS's defaults: two phones on
+           different networks / mobile data often can't reach each other
+           directly, and without a relay the join just hangs forever with
+           no error. The 443/TCP relay also gets through restrictive
+           networks that block the usual UDP ports. Both phones must use
+           the same config, host and guest alike. */
+        var PEER_CONFIG = { config: { iceServers: [
+          { urls: "stun:stun.l.google.com:19302" },
+          { urls: "stun:openrelay.metered.ca:80" },
+          { urls: ["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"], username: "peerjs", credential: "peerjsp" },
+          { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+          { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+          { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
+        ], iceCandidatePoolSize: 10 } };
+        var net = {
+          online: false, role: "", myIdx: -1,
+          peer: null, conn: null, code: "",
+          applyingRemote: false, lastBanner: null
+        };
+
+        function snapshot(){
+          return {
+            quote: state.quote, lastQuoteIdx: state.lastQuoteIdx,
+            guessed: state.guessed, wrong: state.wrong,
+            wrongLetters: state.wrongLetters, turn: state.turn,
+            wins: state.wins, round: state.round,
+            over: state.over, winner: state.winner, mode: state.mode, dbLabel: state.dbLabel,
+            names: [el("name0").value, el("name1").value],
+            banner: net.lastBanner
+          };
+        }
+        function broadcast(){
+          if (net.role === "host" && net.conn && net.conn.open){
+            try { net.conn.send({ type: "state", state: snapshot() }); } catch (e) {}
+          }
+        }
+        function sendAction(action){
+          if (net.role === "guest" && net.conn && net.conn.open){
+            try { net.conn.send(action); return true; } catch (e) {}
+          }
+          return false;
+        }
+        function guestConnLost(){
+          setOnlineStatus("The connection to the host dropped — your taps can't reach the game right now. Leave the room and rejoin with the same code once the host is back.", "err");
+          setBanner("Connection to the <b>host</b> dropped — that guess didn't reach the game. Leave the room and rejoin to keep playing.", "bad");
+        }
+        function applyState(s){
+          if (!s) return;
+          net.applyingRemote = true;
+          try {
+          var prevWrong = state.wrong, prevOver = state.over, hadBoard = !!state.quote;
+          state.quote = String(s.quote || ""); state.lastQuoteIdx = s.lastQuoteIdx;
+          state.guessed = {};
+          if (s.guessed && typeof s.guessed === "object"){
+            for (var k in s.guessed){ if (/^[A-Z]$/.test(k)) state.guessed[k] = true; }
+          }
+          state.wrong = s.wrong || 0;
+          state.wrongLetters = (Array.isArray(s.wrongLetters) ? s.wrongLetters : [])
+            .filter(function(c){ return /^[A-Z]$/.test(c); });
+          state.turn = 1;
+          state.dbLabel = String(s.dbLabel || "");
+          state.wins = s.wins || [0,0]; state.round = s.round;
+          state.over = !!s.over; state.winner = (typeof s.winner === "number") ? s.winner : -1;
+          if (s.mode && s.mode !== state.mode){
+            state.mode = s.mode;
+            el("modeRegular").setAttribute("aria-pressed", s.mode === "regular" ? "true" : "false");
+            el("modeVowelless").setAttribute("aria-pressed", s.mode === "vowelless" ? "true" : "false");
+            el("modeNote").textContent = s.mode === "vowelless"
+              ? "Vowelless — vowels locked, solve to win"
+              : "Regular — every letter in play";
+          }
+          if (s.names){
+            for (var i = 0; i < 2; i++){
+              var inp = el("name" + i);
+              if (document.activeElement !== inp) inp.value = s.names[i];
+            }
+          }
+          renderAll();
+          if (s.banner){
+            var kind = (s.banner.kind === "good" || s.banner.kind === "bad") ? s.banner.kind : "";
+            var cleanHtml = sanitizeBannerHtml(s.banner.html || "");
+            net.lastBanner = { html: cleanHtml, kind: kind };
+            bannerEl.className = "banner" + (kind ? " " + kind : "");
+            bannerEl.innerHTML = cleanHtml;
+          }
+          /* Play this phone's copy of the sound for whatever just happened
+             on the host — a fresh limb loss, a save, or the final buzzer. */
+          if (hadBoard){
+            if (!prevOver && state.over){
+              if (state.winner >= 0) playFanfare(); else playLimbSound(6);
+            } else if (state.wrong > prevWrong){
+              playLimbSound(state.wrong);
+            }
+          }
+          } finally {
+            /* Always release the lock — if it stuck on, this phone's later
+               guesses would silently stop reaching the host and the board
+               would look frozen. */
+            net.applyingRemote = false;
+          }
+        }
+        function isSpectatorHost(){ return net.online && net.role === "host"; }
+        function canGuess(){
+          /* Solo: yes. Online Player: yes. Online host: never — host only watches. */
+          return !net.online || net.role === "guest";
+        }
+        function myTurnOnline(){ return canGuess(); }
+
+        function escapeHtml(s){
+          return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        }
+        function playerName(i){
+          var v = el("name"+i).value.trim();
+          return escapeHtml(v || (i === 0 ? "Host" : "Player"));
+        }
+        /* Banner HTML received from a peer is never trusted raw: escape everything,
+           then allow back only the <b> tags our own banner templates use. */
+        function sanitizeBannerHtml(html){
+          return escapeHtml(html)
+            .replace(/&lt;b&gt;/g, "<b>").replace(/&lt;\/b&gt;/g, "</b>");
+        }
+        function normalize(s){
+          return s.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        }
+        function isLetter(c){ return /[A-Z]/.test(c); }
+
+        /* ---------- Quote database (private file, loaded by the player) ---------- */
+        function quoteEntryFor(text){
+          /* Look in every separated slot (for the end-of-round movie credit)
+             without ever merging the slots themselves. */
+          var pools = [activeDbForRound().data, myDb, oppDb, bundledDb];
+          for (var p = 0; p < pools.length; p++){
+            var pool = pools[p]; if (!pool) continue;
+            for (var i = 0; i < pool.length; i++){
+              if (pool[i].quote === text) return pool[i];
+            }
+          }
+          return null;
+        }
+        function setDbStatus(text, kind){
+          var s = el("dbStatus");
+          if (!s) return;
+          s.textContent = text;
+          s.className = "db-status" + (kind ? " " + kind : "");
+        }
+        function setOppDbStatus(text, kind){
+          ["oppDbStatus", "oppDbStatusSingle"].forEach(function(id){
+            var s = el(id);
+            if (!s) return;
+            s.textContent = text;
+            s.className = "db-status" + (kind ? " " + kind : "");
+          });
+        }
+        function refreshOppStatus(){
+          if (oppSource === "mine"){
+            setOppDbStatus("Player puzzles come from King's database (king-quotes.json) — " + (myDb ? myDb.length : (bundledDb ? bundledDb.length : 0)) + " quote(s). queen-quotes.json stays separate and untouched.", "live");
+          } else if (oppSource === "opponent"){
+            if (oppDb) setOppDbStatus("Player puzzles come from Queen's database (queen-quotes.json) — " + oppDb.length + " quote(s). King's list is untouched.", "live");
+            else setOppDbStatus("You picked queen-quotes.json, but none is loaded yet — load it from the Single Player screen, or puzzles fall back to the King's built-in list until you do.", "err");
+          } else {
+            setOppDbStatus("Player puzzles come from the King's built-in list (king-quotes.json)" + (bundledDb ? " — " + bundledDb.length + " quote(s)" : "") + ". King's and Queen's slots stay separate.", oppDb || myDb ? "live" : "");
+          }
+        }
+        /* Pure parser: returns a parsed array or null. It never writes to
+           any slot — callers assign the result to exactly one slot, which
+           is what keeps the databases from mixing. */
+        function parseQuotesData(data){
+          var list = Array.isArray(data) ? data
+            : (data && Array.isArray(data.quotes) ? data.quotes : []);
+          var parsed = [];
+          list.forEach(function(item){
+            var text = "", movie = "", year = null, difficulty = "";
+            if (typeof item === "string"){ text = item; }
+            else if (item && typeof item === "object"){
+              text = String(item.quote || item.text || "");
+              movie = String(item.movie || "");
+              year = (typeof item.year === "number") ? item.year : null;
+              difficulty = String(item.difficulty || "");
+            }
+            text = text.trim().toUpperCase();
+            if (text) parsed.push({ quote: text, movie: movie, year: year, difficulty: difficulty });
+          });
+          return parsed.length ? parsed : null;
+        }
+        /* Startup: fetch the King's quote list from data:application/json;base64,eyJhYm91dCI6IlRoZSBLaW5nJ3MgcXVvdGVzIGRhdGFiYXNlIGZvciBIYW5nbW92IChraW5nLXF1b3Rlcy5qc29uKS4gVGhlIGdhbWUgbG9hZHMgdGhpcyBmaWxlIGF1dG9tYXRpY2FsbHkgb24gc3RhcnR1cCBhbmQgZGVhbHMgdGhlIGZpcnN0IHB1enpsZSByaWdodCBhd2F5LiBBZGQgeW91ciBvd24gZW50cmllcyB0byB0aGUgcXVvdGVzIGFycmF5IHRvIGdyb3cgdGhlIEtpbmcncyBsaXN0LiBUaGlzIGlzIG9uZSBvZiBvbmx5IHR3byBkYXRhYmFzZSBmaWxlcyDigJQgdGhlIG90aGVyIGlzIHF1ZWVuLXF1b3Rlcy5qc29uLCB0aGUgUXVlZW4ncyBzZXBhcmF0ZSBsaXN0LiBCb3RoIHVzZSB0aGlzIGV4YWN0IHNhbWUgZm9ybWF0IHNvIHRoZXkgc3RheSBjb21wYXRpYmxlIGFuZCBuZXZlciBtaXguIiwiZXhhbXBsZV9lbnRyeSI6eyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiIiLCJxdW90ZSI6IllPVVIgUVVPVEUgR09FUyBIRVJFLiIsInllYXIiOm51bGx9LCJmaWVsZHMiOnsiZGlmZmljdWx0eSI6Ik9wdGlvbmFsLiBPbmUgb2Y6IGVhc3ksIG1lZGl1bSwgaGFyZC4gTm90ZTogaW4gaGFuZ21hbiBTSE9SVEVSIHF1b3RlcyBhcmUgSEFSREVSIChmZXdlciBsZXR0ZXJzIHRvIGhpdCwgbGVzcyBjb250ZXh0KSwgYW5kIExPTkdFUiBxdW90ZXMgYXJlIEVBU0lFUiAobW9yZSBjaGFuY2VzIGZvciBsZXR0ZXJzIHRvIGxhbmQpLiBSYXRlIGJ5IGxlbmd0aCBhbmQgZmFtaWxpYXJpdHksIG5vdCBsZW5ndGggYWxvbmUuIiwibW92aWUiOiJPcHRpb25hbC4gVGhlIGZpbG0gdGhlIHF1b3RlIGlzIGZyb20uIExlYXZlIGFzIGFuIGVtcHR5IHN0cmluZyBpZiB1bmtub3duLiBTaG93biBvbmx5IGFmdGVyIGEgcm91bmQgZW5kcywgbmV2ZXIgZHVyaW5nIHBsYXkuIiwicXVvdGUiOiJSRVFVSVJFRC4gVGhlIGZ1bGwgcXVvdGUgdGV4dCwgZXhhY3RseSBhcyBpdCBzaG91bGQgYXBwZWFyIG9uIHRoZSBib2FyZC4gUHVuY3R1YXRpb24gaXMgc2hvd24gYXV0b21hdGljYWxseTsgb25seSBBLVogbGV0dGVycyBhcmUgZ3Vlc3NlZC4iLCJ5ZWFyIjoiT3B0aW9uYWwuIFRoZSBmaWxtJ3MgcmVsZWFzZSB5ZWFyIGFzIGEgbnVtYmVyLCBvciBudWxsIGlmIHVua25vd24uIn0sIm5hbWUiOiJLaW5nJ3MgSGFuZ21vdiBRdW90ZXMiLCJxdW90ZXMiOlt7ImRpZmZpY3VsdHkiOiJlYXN5IiwibW92aWUiOiJCZWRhenpsZWQiLCJxdW90ZSI6IlRoZSBkZXZpbCBjaGVhdGVkIG1lIG91dCBvZiBhIGhhbWJ1cmdlciEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6IkV2b2x1dGlvbiIsInF1b3RlIjoiVGFrZSBpdCEgVGFrZSB0aGUgbGVnISIsInllYXIiOm51bGx9LHsiZGlmZmljdWx0eSI6ImVhc3kiLCJtb3ZpZSI6IkV2b2x1dGlvbiIsInF1b3RlIjoiRnJ1aXQgYmFza2V0IGZvciBHZW5lcmFsIFdpbHNvbiEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJoYXJkIiwibW92aWUiOiJUaGUgR29sZGVuIENoaWxkIiwicXVvdGUiOiJDaHVua3kgYXNzZXM/IiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiZWFzeSIsIm1vdmllIjoiVGhlIEdvbGRlbiBDaGlsZCIsInF1b3RlIjoiVGhhdCdzIHRoZSBkdWRlIHRoYXQgdG9vayBteSBtb25leSEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6Ik1lbiBpbiBCbGFjayAzIiwicXVvdGUiOiJQZW9wbGUgd2lsbCBiZSBtb3ZlZC4iLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6IlJ1c2ggSG91ciIsInF1b3RlIjoiWW91IHdhbnQgYW55IGZpdmVzIHdpdGggdGhhdD8iLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJlYXN5IiwibW92aWUiOiJTcGFjZSBCYWxscyIsInF1b3RlIjoiV2hhdD8gWW91IHdlbnQgb3ZlciBteSBoZWxtZXQ/IiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiJTcGFjZSBCYWxscyIsInF1b3RlIjoiU21va2UgaWYgeW91IGdvdCAnZW0uIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiU3BhY2UgQmFsbHMiLCJxdW90ZSI6Ikx1ZGljcm91cyBzcGVlZCwgZ28hIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiVGl0YW4gQS5FLiIsInF1b3RlIjoiU3RvcCBmaWRnZXRpbmcsIHdvcm0hIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiVHJvcGljIFRodW5kZXIiLCJxdW90ZSI6IlN0dXBpZCBhc3MgSmFjay4uLiIsInllYXIiOm51bGx9XSwidmVyc2lvbiI6MX0=
+           beside the game. When it loads, the first puzzle is dealt
+           immediately — no file picking first. The Queen's bundled file
+           (data:application/json;base64,ewogICJ2ZXJzaW9uIjogMSwKICAibmFtZSI6ICJRdWVlbidzIEhhbmdtb3YgUXVvdGVzIiwKICAiYWJvdXQiOiAiVGhlIFF1ZWVuJ3MgcXVvdGVzIGRhdGFiYXNlIGZvciBIYW5nbW92IChxdWVlbi1xdW90ZXMuanNvbikuIEFkZCB0aGUgUXVlZW4ncyBvd24gZW50cmllcyB0byB0aGUgcXVvdGVzIGFycmF5IHRvIGJ1aWxkIGhlciBsaXN0LiBUaGUgaG9zdCBjYW4gbG9hZCB0aGlzIGZpbGUgaW50byB0aGUgUXVlZW4ncyBzbG90IHNvIHRoZSBQbGF5ZXIncyBwdXp6bGVzIGNvbWUgZnJvbSBpdC4gVGhpcyBpcyBvbmUgb2Ygb25seSB0d28gZGF0YWJhc2UgZmlsZXMg4oCUIHRoZSBvdGhlciBpcyBraW5nLXF1b3Rlcy5qc29uLCB0aGUgS2luZydzIHNlcGFyYXRlIGxpc3QuIEJvdGggdXNlIHRoaXMgZXhhY3Qgc2FtZSBmb3JtYXQgc28gdGhleSBzdGF5IGNvbXBhdGlibGUgYW5kIG5ldmVyIG1peC4iLAogICJmaWVsZHMiOiB7CiAgICAiZGlmZmljdWx0eSI6ICJPcHRpb25hbC4gT25lIG9mOiBlYXN5LCBtZWRpdW0sIGhhcmQuIE5vdGU6IGluIGhhbmdtYW4gU0hPUlRFUiBxdW90ZXMgYXJlIEhBUkRFUiAoZmV3ZXIgbGV0dGVycyB0byBoaXQsIGxlc3MgY29udGV4dCksIGFuZCBMT05HRVIgcXVvdGVzIGFyZSBFQVNJRVIgKG1vcmUgY2hhbmNlcyBmb3IgbGV0dGVycyB0byBsYW5kKS4gUmF0ZSBieSBsZW5ndGggYW5kIGZhbWlsaWFyaXR5LCBub3QgbGVuZ3RoIGFsb25lLiIsCiAgICAibW92aWUiOiAiT3B0aW9uYWwuIFRoZSBmaWxtIHRoZSBxdW90ZSBpcyBmcm9tLiBMZWF2ZSBhcyBhbiBlbXB0eSBzdHJpbmcgaWYgdW5rbm93bi4gU2hvd24gb25seSBhZnRlciBhIHJvdW5kIGVuZHMsIG5ldmVyIGR1cmluZyBwbGF5LiIsCiAgICAicXVvdGUiOiAiUkVRVUlSRUQuIFRoZSBmdWxsIHF1b3RlIHRleHQsIGV4YWN0bHkgYXMgaXQgc2hvdWxkIGFwcGVhciBvbiB0aGUgYm9hcmQuIFB1bmN0dWF0aW9uIGlzIHNob3duIGF1dG9tYXRpY2FsbHk7IG9ubHkgQS1aIGxldHRlcnMgYXJlIGd1ZXNzZWQuIiwKICAgICJ5ZWFyIjogIk9wdGlvbmFsLiBUaGUgZmlsbSdzIHJlbGVhc2UgeWVhciBhcyBhIG51bWJlciwgb3IgbnVsbCBpZiB1bmtub3duLiIKICB9LAogICJleGFtcGxlX2VudHJ5IjogewogICAgImRpZmZpY3VsdHkiOiAibWVkaXVtIiwKICAgICJtb3ZpZSI6ICIiLAogICAgInF1b3RlIjogIllPVVIgUVVPVEUgR09FUyBIRVJFLiIsCiAgICAieWVhciI6IG51bGwKICB9LAogICJxdW90ZXMiOiBbXQp9Cg==) is loaded separately into her slot
+           when it contains quotes. There is no other database file. */
+        function loadBundledQuotes(){
+          var paths = ["data:application/json;base64,eyJhYm91dCI6IlRoZSBLaW5nJ3MgcXVvdGVzIGRhdGFiYXNlIGZvciBIYW5nbW92IChraW5nLXF1b3Rlcy5qc29uKS4gVGhlIGdhbWUgbG9hZHMgdGhpcyBmaWxlIGF1dG9tYXRpY2FsbHkgb24gc3RhcnR1cCBhbmQgZGVhbHMgdGhlIGZpcnN0IHB1enpsZSByaWdodCBhd2F5LiBBZGQgeW91ciBvd24gZW50cmllcyB0byB0aGUgcXVvdGVzIGFycmF5IHRvIGdyb3cgdGhlIEtpbmcncyBsaXN0LiBUaGlzIGlzIG9uZSBvZiBvbmx5IHR3byBkYXRhYmFzZSBmaWxlcyDigJQgdGhlIG90aGVyIGlzIHF1ZWVuLXF1b3Rlcy5qc29uLCB0aGUgUXVlZW4ncyBzZXBhcmF0ZSBsaXN0LiBCb3RoIHVzZSB0aGlzIGV4YWN0IHNhbWUgZm9ybWF0IHNvIHRoZXkgc3RheSBjb21wYXRpYmxlIGFuZCBuZXZlciBtaXguIiwiZXhhbXBsZV9lbnRyeSI6eyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiIiLCJxdW90ZSI6IllPVVIgUVVPVEUgR09FUyBIRVJFLiIsInllYXIiOm51bGx9LCJmaWVsZHMiOnsiZGlmZmljdWx0eSI6Ik9wdGlvbmFsLiBPbmUgb2Y6IGVhc3ksIG1lZGl1bSwgaGFyZC4gTm90ZTogaW4gaGFuZ21hbiBTSE9SVEVSIHF1b3RlcyBhcmUgSEFSREVSIChmZXdlciBsZXR0ZXJzIHRvIGhpdCwgbGVzcyBjb250ZXh0KSwgYW5kIExPTkdFUiBxdW90ZXMgYXJlIEVBU0lFUiAobW9yZSBjaGFuY2VzIGZvciBsZXR0ZXJzIHRvIGxhbmQpLiBSYXRlIGJ5IGxlbmd0aCBhbmQgZmFtaWxpYXJpdHksIG5vdCBsZW5ndGggYWxvbmUuIiwibW92aWUiOiJPcHRpb25hbC4gVGhlIGZpbG0gdGhlIHF1b3RlIGlzIGZyb20uIExlYXZlIGFzIGFuIGVtcHR5IHN0cmluZyBpZiB1bmtub3duLiBTaG93biBvbmx5IGFmdGVyIGEgcm91bmQgZW5kcywgbmV2ZXIgZHVyaW5nIHBsYXkuIiwicXVvdGUiOiJSRVFVSVJFRC4gVGhlIGZ1bGwgcXVvdGUgdGV4dCwgZXhhY3RseSBhcyBpdCBzaG91bGQgYXBwZWFyIG9uIHRoZSBib2FyZC4gUHVuY3R1YXRpb24gaXMgc2hvd24gYXV0b21hdGljYWxseTsgb25seSBBLVogbGV0dGVycyBhcmUgZ3Vlc3NlZC4iLCJ5ZWFyIjoiT3B0aW9uYWwuIFRoZSBmaWxtJ3MgcmVsZWFzZSB5ZWFyIGFzIGEgbnVtYmVyLCBvciBudWxsIGlmIHVua25vd24uIn0sIm5hbWUiOiJLaW5nJ3MgSGFuZ21vdiBRdW90ZXMiLCJxdW90ZXMiOlt7ImRpZmZpY3VsdHkiOiJlYXN5IiwibW92aWUiOiJCZWRhenpsZWQiLCJxdW90ZSI6IlRoZSBkZXZpbCBjaGVhdGVkIG1lIG91dCBvZiBhIGhhbWJ1cmdlciEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6IkV2b2x1dGlvbiIsInF1b3RlIjoiVGFrZSBpdCEgVGFrZSB0aGUgbGVnISIsInllYXIiOm51bGx9LHsiZGlmZmljdWx0eSI6ImVhc3kiLCJtb3ZpZSI6IkV2b2x1dGlvbiIsInF1b3RlIjoiRnJ1aXQgYmFza2V0IGZvciBHZW5lcmFsIFdpbHNvbiEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJoYXJkIiwibW92aWUiOiJUaGUgR29sZGVuIENoaWxkIiwicXVvdGUiOiJDaHVua3kgYXNzZXM/IiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiZWFzeSIsIm1vdmllIjoiVGhlIEdvbGRlbiBDaGlsZCIsInF1b3RlIjoiVGhhdCdzIHRoZSBkdWRlIHRoYXQgdG9vayBteSBtb25leSEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6Ik1lbiBpbiBCbGFjayAzIiwicXVvdGUiOiJQZW9wbGUgd2lsbCBiZSBtb3ZlZC4iLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6IlJ1c2ggSG91ciIsInF1b3RlIjoiWW91IHdhbnQgYW55IGZpdmVzIHdpdGggdGhhdD8iLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJlYXN5IiwibW92aWUiOiJTcGFjZSBCYWxscyIsInF1b3RlIjoiV2hhdD8gWW91IHdlbnQgb3ZlciBteSBoZWxtZXQ/IiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiJTcGFjZSBCYWxscyIsInF1b3RlIjoiU21va2UgaWYgeW91IGdvdCAnZW0uIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiU3BhY2UgQmFsbHMiLCJxdW90ZSI6Ikx1ZGljcm91cyBzcGVlZCwgZ28hIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiVGl0YW4gQS5FLiIsInF1b3RlIjoiU3RvcCBmaWRnZXRpbmcsIHdvcm0hIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiVHJvcGljIFRodW5kZXIiLCJxdW90ZSI6IlN0dXBpZCBhc3MgSmFjay4uLiIsInllYXIiOm51bGx9XSwidmVyc2lvbiI6MX0=", "king-quotes.json"];
+          function tryPath(i){
+            if (i >= paths.length) return Promise.resolve(false);
+            return fetch(paths[i], { cache: "no-cache" }).then(function(r){
+              if (!r.ok) throw new Error("not found");
+              return r.json();
+            }).then(function(data){
+              var parsed = parseQuotesData(data);
+              if (parsed) bundledDb = parsed;
+              syncSoloView();
+              return !!parsed;
+            }).catch(function(){ return tryPath(i + 1); });
+          }
+          return tryPath(0);
+        }
+        function loadQueenBundledQuotes(){
+          return fetch("data:application/json;base64,ewogICJ2ZXJzaW9uIjogMSwKICAibmFtZSI6ICJRdWVlbidzIEhhbmdtb3YgUXVvdGVzIiwKICAiYWJvdXQiOiAiVGhlIFF1ZWVuJ3MgcXVvdGVzIGRhdGFiYXNlIGZvciBIYW5nbW92IChxdWVlbi1xdW90ZXMuanNvbikuIEFkZCB0aGUgUXVlZW4ncyBvd24gZW50cmllcyB0byB0aGUgcXVvdGVzIGFycmF5IHRvIGJ1aWxkIGhlciBsaXN0LiBUaGUgaG9zdCBjYW4gbG9hZCB0aGlzIGZpbGUgaW50byB0aGUgUXVlZW4ncyBzbG90IHNvIHRoZSBQbGF5ZXIncyBwdXp6bGVzIGNvbWUgZnJvbSBpdC4gVGhpcyBpcyBvbmUgb2Ygb25seSB0d28gZGF0YWJhc2UgZmlsZXMg4oCUIHRoZSBvdGhlciBpcyBraW5nLXF1b3Rlcy5qc29uLCB0aGUgS2luZydzIHNlcGFyYXRlIGxpc3QuIEJvdGggdXNlIHRoaXMgZXhhY3Qgc2FtZSBmb3JtYXQgc28gdGhleSBzdGF5IGNvbXBhdGlibGUgYW5kIG5ldmVyIG1peC4iLAogICJmaWVsZHMiOiB7CiAgICAiZGlmZmljdWx0eSI6ICJPcHRpb25hbC4gT25lIG9mOiBlYXN5LCBtZWRpdW0sIGhhcmQuIE5vdGU6IGluIGhhbmdtYW4gU0hPUlRFUiBxdW90ZXMgYXJlIEhBUkRFUiAoZmV3ZXIgbGV0dGVycyB0byBoaXQsIGxlc3MgY29udGV4dCksIGFuZCBMT05HRVIgcXVvdGVzIGFyZSBFQVNJRVIgKG1vcmUgY2hhbmNlcyBmb3IgbGV0dGVycyB0byBsYW5kKS4gUmF0ZSBieSBsZW5ndGggYW5kIGZhbWlsaWFyaXR5LCBub3QgbGVuZ3RoIGFsb25lLiIsCiAgICAibW92aWUiOiAiT3B0aW9uYWwuIFRoZSBmaWxtIHRoZSBxdW90ZSBpcyBmcm9tLiBMZWF2ZSBhcyBhbiBlbXB0eSBzdHJpbmcgaWYgdW5rbm93bi4gU2hvd24gb25seSBhZnRlciBhIHJvdW5kIGVuZHMsIG5ldmVyIGR1cmluZyBwbGF5LiIsCiAgICAicXVvdGUiOiAiUkVRVUlSRUQuIFRoZSBmdWxsIHF1b3RlIHRleHQsIGV4YWN0bHkgYXMgaXQgc2hvdWxkIGFwcGVhciBvbiB0aGUgYm9hcmQuIFB1bmN0dWF0aW9uIGlzIHNob3duIGF1dG9tYXRpY2FsbHk7IG9ubHkgQS1aIGxldHRlcnMgYXJlIGd1ZXNzZWQuIiwKICAgICJ5ZWFyIjogIk9wdGlvbmFsLiBUaGUgZmlsbSdzIHJlbGVhc2UgeWVhciBhcyBhIG51bWJlciwgb3IgbnVsbCBpZiB1bmtub3duLiIKICB9LAogICJleGFtcGxlX2VudHJ5IjogewogICAgImRpZmZpY3VsdHkiOiAibWVkaXVtIiwKICAgICJtb3ZpZSI6ICIiLAogICAgInF1b3RlIjogIllPVVIgUVVPVEUgR09FUyBIRVJFLiIsCiAgICAieWVhciI6IG51bGwKICB9LAogICJxdW90ZXMiOiBbXQp9Cg==", { cache: "no-cache" }).then(function(r){
+            if (!r.ok) throw new Error("not found");
+            return r.json();
+          }).then(function(data){
+            var parsed = parseQuotesData(data);
+            if (parsed && !oppDb){ oppDb = parsed; refreshOppStatus(); updateMenuCounts(); }
+            return !!parsed;
+          }).catch(function(){ return false; });
+        }
+        function readQuotesFile(file, onOk, onErr){
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function(){
+            var data;
+            try { data = JSON.parse(String(reader.result || "")); }
+            catch (e) { onErr("not-json"); return; }
+            var parsed = parseQuotesData(data);
+            if (!parsed){ onErr("empty"); return; }
+            onOk(parsed);
+          };
+          reader.onerror = function(){ onErr("read"); };
+          reader.readAsText(file);
+        }
+        /* King's slot loader — writes ONLY to myDb (king-quotes.json). */
+        function loadQuotesFile(file){
+          readQuotesFile(file, function(parsed){
+            myDb = parsed; syncSoloView(); state.lastQuoteIdx = -1;
+            setDbStatus("King's database (king-quotes.json) loaded: " + parsed.length + " quote" + (parsed.length === 1 ? "" : "s") + " ready for solo play. Queen's slot (queen-quotes.json) was not touched.", "live");
+            refreshOppStatus(); updateMenuCounts();
+            if (net.role === "guest" && state.quote){ renderAll(); return; }
+            if (net.role === "host"){
+              /* King's own list only affects Player puzzles if host chose King's database for them */
+              if (oppSource === "mine") newRound(); else renderAll();
+              return;
+            }
+            newRound();
+          }, function(kind){
+            setDbStatus(kind === "empty" ? "That file has no quotes yet — add entries under \"quotes\" and load it again." : "That file could not be read as a valid quotes .json file — check the format and try again.", "err");
+          });
+        }
+        /* Queen's slot loader — writes ONLY to oppDb (queen-quotes.json), and selects it for the Player. */
+        function loadOppQuotesFile(file){
+          readQuotesFile(file, function(parsed){
+            oppDb = parsed; oppSource = "opponent";
+            var sel = el("oppSource"); if (sel) sel.value = "opponent";
+            refreshOppStatus(); updateMenuCounts();
+            setOppDbStatus("Queen's database (queen-quotes.json) loaded: " + parsed.length + " quote" + (parsed.length === 1 ? "" : "s") + " ready for the Player. King's list (" + (myDb ? myDb.length + " quotes" : "built-in list") + ") was not touched.", "live");
+            if (net.role === "host" && net.online) newRound();
+          }, function(kind){
+            setOppDbStatus(kind === "empty" ? "That queen-quotes.json file has no quotes yet — add entries under \"quotes\" and load it again." : "That queen-quotes.json file could not be read as a valid quotes .json file.", "err");
+          });
+        }
+        el("quotesFile").addEventListener("change", function(ev){
+          loadQuotesFile(ev.target.files && ev.target.files[0]);
+          ev.target.value = "";
+        });
+        el("quotesFileOpp").addEventListener("change", function(ev){
+          loadOppQuotesFile(ev.target.files && ev.target.files[0]);
+          ev.target.value = "";
+        });
+        el("oppSource").addEventListener("change", function(){
+          oppSource = this.value;
+          refreshOppStatus();
+          if (net.role === "host" && net.online) newRound();
+        });
+        el("useOppBtn").addEventListener("click", function(){
+          if (net.role === "guest"){ setOppDbStatus("You're the Player — the host picks your database. Your choice here only affects games you host.", "err"); return; }
+          refreshOppStatus();
+          if (net.role === "host") newRound();
+          else setOppDbStatus("Saved for hosting: when you create a room, Player puzzles will come from " + (oppSource === "mine" ? "King's database (king-quotes.json)" : oppSource === "opponent" ? "Queen's database (queen-quotes.json)" : "the King's built-in list (king-quotes.json)") + ".", "live");
+        });
+        function downloadTemplate(){
+          var template = {
+            version: 1,
+            name: "Hangmov Quotes Template — quote-template.json",
+            about: "Template for a Hangmov quotes file. Keep the top-level structure and field names exactly as they are and add your own entries to the quotes array. Save the filled file as king-quotes.json or queen-quotes.json and load it from the Single Player screen. quote is required; movie, year and difficulty are optional. In hangman, shorter quotes are harder and longer quotes are easier.",
+            example_entry: { quote: "YOUR QUOTE GOES HERE.", movie: "", year: null, difficulty: "medium" },
+            quotes: [
+              { quote: "YOUR QUOTE GOES HERE.", movie: "", year: null, difficulty: "medium" }
+            ]
+          };
+          var blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url; a.download = "quote-template.json";
+          document.body.appendChild(a); a.click();
+          document.body.removeChild(a);
+          setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+        }
+        var _tbh = el("templateBtnHowto");
+        if (_tbh) _tbh.addEventListener("click", function(){ downloadTemplate(); });
+
+        /* ---------- Mov rendering ---------- */
+        function renderMov(){
+          var s = state.wrong;
+          el("armL").style.display  = s >= 1 ? "none" : "";
+          el("armR").style.display  = s >= 2 ? "none" : "";
+          el("legL").style.display  = s >= 3 ? "none" : "";
+          el("legR").style.display  = s >= 4 ? "none" : "";
+          el("torso").style.display = s >= 5 ? "none" : "";
+          el("armL").style.display  = s >= 5 ? "none" : (s >= 1 ? "none" : "");
+          el("armR").style.display  = s >= 5 ? "none" : (s >= 2 ? "none" : "");
+
+          var head = el("head");
+          var headless = s >= 5;
+          head.setAttribute("transform",
+            headless ? "translate(0,150)" + (s >= 6 ? " rotate(-7 150 92)" : "")
+                     : "translate(0,0)");
+
+          var won = state.over && state.winner >= 0;
+          el("crown").style.display = won ? "" : "none";
+          if (won){
+            head.setAttribute("transform","translate(0,0)");
+            el("torso").style.display = "";
+            el("armL").style.display = ""; el("armR").style.display = "";
+            el("legL").style.display = ""; el("legR").style.display = "";
+          }
+
+          var dead = s >= 6 && !won;
+          el("eyesOpen").style.display = (dead || won) ? "none" : "";
+          el("eyesX").style.display = dead ? "" : "none";
+          el("eyesHappy").style.display = won ? "" : "none";
+          el("eyeRings").style.display = !dead && !won && s === 3 ? "" : "none";
+          var look = LOOKS[s];
+          el("pupils").setAttribute("transform", "translate(" + look.x + "," + look.y + ")");
+
+          el("mouthCalm").style.display    = !dead && !won && s === 0 ? "" : "none";
+          el("mouthNervous").style.display = !dead && !won && s === 1 ? "" : "none";
+          el("mouthGrimace").style.display = !dead && !won && s === 2 ? "" : "none";
+          el("mouthShock").style.display   = !dead && !won && s === 3 ? "" : "none";
+          el("mouthTongue").style.display  = !dead && !won && s === 4 ? "" : "none";
+          el("mouthAgape").style.display   = !dead && !won && s === 5 ? "" : "none";
+          el("mouthDead").style.display    = dead ? "" : "none";
+          el("mouthHappy").style.display   = won ? "" : "none";
+          el("tongueDead").style.display   = dead ? "" : "none";
+          el("sweat").style.display        = !dead && !won && s >= 2 ? "" : "none";
+          el("vein").style.display         = !dead && !won && s === 5 ? "" : "none";
+
+          var browL = "", browR = "";
+          if (won){ browL = browR = "translate(0,-3)"; }
+          else if (!dead && s === 1){ browL = browR = "translate(0,-4)"; }
+          else if (!dead && s >= 2 && s <= 4){ browL = "rotate(-14 128 64)"; browR = "rotate(14 172 64)"; }
+          else if (!dead && s === 5){ browL = "rotate(-24 128 64)"; browR = "rotate(24 172 64)"; }
+          el("browL").setAttribute("transform", browL);
+          el("browR").setAttribute("transform", browR);
+
+          var status = el("movStatus");
+          if (won){ status.textContent = "MOV IS SAVED! Long live the king."; status.className = "mov-status saved"; }
+          else { status.textContent = STAGE_TEXT[s]; status.className = "mov-status" + (s >= 4 ? " danger" : ""); }
+
+          var limbs = el("limbs"); limbs.innerHTML = "";
+          for (var i = 0; i < MAX_WRONG; i++){
+            var d = document.createElement("div");
+            d.className = "limb" + (i < s && !won ? " lost" : "");
+            limbs.appendChild(d);
+          }
+          el("limbLbl").textContent = won ? "Mov restored in full"
+            : (MAX_WRONG - s) + " wrong guess" + ((MAX_WRONG - s) === 1 ? "" : "es") + " left";
+        }
+
+        /* ---------- Board ---------- */
+        function renderBoard(){
+          boardEl.innerHTML = "";
+          var words = state.quote.split(" ");
+          words.forEach(function(word){
+            var w = document.createElement("div"); w.className = "word";
+            for (var i = 0; i < word.length; i++){
+              var c = word[i], t = document.createElement("div");
+              if (!isLetter(c)){
+                t.className = "tile punct"; t.textContent = c;
+              } else if (state.guessed[c]){
+                t.className = "tile revealed"; t.textContent = c;
+              } else {
+                t.className = "tile hidden-letter"; t.textContent = c;
+              }
+              w.appendChild(t);
+            }
+            boardEl.appendChild(w);
+          });
+          var letters = state.quote.split("").filter(isLetter).length;
+          var info = state.quote ? (letters + " letters · " + words.length + " words" + (state.dbLabel ? " · From: " + state.dbLabel : "")) : "No puzzle loaded yet";
+          if (state.over){
+            var entry = quoteEntryFor(state.quote);
+            if (entry && entry.movie){
+              info += " · " + entry.movie + (entry.year ? " (" + entry.year + ")" : "");
+            }
+          }
+          el("quoteInfo").textContent = info;
+          el("modeTag").textContent = state.mode === "vowelless" ? "Vowelless — challenge mode" : "Regular mode";
+          el("roundNum").textContent = state.round;
+        }
+
+        function renderWrong(){
+          var row = el("wrongRow");
+          if (!state.wrongLetters.length){ row.textContent = "No misses yet. Mov is watching."; return; }
+          row.innerHTML = "Misses: <span class='wl'>" + state.wrongLetters.join(" ") + "</span> — " +
+            state.wrong + " of " + MAX_WRONG + " limbs lost";
+        }
+
+        function renderPlayers(){
+          /* Host (0) is never the active Player; Player (1) is active in play. */
+          el("card0").classList.toggle("active", false);
+          el("card1").classList.toggle("active", !state.over && !!state.quote);
+          el("tag0").textContent = state.over ? "Host · Round over" : "Host · Watching";
+          el("tag1").textContent = state.over
+            ? (state.winner === 1 ? "Saved Mov ♛" : "Round over")
+            : "Playing now";
+          el("wins0").textContent = state.wins[0];
+          el("wins1").textContent = state.wins[1];
+          var note = el("roleNote");
+          if (note){
+            if (isSpectatorHost()) note.innerHTML = "<b>Your role: Host — watching.</b> You set the round, mode and the Player's database (King's or Queen's). Only <b>" + playerName(1) + "</b> can pick letters or solve on their phone.";
+            else if (net.online && net.role === "guest") note.innerHTML = "<b>Your role: Player.</b> You're the only one who can pick letters or solve. The host is watching this same board live and chose the database this puzzle came from" + (state.dbLabel ? " (" + escapeHtml(state.dbLabel) + ")" : "") + ".";
+            else note.innerHTML = "<b>Your role: Player (solo).</b> Pick letters and solve to save Mov. Return to the menu to host a two-phone room instead.";
+          }
+        }
+
+        function setBanner(html, kind){
+          bannerEl.className = "banner" + (kind ? " " + kind : "");
+          bannerEl.innerHTML = html;
+          net.lastBanner = { html: html, kind: kind || "" };
+          broadcast();
+        }
+
+        function turnBanner(prefix){
+          setBanner(prefix + " <b>" + playerName(1) + "</b> is playing — pick a letter. <b>" + playerName(0) + "</b> is watching.", "");
+        }
+
+        /* ---------- Keyboard ---------- */
+        function buildKeyboard(){
+          kbEl.innerHTML = "";
+          "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(function(ch){
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "key"; b.textContent = ch;
+            b.setAttribute("aria-label", "Guess letter " + ch);
+            b.addEventListener("click", function(){ guess(ch); });
+            kbEl.appendChild(b);
+          });
+        }
+        function renderKeyboard(){
+          var keys = kbEl.children;
+          for (var i = 0; i < keys.length; i++){
+            var ch = keys[i].textContent;
+            keys[i].className = "key";
+            keys[i].disabled = false;
+            if (state.mode === "vowelless" && VOWELS[ch]){
+              keys[i].classList.add("vowel-off"); keys[i].disabled = true;
+              keys[i].title = "Vowels are locked in Vowelless mode";
+            } else if (state.guessed[ch]){
+              keys[i].disabled = true;
+              keys[i].classList.add(state.quote.indexOf(ch) >= 0 ? "hit" : "miss");
+            }
+            if (state.over || !state.quote) keys[i].disabled = true;
+            if (!canGuess()) keys[i].disabled = true;
+          }
+        }
+
+        function renderAll(){
+          renderBoard(); renderKeyboard(); renderWrong(); renderPlayers(); renderMov();
+          el("solveInput").disabled = !state.quote || state.over || !canGuess();
+          var isGuest = net.role === "guest";
+          var isHost = net.role === "host";
+          el("newRoundBtn").disabled = isGuest;
+          el("newRoundBtn").textContent = isHost ? "New quote (host)" : isGuest ? "New quote — host deals" : "New quote";
+          el("resetBtn").disabled = isGuest;
+          el("modeRegular").disabled = isGuest;
+          el("modeVowelless").disabled = isGuest;
+          var oppSel = el("oppSource"); if (oppSel) oppSel.disabled = isGuest;
+          var useOpp = el("useOppBtn"); if (useOpp) useOpp.disabled = isGuest;
+          broadcast();
+        }
+
+        /* ---------- Game flow ---------- */
+        function allConsonantsRevealed(){
+          var chars = state.quote.split("");
+          for (var i = 0; i < chars.length; i++){
+            var c = chars[i];
+            if (isLetter(c) && !(state.mode === "vowelless" && VOWELS[c]) && !state.guessed[c]) return false;
+          }
+          return true;
+        }
+        function allRevealed(){
+          if (state.mode === "vowelless") return false;
+          return allConsonantsRevealed();
+        }
+
+        function winRound(){
+          state.over = true; state.winner = 1;
+          state.wins[1]++;
+          state.wrong = 0; // Mov restored
+          renderAll();
+          setBanner("<b>" + playerName(1) + " SAVES MOV!</b> The quote was &ldquo;" +
+            state.quote + "&rdquo; — Mov is whole again, crowned and grateful. " + (isSpectatorHost() ? "Host: hit <b>New quote</b> to deal the next one." : "Hit <b>New quote</b> for the next round."), "good");
+          playFanfare();
+        }
+        function loseRound(){
+          state.over = true; state.winner = -1;
+          state.wins[0]++;
+          renderAll();
+          setBanner("<b>Mov is gone.</b> The quote was &ldquo;" + state.quote +
+            "&rdquo;. The Player couldn't save him this time. " + (isSpectatorHost() ? "Host: hit <b>New quote</b> and run it back." : "Hit <b>New quote</b> and run it back."), "bad");
+          playLimbSound(6);
+        }
+        function registerMiss(){
+          state.wrong++;
+          if (state.wrong >= MAX_WRONG){ loseRound(); return true; }
+          /* No turn pass — the same sole Player keeps guessing. */
+          state.turn = 1;
+          return false;
+        }
+
+        function guess(ch){
+          if (!/^[A-Z]$/.test(ch)) return;
+          if (!state.quote || state.over || state.guessed[ch]) return;
+          if (state.mode === "vowelless" && VOWELS[ch]) return;
+          if (net.online && !net.applyingRemote){
+            if (isSpectatorHost()){
+              setBanner("You're the <b>host</b> — you watch this puzzle, you don't guess it. Only <b>" + playerName(1) + "</b> can pick letters, on their phone.", "");
+              return;
+            }
+            if (net.role === "guest"){ if (!sendAction({ type: "guess", ch: ch })) guestConnLost(); return; }
+          }
+          state.guessed[ch] = true;
+          var who = playerName(1);
+          if (state.quote.indexOf(ch) >= 0){
+            if (allRevealed()){ winRound(); return; }
+            renderAll();
+            if (state.mode === "vowelless" && allConsonantsRevealed()){
+              setBanner("<b>" + who + "</b> — that's every consonant on the board. The vowels stay hidden in Vowelless mode, so <b>solve the quote</b> to win it.", "");
+            } else {
+              setBanner("<b>" + who + "</b> — <b>" + ch + "</b> is in there. Nice. Keep guessing.", "good");
+            }
+          } else {
+            state.wrongLetters.push(ch);
+            if (registerMiss()) return;
+            renderAll();
+            setBanner("<b>" + who + "</b> — no <b>" + ch + "</b>. Mov loses a piece. Keep going, <b>" + who + "</b> — you're still the Player.", "bad");
+            playLimbSound(state.wrong);
+          }
+        }
+
+        function attemptSolve(val){
+          if (!state.quote || state.over || !val) return;
+          if (net.online && !net.applyingRemote){
+            if (isSpectatorHost()){
+              setBanner("You're the <b>host</b> — solves are the Player's job. Sit back and watch Mov sweat.", "");
+              return;
+            }
+            if (net.role === "guest"){ if (!sendAction({ type: "solve", text: val })) guestConnLost(); return; }
+          }
+          var who = playerName(1);
+          if (normalize(val) === normalize(state.quote)){
+            el("solveInput").value = "";
+            winRound();
+          } else {
+            el("solveInput").value = "";
+            if (registerMiss()) return;
+            renderAll();
+            setBanner("<b>" + who + "</b> — that solve ain't it. Mov pays for it with a piece. Keep guessing, <b>" + who + "</b>.", "bad");
+            playLimbSound(state.wrong);
+          }
+        }
+
+        el("solveForm").addEventListener("submit", function(ev){
+          ev.preventDefault();
+          var val = el("solveInput").value.trim();
+          el("solveInput").value = "";
+          attemptSolve(val);
+        });
+
+        function newRound(){
+          var active = activeDbForRound();
+          var pool = active.data;
+          /* Host fallback: if Queen's database was chosen but not loaded, use the King's built-in list rather than mixing in a loaded King file */
+          if (net.role === "host" && oppSource === "opponent" && !oppDb) pool = bundledDb;
+          if (!pool || !pool.length){
+            renderAll();
+            setBanner(net.role === "host"
+              ? "No quotes in the database you picked for the Player — open Single Player to load king-quotes.json or queen-quotes.json, or choose a different source on the menu, then deal again."
+              : "No quote list loaded yet — open Single Player and load king-quotes.json to deal a puzzle.", "");
+            return;
+          }
+          var poolQuotes = dbToQuotes(pool);
+          /* Truly random pick (verified): a fresh Math.random() draw on every
+             round — no order, no cycling. The only hold-out is the exact quote
+             just played (matched by text, so switching King / Queen / Mixed
+             pools can't leak a repeat), and the candidate list is built in one
+             bounded pass so dealing can never spin or freeze the page. */
+          var candidates = [];
+          for (var ci = 0; ci < poolQuotes.length; ci++){
+            if (poolQuotes.length > 1 && poolQuotes[ci] === state.lastQuote) continue;
+            candidates.push(ci);
+          }
+          if (!candidates.length) candidates = poolQuotes.map(function(_, i){ return i; });
+          var idx = candidates[Math.floor(Math.random() * candidates.length)];
+          state.lastQuoteIdx = idx;
+          state.lastQuote = poolQuotes[idx];
+          state.dbLabel = (net.role === "host" && oppSource === "opponent" && !oppDb) ? "King's built-in list (queen-quotes.json not loaded yet)" : active.label;
+          state.quote = poolQuotes[idx];
+          state.guessed = {}; state.wrong = 0; state.wrongLetters = [];
+          state.over = false; state.winner = -1;
+          el("solveInput").value = "";
+          renderAll();
+          turnBanner(state.mode === "vowelless"
+            ? "New quote. Vowels are locked — consonants only, then solve it."
+            : "New quote on the board.");
+        }
+
+        function setMode(mode){
+          if (state.mode === mode) return;
+          state.mode = mode;
+          el("modeRegular").setAttribute("aria-pressed", mode === "regular" ? "true" : "false");
+          el("modeVowelless").setAttribute("aria-pressed", mode === "vowelless" ? "true" : "false");
+          el("modeNote").textContent = mode === "vowelless"
+            ? "Vowelless — vowels locked, solve to win"
+            : "Regular — every letter in play";
+          state.round++;
+          newRound();
+        }
+        function doReset(){
+          state.wins = [0,0]; state.round = 1; state.turn = 1; newRound();
+          setBanner("Scores wiped clean. New game — <b>" + playerName(1) + "</b> guesses, <b>" + playerName(0) + "</b> hosts and watches.", "");
+        }
+        el("modeRegular").addEventListener("click", function(){
+          if (net.role === "guest"){ setBanner("Mode is the <b>host's</b> call — the host sets the challenge, you solve it.", ""); return; }
+          setMode("regular");
+        });
+        el("modeVowelless").addEventListener("click", function(){
+          if (net.role === "guest"){ setBanner("Mode is the <b>host's</b> call — the host sets the challenge, you solve it.", ""); return; }
+          setMode("vowelless");
+        });
+        el("newRoundBtn").addEventListener("click", function(){
+          if (net.role === "guest"){ setBanner("The <b>host</b> deals the next quote — sit tight, watcher is in control.", ""); return; }
+          state.round++; newRound();
+        });
+        el("resetBtn").addEventListener("click", function(){
+          if (net.role === "guest"){ setBanner("Reset is the <b>host's</b> call.", ""); return; }
+          doReset();
+        });
+        /* Sound is a per-phone preference — never synced, never sent. */
+        el("soundBtn").addEventListener("click", function(){
+          soundOn = !soundOn;
+          this.textContent = soundOn ? "Sound effects: On" : "Sound effects: Off";
+          this.setAttribute("aria-pressed", soundOn ? "true" : "false");
+          if (soundOn) { audioBroken = false; playLimbSound(1); } /* preview boing, so you know it's alive */
+        });
+        function onNameInput(i){
+          renderPlayers();
+          if (net.role === "host") broadcast();
+          else if (net.role === "guest" && i === net.myIdx) sendAction({ type: "name", name: el("name" + i).value });
+        }
+        el("name0").addEventListener("input", function(){ onNameInput(0); });
+        el("name1").addEventListener("input", function(){ onNameInput(1); });
+
+        /* ---------- Views: menu / game / how-to ---------- */
+        var currentView = "menu";
+        var howtoReturnTo = "menu";
+        function showView(name){
+          currentView = name;
+          el("viewMenu").hidden = name !== "menu";
+          var _vs = el("viewSingle"); if (_vs) _vs.hidden = name !== "single";
+          el("viewGame").hidden = name !== "game";
+          el("viewHowto").hidden = name !== "howto";
+          window.scrollTo(0, 0);
+        }
+        function updateNowPlaying(){
+          var np = el("nowPlaying");
+          if (!np) return;
+          np.className = "now-playing" + (playMode === "queen" ? " queen" : playMode === "custom" ? " custom" : "");
+          np.innerHTML = playMode === "custom"
+            ? "Now playing · <b>Custom quote</b>"
+            : playMode === "mixed"
+              ? "Now playing · <b>Any — King + Queen mixed</b>"
+              : playMode === "queen"
+              ? "Now playing · <b>Queen's quotes</b>"
+              : "Now playing · <b>King's quotes</b>";
+          var nr = el("newRoundBtn");
+          if (nr && playMode === "custom" && net.role !== "guest") nr.textContent = "Replay custom quote";
+        }
+        function updateMenuCounts(){
+          var kc = el("kingCount"), qc = el("queenCount"), mc = el("mixedCount");
+          var kingN = myDb ? myDb.length : (bundledDb ? bundledDb.length : 0);
+          var queenN = oppDb ? oppDb.length : 0;
+          if (kc) kc.textContent = bundledDb || myDb
+            ? kingN + " quote" + (kingN === 1 ? "" : "s") + " ready" + (myDb ? " — your loaded king-quotes.json" : " — built-in list")
+            : "Couldn't load king-quotes.json — load it below.";
+          if (qc) qc.textContent = oppDb
+            ? oppDb.length + " quote" + (oppDb.length === 1 ? "" : "s") + " ready in queen-quotes.json"
+            : "No Queen's list loaded yet — queen-quotes.json is currently empty / not loaded, so this falls back to the King's list.";
+          if (mc) mc.textContent = (bundledDb || myDb || oppDb)
+            ? (kingN + queenN) + " quote" + ((kingN + queenN) === 1 ? "" : "s") + " in the mixed pool — " + kingN + " King + " + queenN + " Queen" + (queenN ? "" : " (add Queen quotes to mix both)")
+            : "No lists loaded yet — load a list below first.";
+        }
+        function startGame(source){
+          playMode = source;
+          if (source === "king"){
+            oppSource = myDb ? "mine" : "bundled";
+            var selK = el("oppSource"); if (selK) selK.value = oppSource;
+          } else if (source === "queen"){
+            oppSource = "opponent";
+            var selQ = el("oppSource"); if (selQ) selQ.value = "opponent";
+          }
+          /* mixed: leave oppSource alone — it's the multiplayer picker. Solo mixed reads both slots directly. */
+          refreshOppStatus();
+          updateNowPlaying();
+          showView("game");
+          if (net.role === "guest"){
+            /* The host deals — the guest just switches to the board and waits for the host's puzzle. */
+            renderAll();
+            return;
+          }
+          state.round = state.quote ? state.round + 1 : 1;
+          newRound();
+        }
+        el("playKingBtn").addEventListener("click", function(){ startGame("king"); });
+        el("playQueenBtn").addEventListener("click", function(){ startGame("queen"); });
+        var _pmb = el("playMixedBtn"); if (_pmb) _pmb.addEventListener("click", function(){ startGame("mixed"); });
+        var _spb = el("singlePlayerBtnMenu"); if (_spb) _spb.addEventListener("click", function(){ updateMenuCounts(); showView("single"); });
+        var _rsb = el("returnFromSingleBtn"); if (_rsb) _rsb.addEventListener("click", function(){ showView("menu"); });
+        var _hts = el("howToBtnSingle"); if (_hts) _hts.addEventListener("click", function(){ howtoReturnTo = "single"; showView("howto"); });
+        el("returnToMenuBtn").addEventListener("click", function(){ showView("menu"); updateMenuCounts(); });
+        el("howToBtnMenu").addEventListener("click", function(){ howtoReturnTo = "menu"; showView("howto"); });
+        el("howToBtnGame").addEventListener("click", function(){ howtoReturnTo = "game"; showView("howto"); });
+        el("returnFromHowtoBtn").addEventListener("click", function(){ showView(howtoReturnTo); });
+        el("customForm").addEventListener("submit", function(ev){
+          ev.preventDefault();
+          var raw = el("customQuoteInput").value.trim().toUpperCase();
+          var status = el("customStatus");
+          var letters = raw.replace(/[^A-Z]/g, "").length;
+          if (!raw || letters < 3){
+            status.textContent = "Type a quote with at least 3 letters first — then hit Start.";
+            status.className = "custom-status err";
+            return;
+          }
+          status.textContent = "";
+          status.className = "custom-status";
+          customDb = [{ quote: raw, movie: el("customMovieInput").value.trim(), year: null, difficulty: "" }];
+          state.lastQuoteIdx = -1;
+          startGame("custom");
+        });
+
+        /* ---------- Rooms: create / join / leave ---------- */
+        function setOnlineStatus(text, kind){
+          var s = el("onlineStatus");
+          s.textContent = text;
+          s.className = "online-status" + (kind ? " " + kind : "");
+        }
+        function makeCode(){
+          var alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", code = "";
+          for (var i = 0; i < 5; i++) code += alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+          return code;
+        }
+        function roomUI(inRoom){
+          el("createRoomBtn").hidden = inRoom;
+          el("joinBtn").hidden = inRoom;
+          el("joinCode").hidden = inRoom;
+          if (!inRoom){
+            el("joinBtn").disabled = false;
+            el("joinBtn").textContent = "Join room — I'll play";
+            el("createRoomBtn").disabled = false;
+          }
+          el("leaveBtn").hidden = !inRoom;
+          /* The code stays on the menu for both phones, with the way back
+             into the game right beside it — Return to Menu never strands
+             anyone outside their own room. */
+          el("roomCodeBox").hidden = !inRoom;
+          var enterBtn = el("enterRoomBtn");
+          enterBtn.hidden = !inRoom;
+          enterBtn.textContent = net.role === "host"
+            ? "Enter the game — host & watch"
+            : "Back to the game — you're the Player";
+          var chip = el("gameRoomCode");
+          chip.hidden = !(inRoom && net.code);
+          chip.textContent = inRoom && net.code ? "Room " + net.code : "";
+          el("name0").disabled = inRoom && net.myIdx !== 0;
+          el("name1").disabled = inRoom && net.myIdx !== 1;
+        }
+        function teardownPeer(){
+          try { if (net.conn) net.conn.close(); } catch (e) {}
+          try { if (net.peer) net.peer.destroy(); } catch (e) {}
+          net.peer = null; net.conn = null;
+          net.online = false; net.role = ""; net.myIdx = -1; net.code = "";
+        }
+        function leaveRoom(silent){
+          var wasHost = net.role === "host";
+          teardownPeer();
+          roomUI(false);
+          if (!silent) setOnlineStatus("You left the room. You're back to solo play on this device.", "");
+          renderAll();
+          if (!wasHost && !state.quote) newRound();
+        }
+        function hostHandleAction(msg){
+          if (!msg || typeof msg !== "object") return;
+          net.applyingRemote = true;
+          try {
+            /* The Player is the ONLY sender allowed to guess/solve. Setup actions
+               (newRound / mode / reset / database) are host-only and are
+               deliberately ignored if the Player sends them. */
+            if (msg.type === "guess" && typeof msg.ch === "string") guess(msg.ch.toUpperCase());
+            else if (msg.type === "solve") attemptSolve(String(msg.text || "").trim());
+            else if (msg.type === "name" || msg.type === "hello"){
+              el("name1").value = String(msg.name || "Player").slice(0, 18);
+              renderPlayers(); broadcast();
+            }
+          } finally { net.applyingRemote = false; }
+        }
+        function wireConn(conn, isHost){
+          net.conn = conn;
+          conn.on("data", function(msg){
+            if (isHost) hostHandleAction(msg);
+            else if (msg && msg.type === "state"){
+              /* Never yank the Player off the menu or How To page when a
+                 state update lands — joining already puts them on the
+                 board, and the menu's Enter button brings them back. */
+              applyState(msg.state);
+              /* Guest's "now playing" label follows the host's chosen source */
+              var lbl = String((msg.state && msg.state.dbLabel) || "");
+              playMode = /Custom/i.test(lbl) ? "custom" : /Queen/i.test(lbl) ? "queen" : "king";
+              updateNowPlaying();
+            }
+          });
+          conn.on("close", function(){
+            if (!net.online) return;
+            net.conn = null;
+            setOnlineStatus(isHost
+              ? "The Player's phone disconnected. The room is still open — they can rejoin with the same code and keep playing."
+              : "The host's phone disconnected. Leave the room and join again once they're back.", "err");
+            if (isHost) el("enterRoomBtn").textContent = "Enter the game — host & watch";
+          });
+        }
+        el("createRoomBtn").addEventListener("click", function(){
+          if (typeof Peer === "undefined"){
+            setOnlineStatus("Couldn't load the multiplayer connection library — check your internet connection and reload the page.", "err");
+            return;
+          }
+          teardownPeer();
+          net.role = "host"; net.myIdx = 0; net.code = makeCode();
+          setOnlineStatus("Creating your room…", "");
+          var peer = new Peer(PEER_PREFIX + net.code.toLowerCase(), PEER_CONFIG);
+          net.peer = peer;
+          peer.on("open", function(){
+            net.online = true;
+            el("roomCode").textContent = net.code;
+            roomUI(true);
+            setOnlineStatus("Room " + net.code + " is live — you're the host and watcher. Send that code to the Player first, then tap Enter the game when you're ready. You stay right here until you do, and you can come back to this menu any time without leaving the room. Waiting for the Player to connect…", "live");
+            /* Deal from the database the host picked for the Player, so the
+               Player's first puzzle uses it — but stay on the menu. The host
+               has to see and send the code before going to the board;
+               entering the game is their tap, never automatic. */
+            updateNowPlaying();
+            newRound();
+          });
+          peer.on("connection", function(conn){
+            /* Wire the data handler straight away, not after "open" — the
+               Player's first hello can arrive before open fires here, and
+               a message with no listener yet is simply lost. */
+            wireConn(conn, true);
+            conn.on("open", function(){
+              setOnlineStatus("Player connected — you're hosting and watching live! They do all the playing; you deal new quotes, set the mode, and control the Player's database (King's or Queen's). Tap Enter the game to watch the board.", "live");
+              el("enterRoomBtn").textContent = "Player's in — enter the game";
+              broadcast();
+            });
+          });
+          peer.on("disconnected", function(){
+            /* Signaling dropped while the room waits — reconnect so the
+               code stays joinable instead of silently going dead. */
+            if (net.peer === peer && net.role === "host" && !peer.destroyed){
+              try { peer.reconnect(); } catch (e) {}
+            }
+          });
+          peer.on("error", function(err){
+            if (err && err.type === "unavailable-id"){
+              setOnlineStatus("That room code was taken — tap Create a room again for a fresh one.", "err");
+            } else {
+              setOnlineStatus("Connection problem (" + (err && err.type ? err.type : "unknown") + "). Check your internet and try again.", "err");
+            }
+            if (!net.online) { net.role = ""; net.myIdx = -1; }
+          });
+        });
+        /* Joining is a plain button tap, never a form submit: some in-app
+           browsers and sandboxed frames silently swallow form submissions,
+           which left the Player tapping Join Room with literally nothing
+           happening. Enter in the code box still works via the submit
+           handler below, which just calls the same function. Every path
+           out of here — success, bad code, no such room, unreachable
+           host — says so on screen and on the button itself; a join tap
+           must never be silent again. */
+        var joining = false;
+        function joinRoom(){
+          if (joining || net.online) return;
+          var code = el("joinCode").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+          el("joinCode").value = code;
+          if (code.length !== 5){
+            setOnlineStatus("Room codes are 5 characters — type the host's exact code in the box, then tap Join room.", "err");
+            el("joinCode").focus();
+            return;
+          }
+          if (typeof Peer === "undefined"){
+            setOnlineStatus("Couldn't load the multiplayer connection library — check your internet connection and reload the page.", "err");
+            return;
+          }
+          joining = true;
+          el("joinBtn").disabled = true;
+          el("joinBtn").textContent = "Joining room " + code + "…";
+          el("createRoomBtn").disabled = true;
+          teardownPeer();
+          net.role = "guest"; net.myIdx = 1; net.code = code;
+          setOnlineStatus("Joining room " + code + " — connecting to the host's phone…", "");
+          var peer = new Peer(PEER_PREFIX + "guest-" + makeCode().toLowerCase() + makeCode().toLowerCase(), PEER_CONFIG);
+          net.peer = peer;
+          var joinTimer = null;
+          function joinFailed(message){
+            if (!joining) return;
+            joining = false;
+            if (joinTimer) clearTimeout(joinTimer);
+            teardownPeer();
+            roomUI(false);
+            setOnlineStatus(message, "err");
+          }
+          /* If the phones can't reach each other, PeerJS may never fire
+             open OR error — without this, the Player waits forever on a
+             dead tap. Give it 25 seconds (relay connections can be slow
+             to negotiate), then say so and hand the button back. */
+          joinTimer = setTimeout(function(){
+            joinFailed("Couldn't reach room " + code + " — the host's phone didn't answer. Make sure the host still has the room open with that exact code, both phones are online, then tap Join room again.");
+          }, 25000);
+          peer.on("open", function(){
+            if (!joining) return;
+            var conn = peer.connect(PEER_PREFIX + code.toLowerCase(), { reliable: true });
+            /* Wire data handling before open, same as the host — the
+               host's first board can arrive the instant the channel
+               opens, and it must not land before anyone is listening. */
+            wireConn(conn, false);
+            conn.on("open", function(){
+              if (!joining) return;
+              joining = false;
+              if (joinTimer) clearTimeout(joinTimer);
+              net.online = true;
+              el("roomCode").textContent = code;
+              roomUI(true);
+              setOnlineStatus("You're in room " + code + " — you're the Player! Every letter and solve is yours; the host is watching the same board live and chose the database this puzzle came from.", "live");
+              sendAction({ type: "hello", name: el("name1").value });
+              showView("game");
+              renderAll();
+              /* If the host's first board didn't make it, ask again —
+                 the host answers every hello with the full board. */
+              setTimeout(function(){
+                if (net.online && net.role === "guest" && !state.quote){
+                  sendAction({ type: "hello", name: el("name1").value });
+                }
+              }, 1500);
+            });
+            conn.on("error", function(){
+              joinFailed("The connection to room " + code + " failed. Check both phones are online and the host still has the room open, then tap Join room again.");
+            });
+            conn.on("iceStateChanged", function(iceState){
+              if (iceState === "failed"){
+                joinFailed("Couldn't connect to room " + code + " — the two phones couldn't reach each other. Try again, or put both phones on the same Wi-Fi for the join.");
+              }
+            });
+          });
+          peer.on("error", function(err){
+            if (net.online) return;
+            if (err && err.type === "peer-unavailable"){
+              joinFailed("No room found with code " + code + ". Make sure the host has created the room, the code is exact, and then tap Join room again.");
+            } else {
+              joinFailed("Connection problem (" + (err && err.type ? err.type : "unknown") + ") joining room " + code + ". Check your internet and tap Join room again.");
+            }
+          });
+          peer.on("disconnected", function(){
+            if (joining){
+              joinFailed("Lost the connection service while joining room " + code + ". Check your internet and tap Join room again.");
+            } else if (net.peer === peer && net.online && !peer.destroyed){
+              try { peer.reconnect(); } catch (e) {}
+            }
+          });
+        }
+        el("joinBtn").addEventListener("click", joinRoom);
+        el("joinForm").addEventListener("submit", function(ev){
+          ev.preventDefault();
+          joinRoom();
+        });
+        el("leaveBtn").addEventListener("click", function(){ leaveRoom(false); });
+        /* The one way into the board from the menu while in a room — host
+           after sending the code, or either phone after Return to Menu.
+           It never redeals: the puzzle in progress is the one you return to. */
+        el("enterRoomBtn").addEventListener("click", function(){
+          if (!net.online) return;
+          showView("game");
+          if (state.quote) renderAll(); else newRound();
+        });
+        el("copyCodeBtn").addEventListener("click", function(){
+          var code = net.code, btn = el("copyCodeBtn");
+          function done(){ btn.textContent = "Copied!"; setTimeout(function(){ btn.textContent = "Copy code"; }, 1600); }
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, done);
+          else done();
+        });
+
+        document.addEventListener("keydown", function(ev){
+          if (ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA")) return;
+          var ch = (ev.key || "").toUpperCase();
+          if (/^[A-Z]$/.test(ch)) guess(ch);
+        });
+
+        buildKeyboard();
+        renderAll();
+        showView("menu");
+        setBanner("Open Single Player to pick King's quotes, Queen's quotes, Any — Mixed, or a custom quote to start.", "");
+        refreshOppStatus();
+        updateMenuCounts();
+        loadBundledQuotes().then(function(loaded){
+          return loadQueenBundledQuotes().then(function(){ return loaded; });
+        }).then(function(loaded){
+          updateMenuCounts();
+          if (loaded){
+            setDbStatus("King's list ready: " + QUOTES.length + " quote" + (QUOTES.length === 1 ? "" : "s") + " from king-quotes.json. Load a different king-quotes.json in Single Player to play with that list instead. Queen's slot (queen-quotes.json) stays separate.", "live");
+            refreshOppStatus();
+            /* Menu-first: no puzzle is dealt until the player picks King, Queen, or Custom on the menu. */
+            if (state.quote) renderAll();
+          } else {
+            setDbStatus("king-quotes.json couldn't be loaded. Load king-quotes.json into the King's slot in Single Player to play the King's quotes.", "err");
+            updateMenuCounts();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
