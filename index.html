@@ -220,6 +220,7 @@
         font:600 13px "Barlow",sans-serif; padding:7px 12px; cursor:pointer; min-height:2.25rem;
       }
       .room-code-box button:hover{ border-color:var(--neon); }
+      .room-chip{ border:1px dashed var(--purple); color:var(--purple-bright); border-radius:999px; padding:5px 12px; font:700 13px "Barlow",sans-serif; letter-spacing:.18em; text-transform:uppercase; white-space:nowrap; }
       .online-hint{ margin:11px 0 0; font-size:13px; color:#5d5b6a; line-height:1.55; }
       .pcard input:disabled{ opacity:.55; border-bottom-color:transparent; }
 
@@ -418,6 +419,7 @@
             <span class="rc" id="roomCode">-----</span>
             <button type="button" id="copyCodeBtn">Copy code</button>
           </div>
+          <button class="btn neon" type="button" id="enterRoomBtn" hidden>Enter the game — host &amp; watch</button>
           <input id="joinCode" type="text" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code to join" />
           <button class="btn" type="button" id="leaveBtn" hidden>Leave room</button>
         </form>
@@ -510,6 +512,7 @@
       <div class="game-topbar">
         <button class="back-btn" type="button" id="returnToMenuBtn">← Return to Menu</button>
         <span class="now-playing" id="nowPlaying">Now playing · <b>King's quotes</b></span>
+        <span class="room-chip" id="gameRoomCode" hidden></span>
         <span class="spacer"></span>
         <div class="game-modebox">
           <span class="lbl" id="modeNote">Regular — every letter in play</span>
@@ -758,8 +761,9 @@
           <h2>Two phones: <span class="purp">host &amp; player</span></h2>
           <ol>
             <li>On the host's phone, open the menu and tap <b>Create a room — I'll host &amp; watch</b>. Pick which database the Player plays from with the picker under the room buttons on the main page (King's built-in list, King's, or Queen's). Load King / Queen files first from the Single Player screen if you want to host from a loaded file.</li>
-            <li>The host gets a <b>5-letter room code</b> — read it out to the Player.</li>
+            <li>The host stays on the menu with a <b>5-letter room code</b> on screen — send or read it to the Player first, then tap <b>Enter the game — host &amp; watch</b> when ready. The code also shows at the top of the game screen.</li>
             <li>On the Player's phone, open this same page, type the code in the menu, and tap <b>Join room — I'll play</b>.</li>
+            <li><b>Return to Menu</b> doesn't leave the room — the code and an <b>Enter the game</b> button wait on the menu to take you straight back to the board. Only <b>Leave room</b> ends it.</li>
             <li>From then on the board, Mov, lost limbs, and saves sync live to both phones — but the keyboard and solve box only work on the Player's phone.</li>
             <li>The host deals each new quote with <b>New quote</b>, sets the mode, and can reset the scores. The Player just plays.</li>
           </ol>
@@ -1777,7 +1781,18 @@
           el("joinBtn").hidden = inRoom;
           el("joinCode").hidden = inRoom;
           el("leaveBtn").hidden = !inRoom;
-          el("roomCodeBox").hidden = !(inRoom && net.role === "host");
+          /* The code stays on the menu for both phones, with the way back
+             into the game right beside it — Return to Menu never strands
+             anyone outside their own room. */
+          el("roomCodeBox").hidden = !inRoom;
+          var enterBtn = el("enterRoomBtn");
+          enterBtn.hidden = !inRoom;
+          enterBtn.textContent = net.role === "host"
+            ? "Enter the game — host & watch"
+            : "Back to the game — you're the Player";
+          var chip = el("gameRoomCode");
+          chip.hidden = !(inRoom && net.code);
+          chip.textContent = inRoom && net.code ? "Room " + net.code : "";
           el("name0").disabled = inRoom && net.myIdx !== 0;
           el("name1").disabled = inRoom && net.myIdx !== 1;
         }
@@ -1815,7 +1830,9 @@
           conn.on("data", function(msg){
             if (isHost) hostHandleAction(msg);
             else if (msg && msg.type === "state"){
-              if (currentView !== "game" && currentView !== "howto") showView("game");
+              /* Never yank the Player off the menu or How To page when a
+                 state update lands — joining already puts them on the
+                 board, and the menu's Enter button brings them back. */
               applyState(msg.state);
               /* Guest's "now playing" label follows the host's chosen source */
               var lbl = String((msg.state && msg.state.dbLabel) || "");
@@ -1829,6 +1846,7 @@
             setOnlineStatus(isHost
               ? "The Player's phone disconnected. The room is still open — they can rejoin with the same code and keep playing."
               : "The host's phone disconnected. Leave the room and join again once they're back.", "err");
+            if (isHost) el("enterRoomBtn").textContent = "Enter the game — host & watch";
           });
         }
         el("createRoomBtn").addEventListener("click", function(){
@@ -1845,16 +1863,19 @@
             net.online = true;
             el("roomCode").textContent = net.code;
             roomUI(true);
-            setOnlineStatus("Room " + net.code + " is live — you're the host and watcher. The Player's database is the one you picked on the menu (King's or Queen's) — read the code to the Player and they'll do all the playing. Waiting for them to connect…", "live");
-            /* Deal from the database the host picked for the Player, so the Player's first puzzle uses it */
+            setOnlineStatus("Room " + net.code + " is live — you're the host and watcher. Send that code to the Player first, then tap Enter the game when you're ready. You stay right here until you do, and you can come back to this menu any time without leaving the room. Waiting for the Player to connect…", "live");
+            /* Deal from the database the host picked for the Player, so the
+               Player's first puzzle uses it — but stay on the menu. The host
+               has to see and send the code before going to the board;
+               entering the game is their tap, never automatic. */
             updateNowPlaying();
-            showView("game");
             newRound();
           });
           peer.on("connection", function(conn){
             conn.on("open", function(){
               wireConn(conn, true);
-              setOnlineStatus("Player connected — you're hosting and watching live! They do all the playing; you deal new quotes, set the mode, and control the Player's database (King's or Queen's).", "live");
+              setOnlineStatus("Player connected — you're hosting and watching live! They do all the playing; you deal new quotes, set the mode, and control the Player's database (King's or Queen's). Tap Enter the game to watch the board.", "live");
+              el("enterRoomBtn").textContent = "Player's in — enter the game";
               broadcast();
             });
           });
@@ -1885,6 +1906,7 @@
             conn.on("open", function(){
               net.online = true;
               wireConn(conn, false);
+              el("roomCode").textContent = code;
               roomUI(true);
               setOnlineStatus("You're in room " + code + " — you're the Player! Every letter and solve is yours; the host is watching the same board live and chose the database this puzzle came from.", "live");
               sendAction({ type: "hello", name: el("name1").value });
@@ -1902,6 +1924,14 @@
           });
         });
         el("leaveBtn").addEventListener("click", function(){ leaveRoom(false); });
+        /* The one way into the board from the menu while in a room — host
+           after sending the code, or either phone after Return to Menu.
+           It never redeals: the puzzle in progress is the one you return to. */
+        el("enterRoomBtn").addEventListener("click", function(){
+          if (!net.online) return;
+          showView("game");
+          if (state.quote) renderAll(); else newRound();
+        });
         el("copyCodeBtn").addEventListener("click", function(){
           var code = net.code, btn = el("copyCodeBtn");
           function done(){ btn.textContent = "Copied!"; setTimeout(function(){ btn.textContent = "Copy code"; }, 1600); }
