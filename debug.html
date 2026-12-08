@@ -201,6 +201,34 @@
       .online-status{ margin:0; color:var(--muted); font-size:14.5px; line-height:1.5; max-width:640px; }
       .online-status.live{ color:#7fd6a2; }
       .online-status.err{ color:var(--red-bright); }
+      /* Live heartbeat: proves which phone is awake and which side went
+         quiet, instead of leaving both players guessing at a dead tap. */
+      .heartbeat{
+        display:flex; align-items:center; gap:9px; margin:11px 0 0;
+        border:1px solid var(--line); border-radius:10px; padding:9px 12px;
+        background:rgba(57,255,20,.05); color:var(--ink);
+        font-size:14px; font-weight:600; line-height:1.45;
+      }
+      .heartbeat[hidden]{ display:none; }
+      .heartbeat.quiet{ border-color:#7a5a12; background:rgba(255,183,71,.07); }
+      .heartbeat.offline{ border-color:#6e2327; background:rgba(193,39,45,.09); }
+      .hb-dot{
+        flex:0 0 11px; width:11px; height:11px; border-radius:50%;
+        background:var(--neon); box-shadow:0 0 10px rgba(57,255,20,.8);
+        animation:hbPulse 1.6s ease-in-out infinite;
+      }
+      .heartbeat.quiet .hb-dot, .heartbeat-chip.quiet .hb-dot{ background:#ffb347; box-shadow:0 0 10px rgba(255,183,71,.75); }
+      .heartbeat.offline .hb-dot, .heartbeat-chip.offline .hb-dot{ background:var(--red-bright); box-shadow:0 0 10px rgba(224,68,68,.75); animation:none; }
+      @keyframes hbPulse{ 0%,100%{ transform:scale(1); opacity:1; } 50%{ transform:scale(1.35); opacity:.65; } }
+      .heartbeat-chip{
+        display:inline-flex; align-items:center; gap:7px; border:1px solid var(--neon-dim);
+        color:#7fd6a2; border-radius:999px; padding:5px 12px;
+        font:700 12.5px "Barlow",sans-serif; letter-spacing:.04em; white-space:normal;
+      }
+      .heartbeat-chip[hidden]{ display:none; }
+      .heartbeat-chip.quiet{ border-color:#7a5a12; color:#ffb347; }
+      .heartbeat-chip.offline{ border-color:#6e2327; color:var(--red-bright); }
+      .heartbeat-chip .hb-dot{ flex-basis:9px; width:9px; height:9px; }
       .online-actions{ display:flex; flex-wrap:wrap; gap:10px; align-items:stretch; margin:13px 0 0; }
       .online-actions input{
         flex:1 1 200px; min-width:0; background:var(--bg2); border:1px solid var(--line); border-radius:10px;
@@ -387,6 +415,7 @@
       @media (prefers-reduced-motion: reduce){
         .tile.revealed{ animation:none; }
         .key{ transition:none; }
+        .hb-dot{ animation:none; }
       }
     </style>
   </head>
@@ -411,6 +440,7 @@
       <section class="online-panel" aria-label="Online two-phone play">
         <h2>Two phones — <span class="neon">Host &amp; Player</span></h2>
         <p class="online-status" id="onlineStatus">Solo on this device for now. Create a room to host and watch, or join a room to play. Full steps are on the How To page.</p>
+        <div class="heartbeat" id="heartbeatBar" hidden><span class="hb-dot" aria-hidden="true"></span><span id="heartbeatText"></span></div>
         <form class="online-actions" id="joinForm">
           <button class="btn neon" type="button" id="createRoomBtn">Create a room — I'll host &amp; watch</button>
           <input id="joinCode" type="text" maxlength="8" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code to join" />
@@ -513,6 +543,7 @@
         <button class="back-btn" type="button" id="returnToMenuBtn">← Return to Menu</button>
         <span class="now-playing" id="nowPlaying">Now playing · <b>King's quotes</b></span>
         <span class="room-chip" id="gameRoomCode" hidden></span>
+        <span class="heartbeat-chip" id="heartbeatChip" hidden><span class="hb-dot" aria-hidden="true"></span><span id="heartbeatChipText"></span></span>
         <span class="spacer"></span>
         <div class="game-modebox">
           <span class="lbl" id="modeNote">Regular — every letter in play</span>
@@ -768,6 +799,21 @@
             <li>The host deals each new quote with <b>New quote</b>, sets the mode, and can reset the scores. The Player just plays.</li>
           </ol>
           <p>Only the one puzzle being played is ever sent to the Player's phone — <b>never the host's whole list</b> — so the Player can't peek at what's coming. If a phone disconnects, the game says so on screen; the Player can leave and rejoin with the same code while the host's room is still open.</p>
+
+          <h2>Heartbeat, auto-retry &amp; <span class="purp">which side went quiet</span></h2>
+          <p>Two-phone play now shows a <b>live heartbeat</b> on the menu and at the top of the game screen, so nobody has to guess whether a phone is still there:</p>
+          <ul>
+            <li><b>“Host is waiting — room CODE live”</b> (pulsing green dot, with how long the room has been live) means the host's phone is awake, online, and the room really is open. That's the moment for the Player to tap Join. Keep the host phone awake and on this page — if it sleeps or the tab closes, the heartbeat stops and the room goes quiet.</li>
+            <li>Once connected, both phones ping each other every few seconds: <b>“Host live / Player live — heartbeat Xs ago.”</b> If that climbs past a few seconds, the other phone has gone quiet — asleep, offline, or closed — and the game says which one and how long ago it was last heard from.</li>
+            <li><b>Join retries itself.</b> One tap on <b>Join room</b> tries up to <b>3 times</b> automatically, saying which attempt it's on. You don't need to keep tapping — the button becomes <b>Cancel</b> if you want to stop. If the Player's phone is offline, Join waits and retries by itself the moment the phone is back online.</li>
+          </ul>
+          <p>If joining still fails, the error names the quiet side and when to tap Join again:</p>
+          <ul>
+            <li><b>HOST SIDE QUIET</b> — no room with that code is open: the host hasn't created it yet, the code is wrong or old, or the host phone closed or slept. Tap Join again only after the host creates a fresh room and their heartbeat says the room is live.</li>
+            <li><b>THIS PHONE IS OFFLINE</b> — the Player's phone has no connection. Join will retry automatically when it's back; no tap needed.</li>
+            <li><b>THIS PHONE / CONNECTION SERVICE QUIET</b> — the Player's phone couldn't reach the connection service to even ask for the room. Check this phone's internet, then tap Join again. The host may be fine.</li>
+            <li><b>PHONES COULDN'T REACH EACH OTHER</b> — both phones got online, but the direct phone-to-phone path failed (network or firewall). Put both phones on the same Wi-Fi, keep both awake, then tap Join again.</li>
+          </ul>
 
           <h2>Developer console <span class="purp">(Eruda — debug build)</span></h2>
           <p>This is the <b>debug branch</b> of Hangmov: the <b>Eruda</b> developer console is built into the page so we can look inside the belly of the beast while hunting bugs. Tap the floating <b>Eruda button</b> on screen to open it.</p>
@@ -1074,6 +1120,108 @@
           applyingRemote: false, lastBanner: null
         };
 
+        /* ---------- Live heartbeat ----------
+           Host waiting: a 1-second tick re-checks this phone (online?
+           signaling still up?) and re-renders "Host is waiting — room
+           CODE live for M:SS • checked just now", so a frozen or slept
+           host phone is visible as a stopped clock, not a mystery.
+           Connected: both phones ping every 3s and answer with a pong;
+           "heartbeat Xs ago" is measured from the last ping/pong/board
+           actually received, and past 9s the other side is named quiet.
+           Nothing here is faked — every claim comes from navigator.onLine,
+           the PeerJS signaling state, or a message that really arrived. */
+        var heartbeatTimer = null, pingTimer = null;
+        var hostLiveSince = 0, lastHostSeen = 0, lastPlayerSeen = 0;
+        var lastReconnectTry = 0, hostQuietWarned = false, playerQuietWarned = false;
+        function fmtAgo(ts){
+          var s = Math.max(0, Math.round((Date.now() - ts) / 1000));
+          return s < 2 ? "just now" : s + "s ago";
+        }
+        function fmtElapsed(ms){
+          var s = Math.max(0, Math.floor(ms / 1000));
+          var m = Math.floor(s / 60);
+          return m + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
+        }
+        function setHeartbeat(text, kind){
+          var bar = el("heartbeatBar"), chip = el("heartbeatChip");
+          bar.hidden = false; chip.hidden = false;
+          bar.className = "heartbeat" + (kind ? " " + kind : "");
+          chip.className = "heartbeat-chip" + (kind ? " " + kind : "");
+          el("heartbeatText").textContent = text;
+          el("heartbeatChipText").textContent = text;
+        }
+        function hideHeartbeat(){
+          el("heartbeatBar").hidden = true;
+          el("heartbeatChip").hidden = true;
+        }
+        function heartbeatTick(){
+          if (typeof joinState !== "undefined" && joinState) return; /* join UI owns the bar */
+          if (!net.online || !net.role){ hideHeartbeat(); return; }
+          if (!navigator.onLine){
+            setHeartbeat(net.role === "host"
+              ? "Host phone offline — room " + net.code + " can't be joined until this phone is back online. Keep this page open."
+              : "This phone is offline — the host's heartbeat can't reach you until you're back online.", "offline");
+            return;
+          }
+          if (net.role === "host"){
+            if (!net.peer || net.peer.destroyed || net.peer.disconnected){
+              if (net.peer && !net.peer.destroyed && Date.now() - lastReconnectTry > 5000){
+                lastReconnectTry = Date.now();
+                try { net.peer.reconnect(); } catch (e) {}
+              }
+              setHeartbeat("Host went quiet — reconnecting room " + net.code + "… Player: wait a few seconds, don't tap Join yet.", "quiet");
+              return;
+            }
+            if (net.conn && net.conn.open){
+              var pAgo = Date.now() - lastPlayerSeen;
+              if (lastPlayerSeen && pAgo > 9000){
+                setHeartbeat("Player went quiet — last heartbeat " + fmtAgo(lastPlayerSeen) + ". Room " + net.code + " is still open; they can rejoin with the same code.", "quiet");
+                if (!playerQuietWarned){
+                  playerQuietWarned = true;
+                  setOnlineStatus("The Player's phone went quiet — last heartbeat " + fmtAgo(lastPlayerSeen) + ". Your room " + net.code + " is still open and live; they can rejoin with the same code.", "err");
+                }
+              } else {
+                playerQuietWarned = false;
+                setHeartbeat("Player live — heartbeat " + fmtAgo(lastPlayerSeen || Date.now()) + " • room " + net.code, "");
+              }
+            } else {
+              setHeartbeat("Host is waiting — room " + net.code + " live for " + fmtElapsed(Date.now() - (hostLiveSince || Date.now())) + " • checked just now", "");
+            }
+          } else {
+            if (!net.conn || !net.conn.open){
+              setHeartbeat("Host disconnected — last heartbeat " + (lastHostSeen ? fmtAgo(lastHostSeen) : "never") + ". Leave the room and join again once the host's room is live.", "quiet");
+              return;
+            }
+            var hAgo = Date.now() - lastHostSeen;
+            if (lastHostSeen && hAgo > 9000){
+              setHeartbeat("Host went quiet — last heartbeat " + fmtAgo(lastHostSeen) + ". Keep this page open; if it doesn't come back, leave and rejoin once the host's room is live again.", "quiet");
+              if (!hostQuietWarned){
+                hostQuietWarned = true;
+                setOnlineStatus("The host's phone went quiet — last heartbeat " + fmtAgo(lastHostSeen) + ". Their phone may have slept, gone offline, switched apps, or closed the game.", "err");
+                setBanner("The <b>host</b> went quiet — last heartbeat " + fmtAgo(lastHostSeen) + ". Your guesses may not reach the game until they're back.", "bad");
+              }
+            } else {
+              hostQuietWarned = false;
+              setHeartbeat("Host live — heartbeat " + fmtAgo(lastHostSeen || Date.now()) + " • room " + net.code, "");
+            }
+          }
+        }
+        function startHeartbeat(){
+          stopHeartbeat();
+          heartbeatTick();
+          heartbeatTimer = setInterval(heartbeatTick, 1000);
+          pingTimer = setInterval(function(){
+            if (net.online && net.conn && net.conn.open){
+              try { net.conn.send({ type: "ping", t: Date.now() }); } catch (e) {}
+            }
+          }, 3000);
+        }
+        function stopHeartbeat(){
+          if (heartbeatTimer) clearInterval(heartbeatTimer);
+          if (pingTimer) clearInterval(pingTimer);
+          heartbeatTimer = null; pingTimer = null;
+        }
+
         function snapshot(){
           return {
             quote: state.quote, lastQuoteIdx: state.lastQuoteIdx,
@@ -1097,8 +1245,9 @@
           return false;
         }
         function guestConnLost(){
-          setOnlineStatus("The connection to the host dropped — your taps can't reach the game right now. Leave the room and rejoin with the same code once the host is back.", "err");
+          setOnlineStatus("The connection to the host dropped — your taps can't reach the game right now. Leave the room and rejoin with the same code once the host's heartbeat says their room is live again.", "err");
           setBanner("Connection to the <b>host</b> dropped — that guess didn't reach the game. Leave the room and rejoin to keep playing.", "bad");
+          heartbeatTick();
         }
         function applyState(s){
           if (!s) return;
@@ -1839,10 +1988,14 @@
           el("name1").disabled = inRoom && net.myIdx !== 1;
         }
         function teardownPeer(){
+          stopHeartbeat();
           try { if (net.conn) net.conn.close(); } catch (e) {}
           try { if (net.peer) net.peer.destroy(); } catch (e) {}
           net.peer = null; net.conn = null;
           net.online = false; net.role = ""; net.myIdx = -1; net.code = "";
+          hostLiveSince = 0; lastHostSeen = 0; lastPlayerSeen = 0;
+          hostQuietWarned = false; playerQuietWarned = false;
+          hideHeartbeat();
         }
         function leaveRoom(silent){
           var wasHost = net.role === "host";
@@ -1870,8 +2023,18 @@
         function wireConn(conn, isHost){
           net.conn = conn;
           conn.on("data", function(msg){
+            if (!msg || typeof msg !== "object") return;
+            /* Heartbeat first: any real message proves the other phone
+               is awake; ping gets an immediate pong back. */
+            if (isHost) lastPlayerSeen = Date.now(); else lastHostSeen = Date.now();
+            if (msg.type === "ping"){
+              try { conn.send({ type: "pong", t: msg.t }); } catch (e) {}
+              heartbeatTick();
+              return;
+            }
+            if (msg.type === "pong"){ heartbeatTick(); return; }
             if (isHost) hostHandleAction(msg);
-            else if (msg && msg.type === "state"){
+            else if (msg.type === "state"){
               /* Never yank the Player off the menu or How To page when a
                  state update lands — joining already puts them on the
                  board, and the menu's Enter button brings them back. */
@@ -1883,29 +2046,49 @@
             }
           });
           conn.on("close", function(){
-            if (!net.online) return;
+            if (!net.online || net.conn !== conn) return;
             net.conn = null;
             setOnlineStatus(isHost
-              ? "The Player's phone disconnected. The room is still open — they can rejoin with the same code and keep playing."
-              : "The host's phone disconnected. Leave the room and join again once they're back.", "err");
+              ? "The Player's phone disconnected. Your room is still open and your heartbeat is still live — they can rejoin with the same code and keep playing."
+              : "The host's phone disconnected — last heartbeat " + (lastHostSeen ? fmtAgo(lastHostSeen) : "never") + ". Leave the room and tap Join again once the host's heartbeat says their room is live.", "err");
             if (isHost) el("enterRoomBtn").textContent = "Enter the game — host & watch";
+            heartbeatTick();
           });
         }
         el("createRoomBtn").addEventListener("click", function(){
+          if (!navigator.onLine){
+            setOnlineStatus("THIS PHONE IS OFFLINE — the host phone has no connection, so no room can open yet. Reconnect Wi-Fi or mobile data, then tap Create a room again.", "err");
+            setHeartbeat("Host phone offline — no room is open. Reconnect, then create the room.", "offline");
+            return;
+          }
           if (typeof Peer === "undefined"){
-            setOnlineStatus("Couldn't load the multiplayer connection library — check your internet connection and reload the page.", "err");
+            setOnlineStatus("THIS PHONE couldn't load the multiplayer connection library — it's likely offline or the connection is blocked. Reconnect and reload the page, then tap Create a room again.", "err");
+            setHeartbeat("Host side quiet — connection library didn't load on this phone.", "quiet");
             return;
           }
           teardownPeer();
           net.role = "host"; net.myIdx = 0; net.code = makeCode();
-          setOnlineStatus("Creating your room…", "");
-          var peer = new Peer(PEER_PREFIX + net.code.toLowerCase(), PEER_CONFIG);
+          var code = net.code, openedOnce = false;
+          setOnlineStatus("Creating room " + code + "…", "");
+          setHeartbeat("Opening room " + code + " — waiting for the connection service to confirm it's live…", "quiet");
+          var peer = new Peer(PEER_PREFIX + code.toLowerCase(), PEER_CONFIG);
           net.peer = peer;
           peer.on("open", function(){
+            if (net.peer !== peer) return;
+            if (openedOnce){
+              /* Signaling reconnected after a drop — the room is live
+                 again, but never redeal the puzzle over it. */
+              setOnlineStatus("Host heartbeat back — room " + code + " is live again. The Player can tap Join now.", "live");
+              heartbeatTick();
+              return;
+            }
+            openedOnce = true;
             net.online = true;
-            el("roomCode").textContent = net.code;
+            hostLiveSince = Date.now();
+            el("roomCode").textContent = code;
             roomUI(true);
-            setOnlineStatus("Room " + net.code + " is live — you're the host and watcher. Send that code to the Player first, then tap Enter the game when you're ready. You stay right here until you do, and you can come back to this menu any time without leaving the room. Waiting for the Player to connect…", "live");
+            startHeartbeat();
+            setOnlineStatus("Room " + code + " is live — you're the host and watcher. Send that code to the Player first, then tap Enter the game when you're ready. Keep this phone awake and on this page: the heartbeat below is how the Player knows the room is really open. Waiting for the Player to connect…", "live");
             /* Deal from the database the host picked for the Player, so the
                Player's first puzzle uses it — but stay on the menu. The host
                has to see and send the code before going to the board;
@@ -1919,88 +2102,217 @@
                a message with no listener yet is simply lost. */
             wireConn(conn, true);
             conn.on("open", function(){
+              lastPlayerSeen = Date.now(); playerQuietWarned = false;
               setOnlineStatus("Player connected — you're hosting and watching live! They do all the playing; you deal new quotes, set the mode, and control the Player's database (King's or Queen's). Tap Enter the game to watch the board.", "live");
               el("enterRoomBtn").textContent = "Player's in — enter the game";
+              try { conn.send({ type: "ping", t: Date.now() }); } catch (e) {}
               broadcast();
+              heartbeatTick();
             });
           });
           peer.on("disconnected", function(){
             /* Signaling dropped while the room waits — reconnect so the
-               code stays joinable instead of silently going dead. */
+               code stays joinable instead of silently going dead, and
+               say so on the heartbeat instead of looking live. */
             if (net.peer === peer && net.role === "host" && !peer.destroyed){
+              lastReconnectTry = Date.now();
               try { peer.reconnect(); } catch (e) {}
+              heartbeatTick();
             }
           });
           peer.on("error", function(err){
-            if (err && err.type === "unavailable-id"){
-              setOnlineStatus("That room code was taken — tap Create a room again for a fresh one.", "err");
+            if (net.peer !== peer) return;
+            var type = err && err.type ? err.type : "unknown";
+            if (!net.online){
+              teardownPeer();
+              roomUI(false);
+              if (type === "unavailable-id"){
+                setOnlineStatus("That room code was taken — tap Create a room again for a fresh one.", "err");
+                setHeartbeat("Host side quiet — that code was taken, no room opened. Create a fresh room.", "quiet");
+              } else if (!navigator.onLine){
+                setOnlineStatus("THIS PHONE IS OFFLINE — room " + code + " never opened. Reconnect, then tap Create a room again.", "err");
+                setHeartbeat("Host phone offline — no room is open.", "offline");
+              } else {
+                setOnlineStatus("THIS PHONE / CONNECTION SERVICE QUIET (" + type + ") — room " + code + " never opened. Check this phone's internet, then tap Create a room again.", "err");
+                setHeartbeat("Host side quiet — room " + code + " never opened (" + type + ").", "quiet");
+              }
             } else {
-              setOnlineStatus("Connection problem (" + (err && err.type ? err.type : "unknown") + "). Check your internet and try again.", "err");
+              heartbeatTick();
             }
-            if (!net.online) { net.role = ""; net.myIdx = -1; }
           });
         });
         /* Joining is a plain button tap, never a form submit: some in-app
            browsers and sandboxed frames silently swallow form submissions,
            which left the Player tapping Join Room with literally nothing
            happening. Enter in the code box still works via the submit
-           handler below, which just calls the same function. Every path
-           out of here — success, bad code, no such room, unreachable
-           host — says so on screen and on the button itself; a join tap
-           must never be silent again. */
-        var joining = false;
-        function joinRoom(){
-          if (joining || net.online) return;
-          var code = el("joinCode").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-          el("joinCode").value = code;
-          if (code.length !== 5){
-            setOnlineStatus("Room codes are 5 characters — type the host's exact code in the box, then tap Join room.", "err");
-            el("joinCode").focus();
-            return;
-          }
-          if (typeof Peer === "undefined"){
-            setOnlineStatus("Couldn't load the multiplayer connection library — check your internet connection and reload the page.", "err");
-            return;
-          }
-          joining = true;
-          el("joinBtn").disabled = true;
-          el("joinBtn").textContent = "Joining room " + code + "…";
+           handler below, which just calls the same function.
+
+           One tap now auto-retries up to 3 attempts and always names
+           which side went quiet, from evidence gathered on the way:
+             peer-unavailable      -> HOST SIDE QUIET (no such room open)
+             navigator offline     -> THIS PHONE IS OFFLINE (waits, then
+                                      retries itself when back online)
+             signaling never opens -> THIS PHONE / CONNECTION SERVICE
+             ICE fails / no answer -> PHONES COULDN'T REACH EACH OTHER
+           The button becomes Cancel while joining, so the Player is
+           never trapped in a retry loop — and never has to guess
+           whether to tap again: the status says when. */
+        var joinState = null; /* {code, attempt, max, stage, sawIce, waitingOnline, token, timer, retryTimer, countdownTimer} */
+        function joinUiBusy(){
+          var btn = el("joinBtn");
+          btn.hidden = false; btn.disabled = false;
+          btn.textContent = joinState && joinState.waitingOnline
+            ? "Waiting for connection — tap to cancel"
+            : "Joining… tap to cancel (attempt " + (joinState ? Math.max(1, joinState.attempt) : 1) + " of 3)";
           el("createRoomBtn").disabled = true;
+        }
+        function clearJoinTimers(){
+          if (!joinState) return;
+          if (joinState.timer) clearTimeout(joinState.timer);
+          if (joinState.retryTimer) clearTimeout(joinState.retryTimer);
+          if (joinState.countdownTimer) clearInterval(joinState.countdownTimer);
+          joinState.timer = joinState.retryTimer = joinState.countdownTimer = null;
+        }
+        function endJoin(){
+          clearJoinTimers();
+          joinState = null;
+        }
+        function cancelJoin(){
+          if (!joinState) return;
+          var code = joinState.code;
+          endJoin();
           teardownPeer();
+          roomUI(false);
+          setOnlineStatus("Join cancelled. Tap Join room again when the host's heartbeat says room " + code + " is live.", "");
+        }
+        function joinFailureText(kind, stage, code, errType){
+          /* Returns {retryable, retryNote, finalText, heartbeat, hbKind} */
+          if (kind === "peer-unavailable"){
+            return { retryable: true,
+              retryNote: "host side quiet — no room " + code + " is answering yet (host may still be opening it)",
+              finalText: "HOST SIDE QUIET — No room " + code + " is open right now. We tried 3 times. That means the host hasn't created the room yet, the code is wrong or old, or the host phone closed or went to sleep. Tap Join again only after the host creates a fresh room, stays on that screen, and their heartbeat says “Host is waiting — room live.”",
+              heartbeat: "Host side quiet — no room " + code + " is open. Host: create the room and keep the phone awake.", hbKind: "quiet" };
+          }
+          if (kind === "service"){
+            return { retryable: true,
+              retryNote: "this phone couldn't reach the connection service to ask for room " + code,
+              finalText: "THIS PHONE / CONNECTION SERVICE QUIET — This phone couldn't reach the connection service to ask for room " + code + " after 3 tries" + (errType ? " (" + errType + ")" : "") + ". The host may be fine. Check this phone's internet (open any web page to test), then tap Join room again.",
+              heartbeat: "This phone / connection service quiet — room " + code + " was never asked for. Check this phone's internet.", hbKind: "quiet" };
+          }
+          if (kind === "ice-failed" || kind === "conn-error"){
+            return { retryable: true,
+              retryNote: "the two phones couldn't complete the phone-to-phone connection to room " + code,
+              finalText: "PHONES COULDN'T REACH EACH OTHER — This phone got online and tried room " + code + " 3 times, but the phone-to-phone path failed (network, NAT, or firewall). The host room may be open. Put both phones on the same Wi-Fi (or toggle Wi-Fi/mobile data), keep both awake, then tap Join room again.",
+              heartbeat: "Phones couldn't reach each other — room " + code + " didn't complete. Try the same Wi-Fi on both phones.", hbKind: "quiet" };
+          }
+          if (kind === "timeout" && stage === "signaling"){
+            return { retryable: true,
+              retryNote: "this phone got no answer from the connection service",
+              finalText: "THIS PHONE / CONNECTION SERVICE QUIET — This phone got no answer from the connection service after 3 tries, so room " + code + " was never asked for. The host may be fine. Check this phone's internet, then tap Join room again.",
+              heartbeat: "This phone / connection service quiet — no answer when asking for room " + code + ".", hbKind: "quiet" };
+          }
+          if (kind === "timeout"){
+            return { retryable: true,
+              retryNote: "room " + code + " didn't answer — the host phone may have slept, or the phones can't reach each other",
+              finalText: "HOST DIDN'T ANSWER — This phone reached the connection service and asked for room " + code + " 3 times, but the host phone never completed the connection. The host may have gone to sleep, closed the game, or the two networks can't reach each other. Tap Join again once the host is awake with their heartbeat showing “Host is waiting — room live” — same Wi-Fi on both phones helps.",
+              heartbeat: "Host didn't answer room " + code + " — host phone may be asleep, or the networks can't reach each other.", hbKind: "quiet" };
+          }
+          if (kind === "browser"){
+            return { retryable: false, retryNote: "",
+              finalText: "THIS PHONE can't do two-phone play in this browser" + (errType ? " (" + errType + ")" : "") + ". Open Hangmov in an up-to-date Chrome or Safari, then tap Join room again.",
+              heartbeat: "This phone's browser can't connect — try up-to-date Chrome or Safari.", hbKind: "offline" };
+          }
+          return { retryable: true,
+            retryNote: "connection problem" + (errType ? " (" + errType + ")" : "") + " joining room " + code,
+            finalText: "CONNECTION PROBLEM" + (errType ? " (" + errType + ")" : "") + " joining room " + code + " after 3 tries. Check both phones are online and the host's heartbeat says the room is live, then tap Join room again.",
+            heartbeat: "Connection problem joining room " + code + " — check both phones, then tap Join again.", hbKind: "quiet" };
+        }
+        function failJoinAttempt(kind, errType){
+          if (!joinState) return;
+          var st = joinState, code = st.code, stage = st.stage;
+          st.token = null; /* stale peer/conn events can't fail it twice */
+          clearJoinTimers();
+          teardownPeer();
+          roomUI(false);
+          if (!navigator.onLine || kind === "offline"){
+            /* Offline doesn't burn an attempt: park here and retry
+               automatically the moment this phone is back online. */
+            if (st.attempt > 0) st.attempt--;
+            st.waitingOnline = true; st.stage = "offline";
+            joinUiBusy();
+            setOnlineStatus("THIS PHONE IS OFFLINE — Join is paused, not failed. It will retry room " + code + " automatically the moment this phone is back online — no need to tap Join again. (Reconnect Wi-Fi or mobile data.)", "err");
+            setHeartbeat("This phone is offline — Join will auto-retry room " + code + " when you're back online.", "offline");
+            return;
+          }
+          var info = joinFailureText(kind, stage, code, errType);
+          if (info.retryable && st.attempt < st.max){
+            var delay = st.attempt === 1 ? 2500 : 5000;
+            var secs = Math.round(delay / 1000);
+            st.stage = "retry-wait";
+            joinUiBusy();
+            function showCountdown(){
+              setOnlineStatus("Attempt " + st.attempt + " of " + st.max + ": " + info.retryNote + ". Retrying automatically in " + secs + "s — keep the host room open and both phones awake; you don't need to tap Join again yet.", "err");
+              setHeartbeat("Join attempt " + st.attempt + " of " + st.max + " didn't land — auto-retrying room " + code + " in " + secs + "s…", "quiet");
+            }
+            showCountdown();
+            st.countdownTimer = setInterval(function(){
+              secs--;
+              if (secs > 0 && joinState === st) showCountdown();
+            }, 1000);
+            st.retryTimer = setTimeout(function(){
+              if (joinState !== st) return;
+              clearJoinTimers();
+              attemptJoin();
+            }, delay);
+            return;
+          }
+          endJoin();
+          roomUI(false);
+          setOnlineStatus(info.finalText, "err");
+          setHeartbeat(info.heartbeat, info.hbKind);
+        }
+        function attemptJoin(){
+          if (!joinState) return;
+          var st = joinState, code = st.code;
+          st.attempt++;
+          st.waitingOnline = false;
+          st.stage = "signaling";
+          st.sawIce = false;
+          var token = {};
+          st.token = token;
+          joinUiBusy();
+          teardownPeer();
+          /* teardownPeer cleared the heartbeat; join owns it from here. */
           net.role = "guest"; net.myIdx = 1; net.code = code;
-          setOnlineStatus("Joining room " + code + " — connecting to the host's phone…", "");
+          setOnlineStatus("Joining room " + code + " — attempt " + st.attempt + " of " + st.max + ": checking this phone can reach the connection service…", "");
+          setHeartbeat("Joining room " + code + " — attempt " + st.attempt + " of " + st.max + " • this phone online, asking for the host…", "quiet");
           var peer = new Peer(PEER_PREFIX + "guest-" + makeCode().toLowerCase() + makeCode().toLowerCase(), PEER_CONFIG);
           net.peer = peer;
-          var joinTimer = null;
-          function joinFailed(message){
-            if (!joining) return;
-            joining = false;
-            if (joinTimer) clearTimeout(joinTimer);
-            teardownPeer();
-            roomUI(false);
-            setOnlineStatus(message, "err");
-          }
           /* If the phones can't reach each other, PeerJS may never fire
              open OR error — without this, the Player waits forever on a
-             dead tap. Give it 25 seconds (relay connections can be slow
-             to negotiate), then say so and hand the button back. */
-          joinTimer = setTimeout(function(){
-            joinFailed("Couldn't reach room " + code + " — the host's phone didn't answer. Make sure the host still has the room open with that exact code, both phones are online, then tap Join room again.");
-          }, 25000);
+             dead tap. 15s per attempt (relay connections can be slow),
+             then the failure is classified by how far it got. */
+          st.timer = setTimeout(function(){
+            if (joinState === st && st.token === token) failJoinAttempt("timeout", "");
+          }, 15000);
           peer.on("open", function(){
-            if (!joining) return;
+            if (joinState !== st || st.token !== token) return;
+            st.stage = "host";
+            setOnlineStatus("Joining room " + code + " — attempt " + st.attempt + " of " + st.max + ": this phone reached the connection service. Now asking the host phone to answer…", "");
+            setHeartbeat("Joining room " + code + " — attempt " + st.attempt + " of " + st.max + " • this phone online, waiting for the host to answer…", "quiet");
             var conn = peer.connect(PEER_PREFIX + code.toLowerCase(), { reliable: true });
             /* Wire data handling before open, same as the host — the
                host's first board can arrive the instant the channel
                opens, and it must not land before anyone is listening. */
             wireConn(conn, false);
             conn.on("open", function(){
-              if (!joining) return;
-              joining = false;
-              if (joinTimer) clearTimeout(joinTimer);
+              if (joinState !== st || st.token !== token) return;
+              endJoin();
               net.online = true;
+              lastHostSeen = Date.now(); hostQuietWarned = false;
               el("roomCode").textContent = code;
               roomUI(true);
+              startHeartbeat();
               setOnlineStatus("You're in room " + code + " — you're the Player! Every letter and solve is yours; the host is watching the same board live and chose the database this puzzle came from.", "live");
               sendAction({ type: "hello", name: el("name1").value });
               showView("game");
@@ -2014,34 +2326,106 @@
               }, 1500);
             });
             conn.on("error", function(){
-              joinFailed("The connection to room " + code + " failed. Check both phones are online and the host still has the room open, then tap Join room again.");
+              if (joinState === st && st.token === token) failJoinAttempt("conn-error", "");
             });
             conn.on("iceStateChanged", function(iceState){
-              if (iceState === "failed"){
-                joinFailed("Couldn't connect to room " + code + " — the two phones couldn't reach each other. Try again, or put both phones on the same Wi-Fi for the join.");
+              if (joinState !== st || st.token !== token) return;
+              if (iceState === "checking"){
+                st.stage = "ice"; st.sawIce = true;
+                setOnlineStatus("Joining room " + code + " — attempt " + st.attempt + " of " + st.max + ": connecting phone-to-phone…", "");
+                setHeartbeat("Joining room " + code + " — attempt " + st.attempt + " of " + st.max + " • connecting phone-to-phone…", "quiet");
+              } else if (iceState === "disconnected"){
+                setOnlineStatus("Joining room " + code + " — attempt " + st.attempt + " of " + st.max + ": the phone-to-phone connection is wobbling. Still trying — keep both phones awake…", "");
+                setHeartbeat("Joining room " + code + " — attempt " + st.attempt + " of " + st.max + " • connection wobbling, still trying…", "quiet");
+              } else if (iceState === "failed"){
+                failJoinAttempt("ice-failed", "");
               }
             });
           });
           peer.on("error", function(err){
-            if (net.online) return;
-            if (err && err.type === "peer-unavailable"){
-              joinFailed("No room found with code " + code + ". Make sure the host has created the room, the code is exact, and then tap Join room again.");
-            } else {
-              joinFailed("Connection problem (" + (err && err.type ? err.type : "unknown") + ") joining room " + code + ". Check your internet and tap Join room again.");
+            var type = err && err.type ? err.type : "unknown";
+            if (joinState !== st || st.token !== token){
+              /* Already connected: a late signaling error isn't a join
+                 failure — the heartbeat tells the real story. */
+              if (net.online) heartbeatTick();
+              return;
             }
+            if (type === "peer-unavailable") failJoinAttempt("peer-unavailable", type);
+            else if (type === "browser-incompatible" || type === "ssl-unavailable") failJoinAttempt("browser", type);
+            else if (type === "network" || type === "server-error" || type === "socket-error" || type === "socket-closed" || type === "disconnected") failJoinAttempt("service", type);
+            else failJoinAttempt("other", type);
           });
           peer.on("disconnected", function(){
-            if (joining){
-              joinFailed("Lost the connection service while joining room " + code + ". Check your internet and tap Join room again.");
+            if (joinState === st && st.token === token){
+              failJoinAttempt(navigator.onLine ? "service" : "offline", "disconnected");
             } else if (net.peer === peer && net.online && !peer.destroyed){
               try { peer.reconnect(); } catch (e) {}
+              heartbeatTick();
             }
           });
         }
+        function joinRoom(){
+          if (joinState){ cancelJoin(); return; }
+          if (net.online) return;
+          var code = el("joinCode").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+          el("joinCode").value = code;
+          if (code.length !== 5){
+            setOnlineStatus("Room codes are 5 characters — type the host's exact code in the box, then tap Join room.", "err");
+            el("joinCode").focus();
+            return;
+          }
+          if (typeof Peer === "undefined"){
+            setOnlineStatus("THIS PHONE couldn't load the multiplayer connection library — it's likely offline or the connection is blocked. Reconnect and reload the page, then tap Join room again. The host may be fine.", "err");
+            setHeartbeat("This phone quiet — connection library didn't load. Reconnect and reload, then tap Join again.", "offline");
+            return;
+          }
+          joinState = { code: code, attempt: 0, max: 3, stage: "start",
+                        sawIce: false, waitingOnline: false, token: null,
+                        timer: null, retryTimer: null, countdownTimer: null };
+          if (!navigator.onLine){
+            joinState.waitingOnline = true;
+            joinUiBusy();
+            setOnlineStatus("THIS PHONE IS OFFLINE — Join is armed, not failed. It will try room " + code + " automatically the moment this phone is back online — no need to tap Join again. (Reconnect Wi-Fi or mobile data.)", "err");
+            setHeartbeat("This phone is offline — Join will auto-try room " + code + " when you're back online.", "offline");
+            return;
+          }
+          attemptJoin();
+        }
         el("joinBtn").addEventListener("click", joinRoom);
+        el("joinCode").addEventListener("input", function(){
+          /* A stale failure heartbeat shouldn't haunt a fresh code. */
+          if (!joinState && !net.online) hideHeartbeat();
+        });
         el("joinForm").addEventListener("submit", function(ev){
           ev.preventDefault();
-          joinRoom();
+          if (!joinState) joinRoom();
+        });
+        /* Connectivity changes: resume a parked Join automatically, and
+           keep the heartbeat honest the second a phone drops or returns. */
+        window.addEventListener("offline", function(){
+          if (joinState && !joinState.waitingOnline) failJoinAttempt("offline", "");
+          else heartbeatTick();
+        });
+        window.addEventListener("online", function(){
+          if (joinState && joinState.waitingOnline){
+            setOnlineStatus("This phone is back online — retrying room " + joinState.code + " automatically now…", "");
+            attemptJoin();
+          } else {
+            if (net.online && net.peer && net.peer.disconnected && !net.peer.destroyed){
+              try { net.peer.reconnect(); } catch (e) {}
+            }
+            heartbeatTick();
+          }
+        });
+        document.addEventListener("visibilitychange", function(){
+          /* A host phone waking up: reconnect signaling and refresh the
+             heartbeat immediately instead of looking dead. */
+          if (document.visibilityState === "visible"){
+            if (net.online && net.peer && net.peer.disconnected && !net.peer.destroyed){
+              try { net.peer.reconnect(); } catch (e) {}
+            }
+            heartbeatTick();
+          }
         });
         el("leaveBtn").addEventListener("click", function(){ leaveRoom(false); });
         /* The one way into the board from the menu while in a room — host
