@@ -413,14 +413,14 @@
         <p class="online-status" id="onlineStatus">Solo on this device for now. Create a room to host and watch, or join a room to play. Full steps are on the How To page.</p>
         <form class="online-actions" id="joinForm">
           <button class="btn neon" type="button" id="createRoomBtn">Create a room — I'll host &amp; watch</button>
-          <button class="btn purple" type="submit" id="joinBtn">Join room — I'll play</button>
+          <input id="joinCode" type="text" maxlength="8" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code to join" />
+          <button class="btn purple" type="button" id="joinBtn">Join room — I'll play</button>
           <div class="room-code-box" id="roomCodeBox" hidden>
             <span class="rc-lbl">Room code</span>
             <span class="rc" id="roomCode">-----</span>
             <button type="button" id="copyCodeBtn">Copy code</button>
           </div>
           <button class="btn neon" type="button" id="enterRoomBtn" hidden>Enter the game — host &amp; watch</button>
-          <input id="joinCode" type="text" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code to join" />
           <button class="btn" type="button" id="leaveBtn" hidden>Leave room</button>
         </form>
         <div class="host-db-picker">
@@ -1031,6 +1031,20 @@
 
         /* ---------- Online multiplayer (PeerJS / WebRTC, host-authoritative) ---------- */
         var PEER_PREFIX = "hangmov-pimpire-v1-";
+        /* Relay (TURN) servers on top of PeerJS's defaults: two phones on
+           different networks / mobile data often can't reach each other
+           directly, and without a relay the join just hangs forever with
+           no error. The 443/TCP relay also gets through restrictive
+           networks that block the usual UDP ports. Both phones must use
+           the same config, host and guest alike. */
+        var PEER_CONFIG = { config: { iceServers: [
+          { urls: "stun:stun.l.google.com:19302" },
+          { urls: "stun:openrelay.metered.ca:80" },
+          { urls: ["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"], username: "peerjs", credential: "peerjsp" },
+          { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+          { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+          { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
+        ], iceCandidatePoolSize: 10 } };
         var net = {
           online: false, role: "", myIdx: -1,
           peer: null, conn: null, code: "",
@@ -1780,6 +1794,11 @@
           el("createRoomBtn").hidden = inRoom;
           el("joinBtn").hidden = inRoom;
           el("joinCode").hidden = inRoom;
+          if (!inRoom){
+            el("joinBtn").disabled = false;
+            el("joinBtn").textContent = "Join room — I'll play";
+            el("createRoomBtn").disabled = false;
+          }
           el("leaveBtn").hidden = !inRoom;
           /* The code stays on the menu for both phones, with the way back
              into the game right beside it — Return to Menu never strands
@@ -1857,7 +1876,7 @@
           teardownPeer();
           net.role = "host"; net.myIdx = 0; net.code = makeCode();
           setOnlineStatus("Creating your room…", "");
-          var peer = new Peer(PEER_PREFIX + net.code.toLowerCase());
+          var peer = new Peer(PEER_PREFIX + net.code.toLowerCase(), PEER_CONFIG);
           net.peer = peer;
           peer.on("open", function(){
             net.online = true;
@@ -1872,12 +1891,22 @@
             newRound();
           });
           peer.on("connection", function(conn){
+            /* Wire the data handler straight away, not after "open" — the
+               Player's first hello can arrive before open fires here, and
+               a message with no listener yet is simply lost. */
+            wireConn(conn, true);
             conn.on("open", function(){
-              wireConn(conn, true);
               setOnlineStatus("Player connected — you're hosting and watching live! They do all the playing; you deal new quotes, set the mode, and control the Player's database (King's or Queen's). Tap Enter the game to watch the board.", "live");
               el("enterRoomBtn").textContent = "Player's in — enter the game";
               broadcast();
             });
+          });
+          peer.on("disconnected", function(){
+            /* Signaling dropped while the room waits — reconnect so the
+               code stays joinable instead of silently going dead. */
+            if (net.peer === peer && net.role === "host" && !peer.destroyed){
+              try { peer.reconnect(); } catch (e) {}
+            }
           });
           peer.on("error", function(err){
             if (err && err.type === "unavailable-id"){
@@ -1888,40 +1917,108 @@
             if (!net.online) { net.role = ""; net.myIdx = -1; }
           });
         });
-        el("joinForm").addEventListener("submit", function(ev){
-          ev.preventDefault();
-          var code = el("joinCode").value.trim().toUpperCase();
-          if (code.length !== 5){ setOnlineStatus("Room codes are 5 characters — check the code and try again.", "err"); return; }
+        /* Joining is a plain button tap, never a form submit: some in-app
+           browsers and sandboxed frames silently swallow form submissions,
+           which left the Player tapping Join Room with literally nothing
+           happening. Enter in the code box still works via the submit
+           handler below, which just calls the same function. Every path
+           out of here — success, bad code, no such room, unreachable
+           host — says so on screen and on the button itself; a join tap
+           must never be silent again. */
+        var joining = false;
+        function joinRoom(){
+          if (joining || net.online) return;
+          var code = el("joinCode").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+          el("joinCode").value = code;
+          if (code.length !== 5){
+            setOnlineStatus("Room codes are 5 characters — type the host's exact code in the box, then tap Join room.", "err");
+            el("joinCode").focus();
+            return;
+          }
           if (typeof Peer === "undefined"){
             setOnlineStatus("Couldn't load the multiplayer connection library — check your internet connection and reload the page.", "err");
             return;
           }
+          joining = true;
+          el("joinBtn").disabled = true;
+          el("joinBtn").textContent = "Joining room " + code + "…";
+          el("createRoomBtn").disabled = true;
           teardownPeer();
           net.role = "guest"; net.myIdx = 1; net.code = code;
-          setOnlineStatus("Joining room " + code + "…", "");
-          var peer = new Peer();
+          setOnlineStatus("Joining room " + code + " — connecting to the host's phone…", "");
+          var peer = new Peer(PEER_PREFIX + "guest-" + makeCode().toLowerCase() + makeCode().toLowerCase(), PEER_CONFIG);
           net.peer = peer;
+          var joinTimer = null;
+          function joinFailed(message){
+            if (!joining) return;
+            joining = false;
+            if (joinTimer) clearTimeout(joinTimer);
+            teardownPeer();
+            roomUI(false);
+            setOnlineStatus(message, "err");
+          }
+          /* If the phones can't reach each other, PeerJS may never fire
+             open OR error — without this, the Player waits forever on a
+             dead tap. Give it 25 seconds (relay connections can be slow
+             to negotiate), then say so and hand the button back. */
+          joinTimer = setTimeout(function(){
+            joinFailed("Couldn't reach room " + code + " — the host's phone didn't answer. Make sure the host still has the room open with that exact code, both phones are online, then tap Join room again.");
+          }, 25000);
           peer.on("open", function(){
+            if (!joining) return;
             var conn = peer.connect(PEER_PREFIX + code.toLowerCase(), { reliable: true });
+            /* Wire data handling before open, same as the host — the
+               host's first board can arrive the instant the channel
+               opens, and it must not land before anyone is listening. */
+            wireConn(conn, false);
             conn.on("open", function(){
+              if (!joining) return;
+              joining = false;
+              if (joinTimer) clearTimeout(joinTimer);
               net.online = true;
-              wireConn(conn, false);
               el("roomCode").textContent = code;
               roomUI(true);
               setOnlineStatus("You're in room " + code + " — you're the Player! Every letter and solve is yours; the host is watching the same board live and chose the database this puzzle came from.", "live");
               sendAction({ type: "hello", name: el("name1").value });
               showView("game");
               renderAll();
+              /* If the host's first board didn't make it, ask again —
+                 the host answers every hello with the full board. */
+              setTimeout(function(){
+                if (net.online && net.role === "guest" && !state.quote){
+                  sendAction({ type: "hello", name: el("name1").value });
+                }
+              }, 1500);
+            });
+            conn.on("error", function(){
+              joinFailed("The connection to room " + code + " failed. Check both phones are online and the host still has the room open, then tap Join room again.");
+            });
+            conn.on("iceStateChanged", function(iceState){
+              if (iceState === "failed"){
+                joinFailed("Couldn't connect to room " + code + " — the two phones couldn't reach each other. Try again, or put both phones on the same Wi-Fi for the join.");
+              }
             });
           });
           peer.on("error", function(err){
+            if (net.online) return;
             if (err && err.type === "peer-unavailable"){
-              setOnlineStatus("No room found with code " + code + ". Make sure the host has created the room and the code is exact.", "err");
+              joinFailed("No room found with code " + code + ". Make sure the host has created the room, the code is exact, and then tap Join room again.");
             } else {
-              setOnlineStatus("Connection problem (" + (err && err.type ? err.type : "unknown") + "). Check your internet and try again.", "err");
+              joinFailed("Connection problem (" + (err && err.type ? err.type : "unknown") + ") joining room " + code + ". Check your internet and tap Join room again.");
             }
-            if (!net.online) { net.role = ""; net.myIdx = -1; }
           });
+          peer.on("disconnected", function(){
+            if (joining){
+              joinFailed("Lost the connection service while joining room " + code + ". Check your internet and tap Join room again.");
+            } else if (net.peer === peer && net.online && !peer.destroyed){
+              try { peer.reconnect(); } catch (e) {}
+            }
+          });
+        }
+        el("joinBtn").addEventListener("click", joinRoom);
+        el("joinForm").addEventListener("submit", function(ev){
+          ev.preventDefault();
+          joinRoom();
         });
         el("leaveBtn").addEventListener("click", function(){ leaveRoom(false); });
         /* The one way into the board from the menu while in a room — host
