@@ -201,6 +201,34 @@
       .online-status{ margin:0; color:var(--muted); font-size:14.5px; line-height:1.5; max-width:640px; }
       .online-status.live{ color:#7fd6a2; }
       .online-status.err{ color:var(--red-bright); }
+      /* Live heartbeat: proves which phone is awake and which side went
+         quiet, instead of leaving both players guessing at a dead tap. */
+      .heartbeat{
+        display:flex; align-items:center; gap:9px; margin:11px 0 0;
+        border:1px solid var(--line); border-radius:10px; padding:9px 12px;
+        background:rgba(57,255,20,.05); color:var(--ink);
+        font-size:14px; font-weight:600; line-height:1.45;
+      }
+      .heartbeat[hidden]{ display:none; }
+      .heartbeat.quiet{ border-color:#7a5a12; background:rgba(255,183,71,.07); }
+      .heartbeat.offline{ border-color:#6e2327; background:rgba(193,39,45,.09); }
+      .hb-dot{
+        flex:0 0 11px; width:11px; height:11px; border-radius:50%;
+        background:var(--neon); box-shadow:0 0 10px rgba(57,255,20,.8);
+        animation:hbPulse 1.6s ease-in-out infinite;
+      }
+      .heartbeat.quiet .hb-dot, .heartbeat-chip.quiet .hb-dot{ background:#ffb347; box-shadow:0 0 10px rgba(255,183,71,.75); }
+      .heartbeat.offline .hb-dot, .heartbeat-chip.offline .hb-dot{ background:var(--red-bright); box-shadow:0 0 10px rgba(224,68,68,.75); animation:none; }
+      @keyframes hbPulse{ 0%,100%{ transform:scale(1); opacity:1; } 50%{ transform:scale(1.35); opacity:.65; } }
+      .heartbeat-chip{
+        display:inline-flex; align-items:center; gap:7px; border:1px solid var(--neon-dim);
+        color:#7fd6a2; border-radius:999px; padding:5px 12px;
+        font:700 12.5px "Barlow",sans-serif; letter-spacing:.04em; white-space:normal;
+      }
+      .heartbeat-chip[hidden]{ display:none; }
+      .heartbeat-chip.quiet{ border-color:#7a5a12; color:#ffb347; }
+      .heartbeat-chip.offline{ border-color:#6e2327; color:var(--red-bright); }
+      .heartbeat-chip .hb-dot{ flex-basis:9px; width:9px; height:9px; }
       .online-actions{ display:flex; flex-wrap:wrap; gap:10px; align-items:stretch; margin:13px 0 0; }
       .online-actions input{
         flex:1 1 200px; min-width:0; background:var(--bg2); border:1px solid var(--line); border-radius:10px;
@@ -222,6 +250,20 @@
       .room-code-box button:hover{ border-color:var(--neon); }
       .room-chip{ border:1px dashed var(--purple); color:var(--purple-bright); border-radius:999px; padding:5px 12px; font:700 13px "Barlow",sans-serif; letter-spacing:.18em; text-transform:uppercase; white-space:nowrap; }
       .online-hint{ margin:11px 0 0; font-size:13px; color:#5d5b6a; line-height:1.55; }
+      .fb-setup{ margin:13px 0 0; border:1px solid #7a5a12; background:rgba(255,183,71,.06); border-radius:10px; padding:13px 14px; }
+      .fb-setup[hidden]{ display:none; }
+      .fb-setup h3{ margin:0 0 6px; font:700 15.5px "Barlow",sans-serif; color:#ffb347; }
+      .fb-setup p{ margin:0 0 9px; font-size:14px; color:var(--muted); line-height:1.55; }
+      .fb-setup p b{ color:var(--ink); }
+      .fb-setup textarea{
+        width:100%; background:var(--bg2); border:1px solid var(--line); border-radius:10px;
+        color:var(--ink); font:500 13px ui-monospace, Menlo, Consolas, monospace; padding:10px 12px; outline:none; resize:vertical;
+      }
+      .fb-setup textarea:focus{ border-color:#ffb347; }
+      .fb-setup .fb-row{ display:flex; flex-wrap:wrap; gap:9px; margin-top:9px; }
+      .fb-status{ font-size:13.5px; line-height:1.5; margin:9px 0 0; color:var(--muted); }
+      .fb-status.err{ color:var(--red-bright); }
+      .fb-status.live{ color:#7fd6a2; }
       .pcard input:disabled{ opacity:.55; border-bottom-color:transparent; }
 
       /* ---------- private quote list loader ---------- */
@@ -364,8 +406,27 @@
         box-shadow:0 0 16px rgba(188,61,255,.35);
       }
       .single-btn:hover{ background:var(--purple-bright); border-color:var(--purple-bright); }
-      .menu-lede{ margin:18px 0 0; font-size:16px; color:var(--muted); line-height:1.55; max-width:640px; }
-      .menu-lede b{ color:var(--ink); }
+      .dual-device-title{
+        margin:20px 0 0; font-family:"Bebas Neue",sans-serif; font-weight:400;
+        font-size:clamp(30px, 5vw, 40px); letter-spacing:.06em; line-height:1; color:var(--ink);
+      }
+      .dual-device-title .dual{ color:var(--neon); text-shadow:0 0 18px rgba(57,255,20,.45); }
+      .dual-device-title .device{ color:var(--purple-bright); text-shadow:0 0 18px rgba(188,61,255,.45); }
+      .host-room-actions{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:14px 0 0; }
+      @media (max-width:720px){ .host-room-actions{ grid-template-columns:1fr; } }
+      .host-room-actions[hidden]{ display:none; }
+      .host-room-btn{ width:100%; min-height:3.5rem; font-size:16px; }
+      .btn.custom-room{ background:transparent; border-color:#256b42; color:#7fd6a2; }
+      .btn.custom-room:hover, .btn.custom-room[aria-expanded="true"]{ background:rgba(63,174,106,.14); border-color:var(--green); color:#a7e8c0; }
+      .custom-room-form{ grid-column:1 / -1; display:flex; flex-direction:column; gap:8px; }
+      .custom-room-form[hidden]{ display:none; }
+      .custom-room-form textarea, .custom-room-form input{
+        width:100%; background:var(--bg2); border:1px solid var(--line); border-radius:10px;
+        color:var(--ink); font:500 16px "Barlow",sans-serif; padding:10px 12px; outline:none; resize:vertical;
+      }
+      .custom-room-form textarea{ min-height:64px; text-transform:uppercase; letter-spacing:.04em; }
+      .custom-room-form textarea:focus, .custom-room-form input:focus{ border-color:var(--green); }
+      .join-actions{ border-top:1px solid var(--line); padding-top:14px; margin-top:16px; }
       .play-options-4{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:18px 0 0; }
       @media (max-width:840px){ .play-options-4{ grid-template-columns:1fr; } }
       .option-card.mixed{ border-color:#7a5a12; border-color:rgba(57,255,20,.35); background-image:radial-gradient(320px 140px at 15% 0%, rgba(57,255,20,.10), transparent 65%), radial-gradient(320px 140px at 85% 0%, rgba(188,61,255,.12), transparent 65%); }
@@ -373,10 +434,6 @@
       .single-load{ margin-top:18px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; }
       .single-load h2{ margin:0 0 4px; font-family:"Bebas Neue",sans-serif; font-weight:400; font-size:24px; letter-spacing:.05em; }
       .single-load p{ color:var(--muted); font-size:14.5px; line-height:1.55; margin:0 0 6px; }
-      .host-db-picker{ margin-top:14px; border-top:1px solid var(--line); padding-top:12px; }
-      .host-db-picker label{ font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); display:block; margin-bottom:6px; }
-      .host-db-picker select{ width:100%; max-width:520px; background:var(--bg2); border:1px solid var(--line); border-radius:10px; color:var(--ink); font:600 14.5px "Barlow",sans-serif; padding:10px 12px; min-height:3rem; outline:none; }
-      .host-db-picker select:focus{ border-color:var(--purple); }
       .template-download{ margin:14px 0; border:1px solid var(--neon-dim); background:rgba(57,255,20,.06); border-radius:10px; padding:14px 16px; }
       .template-download p{ margin:0 0 10px; }
       .download-link{ display:inline-flex; align-items:center; gap:8px; border:1px solid var(--neon); color:var(--neon-bright); background:transparent; font:700 15px "Barlow",sans-serif; border-radius:10px; padding:10px 18px; min-height:3rem; cursor:pointer; text-decoration:none; }
@@ -387,6 +444,7 @@
       @media (prefers-reduced-motion: reduce){
         .tile.revealed{ animation:none; }
         .key{ transition:none; }
+        .hb-dot{ animation:none; }
       }
     </style>
   </head>
@@ -406,13 +464,33 @@
         </div>
       </header>
 
-      <p class="menu-lede">Two ways to play, nothing else crowding the page. <b>Single Player</b> is all yours on this device. <b>Two phones</b> below is for hosting and watching while someone else plays.</p>
+      <h2 class="dual-device-title"><span class="dual">Dual</span> <span class="device">Device</span> Mode</h2>
 
-      <section class="online-panel" aria-label="Online two-phone play">
-        <h2>Two phones — <span class="neon">Host &amp; Player</span></h2>
-        <p class="online-status" id="onlineStatus">Solo on this device for now. Create a room to host and watch, or join a room to play. Full steps are on the How To page.</p>
-        <form class="online-actions" id="joinForm">
-          <button class="btn neon" type="button" id="createRoomBtn">Create a room — I'll host &amp; watch</button>
+      <section class="online-panel" aria-label="Dual Device Mode">
+        <p class="online-status" id="onlineStatus" hidden></p>
+        <div class="fb-setup" id="fbSetup" hidden>
+          <h3>Firebase didn't load on this phone</h3>
+          <p>Hangmov's Firebase config is already baked into this page — there's nothing to paste on either phone. If you're seeing this box, the Firebase library didn't load: check this phone's connection and <b>reload the page</b>. The box below is only a fallback for pointing this session at a different Firebase project. Details are on the How To page under <b>Firebase setup</b>.</p>
+          <textarea id="fbConfigInput" rows="5" placeholder="Paste your firebaseConfig here — apiKey, databaseURL, projectId, appId…" aria-label="Paste your Firebase config"></textarea>
+          <div class="fb-row">
+            <button class="btn neon" type="button" id="fbConnectBtn">Connect Firebase</button>
+            <button class="btn" type="button" id="fbHowtoBtn">Firebase setup steps</button>
+          </div>
+          <p class="fb-status" id="fbStatus"></p>
+        </div>
+        <div class="heartbeat" id="heartbeatBar" hidden><span class="hb-dot" aria-hidden="true"></span><span id="heartbeatText"></span></div>
+        <div class="host-room-actions" id="hostRoomActions">
+          <button class="btn neon host-room-btn" type="button" id="createKingRoomBtn">Create King's Host Room</button>
+          <button class="btn purple host-room-btn" type="button" id="createQueenRoomBtn">Create Queen's Host Room</button>
+          <button class="btn custom-room host-room-btn" type="button" id="createCustomRoomBtn" aria-expanded="false" aria-controls="customRoomForm">Create Custom Quote Room</button>
+          <form class="custom-room-form" id="customRoomForm" hidden>
+            <textarea id="hostCustomQuoteInput" rows="2" maxlength="140" placeholder="TYPE THE QUOTE HERE…" aria-label="Your custom quote for the room"></textarea>
+            <input id="hostCustomMovieInput" type="text" maxlength="60" placeholder="Movie (optional — shown after the round)" aria-label="Movie for your custom quote (optional)" />
+            <p class="custom-status" id="hostCustomStatus"></p>
+            <button class="btn" type="submit" id="startCustomRoomBtn" style="border-color:#256b42;">Create room with this quote</button>
+          </form>
+        </div>
+        <form class="online-actions join-actions" id="joinForm">
           <input id="joinCode" type="text" maxlength="8" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code to join" />
           <button class="btn purple" type="button" id="joinBtn">Join room — I'll play</button>
           <div class="room-code-box" id="roomCodeBox" hidden>
@@ -423,16 +501,6 @@
           <button class="btn neon" type="button" id="enterRoomBtn" hidden>Enter the game — host &amp; watch</button>
           <button class="btn" type="button" id="leaveBtn" hidden>Leave room</button>
         </form>
-        <div class="host-db-picker">
-          <label for="oppSource">Host: Player puzzles come from</label>
-          <select id="oppSource" aria-label="Choose which database the Player plays from in multiplayer">
-            <option value="bundled">King's built-in list (king-quotes.json)</option>
-            <option value="mine">King's database (king-quotes.json you loaded in Single Player)</option>
-            <option value="opponent">Queen's database (queen-quotes.json you loaded in Single Player)</option>
-          </select>
-          <p class="db-status" id="oppDbStatus" style="margin-top:8px;">Player puzzles come from the King's built-in list. In multiplayer each puzzle is picked at random from the one database you choose here — the lists are never mixed.</p>
-          <p class="online-hint">Multiplayer is random from the single database above, unless you deal a Custom Quote from Single Player while hosting. Load King / Queen files from the Single Player screen first if you want to host from them.</p>
-        </div>
       </section>
       </div><!-- /viewMenu -->
 
@@ -513,6 +581,7 @@
         <button class="back-btn" type="button" id="returnToMenuBtn">← Return to Menu</button>
         <span class="now-playing" id="nowPlaying">Now playing · <b>King's quotes</b></span>
         <span class="room-chip" id="gameRoomCode" hidden></span>
+        <span class="heartbeat-chip" id="heartbeatChip" hidden><span class="hb-dot" aria-hidden="true"></span><span id="heartbeatChipText"></span></span>
         <span class="spacer"></span>
         <div class="game-modebox">
           <span class="lbl" id="modeNote">Regular — every letter in play</span>
@@ -718,7 +787,7 @@
           <span class="now-playing">Hangmov · <b>How To Play</b></span>
         </div>
         <div class="howto-page">
-          <p class="howto-lede">Everything you need to know — the goal, the roles, the modes, two-phone play, custom quotes, and the quote databases — all in one place.</p>
+          <p class="howto-lede">Everything you need to know — the goal, the roles, the modes, Dual Device Mode, custom quotes, and the quote databases — all in one place.</p>
 
           <h2>The <span class="neon">goal</span></h2>
           <p>Hangmov is movie-quote hangman. A quote goes up on the board as blank tiles. Guess letters to reveal it — or type the whole quote to solve it. <b>Save Mov, the puppet, before he comes apart.</b></p>
@@ -735,10 +804,10 @@
           <p>Hangman here has exactly <b>one Player</b>. There are two roles:</p>
           <ul>
             <li><b>The Player</b> is the only person who picks letters and solves. Nobody else can guess.</li>
-            <li><b>The Host</b> sets up the game — the round, the mode, and which database the Player's puzzles come from — and <b>watches the same board live</b>. The host's keyboard and solve box are locked; hosting is spectating, not playing.</li>
+            <li><b>The Host</b> sets up the game — the room type (King's, Queen's, or Custom Quote), the round, and the mode — and <b>watches the same board live</b>. The host's keyboard and solve box are locked; hosting is spectating, not playing.</li>
             <li><b>Playing solo on one device?</b> Then you're the Player. Tap <b>Single Player</b> on the main page and pick King's quotes, Queen's quotes, Any — Mixed, or a custom quote.</li>
           </ul>
-          <p>The scoreboard keeps two tallies: <b>Saved</b> (rounds the Player won) and <b>Mov claimed</b> (rounds Mov didn't survive). <b>Reset scores</b> wipes both and starts a fresh game — that's the host's call in a two-phone game.</p>
+          <p>The scoreboard keeps two tallies: <b>Saved</b> (rounds the Player won) and <b>Mov claimed</b> (rounds Mov didn't survive). <b>Reset scores</b> wipes both and starts a fresh game — that's the host's call in a Dual Device game.</p>
 
           <h2>Ways <span class="neon">to start</span> — tap Single Player</h2>
           <p>All solo options live behind the <b>Single Player</b> button on the main page — tap it to see them.</p>
@@ -746,9 +815,9 @@
             <li><b>King's quotes</b> — puzzles are picked <b>at random</b> from the King's database only, king-quotes.json.</li>
             <li><b>Queen's quotes</b> — puzzles are picked <b>at random</b> from the Queen's database only, queen-quotes.json.</li>
             <li><b>Any — Mixed (single player)</b> — puzzles are picked <b>at random from both databases combined</b> — King and Queen alike, in one pool.</li>
-            <li><b>Custom quote</b> — type any quote in Single Player and it becomes the puzzle immediately, no database needed. Add the movie name if you like; it's only shown after the round ends, never during play. Hosting a two-phone game? Deal a custom quote and it goes straight to your Player's phone — perfect for a quote only you know.</li>
+            <li><b>Custom quote</b> — type any quote in Single Player and it becomes the puzzle immediately, no database needed. Add the movie name if you like; it's only shown after the round ends, never during play. Hosting instead? <b>Create Custom Quote Room</b> in Dual Device Mode does the same for your Player — you type the quote before the code is created.</li>
           </ul>
-          <p><b>How random works:</b> every New Quote pick is a fresh random draw from the chosen pool (using <code>Math.random()</code>), with only the immediately previous quote held out so it can't repeat back-to-back. There's no fixed order and no cycling through the list. In <b>multiplayer</b>, the host's one chosen database is the pool — King <i>or</i> Queen, never mixed — unless the host deals a Custom Quote. In <b>single player</b>, King-only and Queen-only stay separate too; only <b>Any — Mixed</b> combines them.</p>
+          <p><b>How random works:</b> every New Quote pick is a fresh random draw from the chosen pool (using <code>Math.random()</code>), with only the immediately previous quote held out so it can't repeat back-to-back. There's no fixed order and no cycling through the list. In <b>Dual Device Mode</b>, the room type the host tapped is the pool for the whole room — King <i>or</i> Queen, never mixed, never substituted — or the one Custom Quote the host typed. In <b>single player</b>, King-only and Queen-only stay separate too; only <b>Any — Mixed</b> combines them.</p>
           <p>Once a game starts, the screen shows <b>only the game</b> — Mov, the board, the keyboard, and the controls. Tap <b>Return to Menu</b> at the top any time to go back and pick a different way to play.</p>
 
           <h2>Game <span class="neon">modes</span></h2>
@@ -758,18 +827,45 @@
           </ul>
           <p>The host (or the solo player) sets the mode at the top of the game screen. Switching modes deals a fresh quote and starts a new round.</p>
 
-          <h2>Two phones: <span class="purp">host &amp; player</span></h2>
+          <h2>Dual Device Mode: <span class="purp">host &amp; player</span></h2>
           <ol>
-            <li>On the host's phone, open the menu and tap <b>Create a room — I'll host &amp; watch</b>. Pick which database the Player plays from with the picker under the room buttons on the main page (King's built-in list, King's, or Queen's). Load King / Queen files first from the Single Player screen if you want to host from a loaded file.</li>
+            <li>On the host's phone, tap one room button — that tap <b>is</b> the database choice, locked in for the whole room. <b>Create King's Host Room</b> loads the King's database automatically. <b>Create Queen's Host Room</b> loads the Queen's database automatically (if her list were ever empty, it would say so and open nothing — it never substitutes King's quotes). <b>Create Custom Quote Room</b> lets you type your quote first, and only then creates the code. Load King / Queen files from the Single Player screen first if you want to host from a loaded file.</li>
             <li>The host stays on the menu with a <b>5-letter room code</b> on screen — send or read it to the Player first, then tap <b>Enter the game — host &amp; watch</b> when ready. The code also shows at the top of the game screen.</li>
-            <li>On the Player's phone, open this same page, type the code in the menu, and tap <b>Join room — I'll play</b>.</li>
+            <li>On the Player's phone, open this same page, type the code, and tap <b>Join room — I'll play</b>. The Player never picks a database — the room already knows.</li>
             <li><b>Return to Menu</b> doesn't leave the room — the code and an <b>Enter the game</b> button wait on the menu to take you straight back to the board. Only <b>Leave room</b> ends it.</li>
             <li>From then on the board, Mov, lost limbs, and saves sync live to both phones — but the keyboard and solve box only work on the Player's phone.</li>
             <li>The host deals each new quote with <b>New quote</b>, sets the mode, and can reset the scores. The Player just plays.</li>
           </ol>
-          <p>Only the one puzzle being played is ever sent to the Player's phone — <b>never the host's whole list</b> — so the Player can't peek at what's coming. If a phone disconnects, the game says so on screen; the Player can leave and rejoin with the same code while the host's room is still open.</p>
+          <p>Only the one puzzle being played is ever written to the Firebase room — <b>never the host's whole list</b> — so the Player can't peek at what's coming. If a phone disconnects, the game says so on screen; the Player can rejoin with the same code while the host's room is still open.</p>
 
-          <h2>The quote <span class="neon">databases</span></h2>
+          <h2>Heartbeat &amp; <span class="purp">which side went quiet</span></h2>
+          <p>Dual Device Mode shows a <b>live heartbeat</b> on the menu and at the top of the game screen, so nobody has to guess whether a phone is still there. Both phones check in to the Firebase room every few seconds:</p>
+          <ul>
+            <li><b>“Host is waiting — room CODE live”</b> (pulsing green dot, with how long the room has been live) means the room really is open in Firebase. That's the moment for the Player to tap Join. The room stays open even if the host phone sleeps — but the host has to be back on the page to deal new quotes.</li>
+            <li>Once connected, both phones show <b>“Host live / Player live — heartbeat Xs ago.”</b> If that climbs past a few seconds, the other phone has gone quiet — asleep, offline, or closed — and the game says which one and how long ago it was last heard from.</li>
+            <li>If a phone drops and comes back, it rejoins the same room with the same code and picks the board up where it left off. <b>Leave room</b> is the only thing that ends a room (host leaving closes it for both).</li>
+          </ul>
+          <p>If joining fails, the error names the quiet side and what to do next:</p>
+          <ul>
+            <li><b>HOST SIDE QUIET</b> — no room with that code exists in Firebase: the host hasn't created it yet, the code is wrong or old, or the host left the room. Tap Join again only after the host creates a fresh room and their heartbeat says the room is live.</li>
+            <li><b>THIS PHONE IS OFFLINE</b> — this phone has no connection. Reconnect Wi-Fi or mobile data, then tap Join again.</li>
+            <li><b>FIREBASE SAID NO (permission denied)</b> — the database rules haven't been pasted yet, or don't allow Hangmov rooms. See <b>Firebase setup</b> below.</li>
+          </ul>
+
+<h2>Firebase <span class="purp">setup</span> — already done</h2>
+          <p>Dual Device rooms live in a <b>Firebase Realtime Database</b> — the same setup as Trivia Peek. Both phones watch one room node; every button tap (guess, solve, new quote) writes to it and the other phone sees it instantly, from any network. <b>Single Player never touches Firebase.</b></p>
+          <p>The HangMov project's config (<code>hangmov-253b7</code>) is <b>baked into this page</b> — there's nothing to paste on either phone, and no login. Just: host taps <b>Create King's Host Room</b>, <b>Create Queen's Host Room</b>, or <b>Create Custom Quote Room</b>, sends the 5-character code, Player taps <b>Join room</b>. No same-Wi-Fi tricks, no phone-to-phone handshake to fail.</p>
+          <p><b>One thing still worth doing in the console:</b> publish the database rules below. A brand-new database's test-mode access expires after about a month; these rules keep Hangmov rooms working after that, and open exactly what Hangmov needs and nothing else. In the <a href="https://console.firebase.google.com" target="_blank" rel="noopener" style="color:var(--neon-bright);">Firebase console</a>, open the HangMov project → Realtime Database → <b>Rules</b>, make the <code>hangmovRooms</code> block part of your rules, then <b>Publish</b>:</p>
+          <pre>{
+  "rules": {
+    "hangmovRooms": {
+      "$code": { ".read": true, ".write": true }
+    }
+  }
+}</pre>
+          <p>That lets anyone who knows a room code read and write that one room — listing all rooms stays denied. The room holds only the current puzzle and scores, never a whole quote list. Still, treat the code like a house key for the length of a game. If joining ever says <b>FIREBASE SAID NO (permission denied)</b>, these rules haven't been published yet. The baked-in config is public page config, not a password; the rules are what guard the rooms.</p>
+
+<h2>The quote <span class="neon">databases</span></h2>
           <p>The game loads its built-in lists on startup: the King's from <b>assets/king-quotes.json</b> and the Queen's from <b>assets/queen-quotes.json</b>. You can replace either one for this session from the <b>Single Player</b> screen: load a <b>king-quotes.json</b> into the King's slot or a <b>queen-quotes.json</b> into the Queen's slot. Loading one slot <b>never</b> overwrites the other. Files are read in the browser only, kept for this session, and never uploaded — if the tab closes, load the file again.</p>
           <p>Both files share one format, so King's and Queen's lists stay interchangeable:</p>
           <pre>{
@@ -792,10 +888,14 @@
         </div>
       </div><!-- /viewHowto -->
 
-      <footer><span class="crown">♛</span> &nbsp;HANGMOV · PIMPIRE EDITION&nbsp; <span class="crown">♛</span></footer>
+      <footer><span class="crown">♛</span> &nbsp;HANGMOV · PIMPIRE EDITION · DUAL DEVICE MODE&nbsp; <span class="crown">♛</span></footer>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <!-- Firebase (compat builds — classic scripts, global `firebase`).
+         Two-phone rooms sync through the Realtime Database; see the
+         FIREBASE_CONFIG block in the game script and the How To page. -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
     <script>
       (function(){
         "use strict";
@@ -814,6 +914,7 @@
         var myDb = null;
         var oppDb = null;
         var oppSource = "bundled"; /* bundled | mine | opponent */
+        var hostRoomKind = ""; /* king | queen | custom — locked in when a Dual Device room is created; "" when not hosting */
         var playMode = "king"; /* king | queen | mixed | custom — chosen in Single Player (mixed = single-player only, King + Queen combined) */
         var customDb = null; /* one-entry list built from the on-the-fly custom quote */
         var QUOTES = [];
@@ -831,11 +932,12 @@
             return { data: customDb, label: "Custom quote (on-the-fly)" };
           }
           if (net && net.role === "host"){
-            if (playMode === "queen" || oppSource === "opponent"){
-              if (oppDb) return { data: oppDb, label: "Queen's database (queen-quotes.json)" };
-              return { data: bundledDb, label: "King's built-in list (king-quotes.json)" };
+            /* The room type chosen at creation is the pool for the whole
+               room — a Queen's room never falls back to the King's list. */
+            if (hostRoomKind === "queen" || (!hostRoomKind && (playMode === "queen" || oppSource === "opponent"))){
+              return { data: oppDb, label: "Queen's database (queen-quotes.json)" };
             }
-            if (playMode === "king" || oppSource === "mine") return { data: myDb || bundledDb, label: "King's database (king-quotes.json)" };
+            if (hostRoomKind === "king" || playMode === "king" || oppSource === "mine") return { data: myDb || bundledDb, label: "King's database (king-quotes.json)" };
             return { data: bundledDb, label: "King's built-in list (king-quotes.json)" };
           }
           if (playMode === "mixed"){
@@ -1029,53 +1131,245 @@
         document.addEventListener("pointerdown", function(){ ac(); });
         document.addEventListener("keydown", function(){ ac(); });
 
-        /* ---------- Online multiplayer (PeerJS / WebRTC, host-authoritative) ---------- */
-        var PEER_PREFIX = "hangmov-pimpire-v1-";
-        /* Relay (TURN) servers on top of PeerJS's defaults: two phones on
-           different networks / mobile data often can't reach each other
-           directly, and without a relay the join just hangs forever with
-           no error. The 443/TCP relay also gets through restrictive
-           networks that block the usual UDP ports. Both phones must use
-           the same config, host and guest alike. */
-        var PEER_CONFIG = { config: { iceServers: [
-          { urls: "stun:stun.l.google.com:19302" },
-          { urls: "stun:openrelay.metered.ca:80" },
-          { urls: ["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"], username: "peerjs", credential: "peerjsp" },
-          { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
-          { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
-          { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
-        ], iceCandidatePoolSize: 10 } };
+        /* ---------- Online multiplayer (Firebase Realtime Database) ----------
+           Both phones watch one room node: hangmovRooms/{CODE}. The host
+           is authoritative for the board and writes state; the Player
+           writes actions (guess / solve / name) that the host applies.
+           No phone-to-phone handshake, no broker — if both phones can
+           reach Firebase, they can play, from any networks.
+
+           FIREBASE_CONFIG: the HangMov project's web config, baked in
+           so neither phone ever pastes anything. Firebase loads via
+           the classic script tags above (compat builds, global
+           `firebase`); rooms sync through the Realtime Database at
+           databaseURL. The config is public page config, not a
+           secret — the database rules guard the rooms (see How To
+           Play → Firebase setup). */
+        var FIREBASE_CONFIG = {
+          apiKey: "AIzaSyBt3WCKjHJPM301-si884U0KV-qwoomwsk",
+          authDomain: "hangmov-253b7.firebaseapp.com",
+          databaseURL: "https://hangmov-253b7-default-rtdb.firebaseio.com",
+          projectId: "hangmov-253b7",
+          storageBucket: "hangmov-253b7.firebasestorage.app",
+          messagingSenderId: "428036927243",
+          appId: "1:428036927243:web:eab815ba60c947877b7c0e"
+        };
+        var fbDb = null, fbReady = false, fbSessionOnly = false;
         var net = {
           online: false, role: "", myIdx: -1,
-          peer: null, conn: null, code: "",
-          applyingRemote: false, lastBanner: null
+          roomRef: null, code: "", seq: 0,
+          applyingRemote: false, lastBanner: null,
+          lastActionId: "", lastStateSeq: -1,
+          playerPresent: false, hostPresent: false, leaving: false
         };
+        function setFbStatus(text, kind){
+          var f = el("fbStatus");
+          if (f){ f.textContent = text; f.className = "fb-status" + (kind ? " " + kind : ""); }
+        }
+        function firebaseConfigured(cfg){
+          return !!(cfg && cfg.apiKey && cfg.databaseURL);
+        }
+        function initFirebase(cfg, sessionOnly){
+          if (!firebaseConfigured(cfg)) return false;
+          if (typeof firebase === "undefined"){
+            setFbStatus("The Firebase library didn't load on this phone — check the connection and reload the page. The config is baked in, so there's nothing to paste.", "err");
+            return false;
+          }
+          try {
+            if (!firebase.apps.length) firebase.initializeApp(cfg);
+            fbDb = firebase.database();
+            fbReady = true;
+            fbSessionOnly = !!sessionOnly;
+            el("fbSetup").hidden = true;
+            return true;
+          } catch (e) {
+            setFbStatus("Firebase didn't accept that config (" + (e && e.message ? e.message : e) + "). Check the apiKey and databaseURL and paste it again.", "err");
+            return false;
+          }
+        }
+        /* Parse a pasted firebaseConfig without eval: pull the known
+           string fields out of whatever shape it was copied in. */
+        function parseFirebaseConfig(text){
+          var cfg = {}, keys = ["apiKey","authDomain","databaseURL","projectId","storageBucket","messagingSenderId","appId"];
+          keys.forEach(function(k){
+            var m = String(text || "").match(new RegExp(k + "\\s*[:=]\\s*[\"']([^\"']+)[\"']"));
+            if (m) cfg[k] = m[1].trim();
+          });
+          return cfg;
+        }
+        el("fbConnectBtn").addEventListener("click", function(){
+          var cfg = parseFirebaseConfig(el("fbConfigInput").value);
+          if (!cfg.apiKey || !cfg.databaseURL){
+            setFbStatus("That paste is missing " + (!cfg.apiKey && !cfg.databaseURL ? "apiKey and databaseURL" : !cfg.apiKey ? "apiKey" : "databaseURL") +
+              ". Copy the whole firebaseConfig from Project settings → Your apps; if databaseURL isn't in it, add the URL from the top of the Realtime Database page.", "err");
+            return;
+          }
+          if (initFirebase(cfg, true)){
+            setOnlineStatus("Firebase connected on this phone for this session with the config you pasted. Reloading the page goes back to Hangmov's baked-in project. Then create or join a room.", "live");
+            hideHeartbeat();
+          }
+        });
+        el("fbHowtoBtn").addEventListener("click", function(){
+          howtoReturnTo = "menu"; showView("howto");
+        });
+        /* The setup box stays out of the Dual Device box until a room
+           button is tapped without Firebase connected — then
+           firebaseReadyOrExplain reveals it with the reason. */
+        initFirebase(FIREBASE_CONFIG, false);
+        function firebaseReadyOrExplain(action){
+          if (fbReady) return true;
+          el("fbSetup").hidden = false;
+          setOnlineStatus("Firebase didn't load on this phone, so there's no room to " + action + " yet. The config is baked into the page — check this phone's connection and reload, then try again.", "err");
+          setHeartbeat("Firebase not loaded — reload the page to connect Dual Device Mode. Single Player works right now.", "quiet");
+          el("fbConfigInput").focus();
+          return false;
+        }
+        function fbErrorText(err, what){
+          var code = err && err.code ? String(err.code) : "";
+          if (/permission/i.test(code) || /permission/i.test(String(err && err.message))){
+            return "FIREBASE SAID NO (permission denied) while trying to " + what + " — the database rules don't allow Hangmov rooms yet. Paste the hangmovRooms rules from How To Play → Firebase setup, publish them, then try again.";
+          }
+          if (!navigator.onLine) return "THIS PHONE IS OFFLINE — reconnect Wi-Fi or mobile data, then try again.";
+          return "Firebase problem while trying to " + what + (code ? " (" + code + ")" : "") + ". Check this phone's connection, then try again.";
+        }
+
+        /* ---------- Live heartbeat ----------
+           Each phone stamps its room heartbeat (server time) every 4s.
+           "Heartbeat Xs ago" is measured from the stamp the other phone
+           really wrote to Firebase; past 12s that side is named quiet.
+           onDisconnect flips the online flag the moment a phone drops,
+           so a closed tab reads as gone, not as a mystery. */
+        var heartbeatTimer = null, pingTimer = null;
+        var hostLiveSince = 0, lastHostSeen = 0, lastPlayerSeen = 0;
+        var hostQuietWarned = false, playerQuietWarned = false;
+        function fmtAgo(ts){
+          var s = Math.max(0, Math.round((Date.now() - ts) / 1000));
+          return s < 2 ? "just now" : s + "s ago";
+        }
+        function fmtElapsed(ms){
+          var s = Math.max(0, Math.floor(ms / 1000));
+          var m = Math.floor(s / 60);
+          return m + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
+        }
+        function setHeartbeat(text, kind){
+          var bar = el("heartbeatBar"), chip = el("heartbeatChip");
+          bar.hidden = false; chip.hidden = false;
+          bar.className = "heartbeat" + (kind ? " " + kind : "");
+          chip.className = "heartbeat-chip" + (kind ? " " + kind : "");
+          el("heartbeatText").textContent = text;
+          el("heartbeatChipText").textContent = text;
+        }
+        function hideHeartbeat(){
+          el("heartbeatBar").hidden = true;
+          el("heartbeatChip").hidden = true;
+        }
+        function writePresence(){
+          if (!net.online || !net.roomRef || !fbReady) return;
+          var upd = {};
+          if (net.role === "host"){
+            upd.hostHeartbeat = firebase.database.ServerValue.TIMESTAMP;
+            upd.hostOnline = true;
+            upd.hostName = el("name0").value.slice(0, 18);
+          } else {
+            upd.playerHeartbeat = firebase.database.ServerValue.TIMESTAMP;
+            upd.playerOnline = true;
+            upd.playerName = el("name1").value.slice(0, 18);
+          }
+          try { net.roomRef.update(upd); } catch (e) {}
+        }
+        function heartbeatTick(){
+          if (!net.online || !net.role){ hideHeartbeat(); return; }
+          if (!navigator.onLine){
+            setHeartbeat(net.role === "host"
+              ? "Host phone offline — room " + net.code + " stays open in Firebase, but this phone can't deal or watch until it's back online."
+              : "This phone is offline — your guesses can't reach Firebase until you're back online. The room stays open.", "offline");
+            return;
+          }
+          if (net.role === "host"){
+            if (net.playerPresent){
+              var pAgo = Date.now() - lastPlayerSeen;
+              if (lastPlayerSeen && pAgo > 12000){
+                setHeartbeat("Player went quiet — last heartbeat " + fmtAgo(lastPlayerSeen) + ". Room " + net.code + " is still open in Firebase; they can rejoin with the same code.", "quiet");
+                if (!playerQuietWarned){
+                  playerQuietWarned = true;
+                  setOnlineStatus("The Player's phone went quiet — last heartbeat " + fmtAgo(lastPlayerSeen) + ". Your room " + net.code + " is still open; they can rejoin with the same code.", "err");
+                }
+              } else {
+                playerQuietWarned = false;
+                setHeartbeat("Player live — heartbeat " + fmtAgo(lastPlayerSeen || Date.now()) + " • room " + net.code, "");
+              }
+            } else {
+              setHeartbeat("Host is waiting — room " + net.code + " live in Firebase for " + fmtElapsed(Date.now() - (hostLiveSince || Date.now())) + " • checked just now", "");
+            }
+          } else {
+            var hAgo = Date.now() - lastHostSeen;
+            if (!net.hostPresent || (lastHostSeen && hAgo > 12000)){
+              setHeartbeat("Host went quiet — last heartbeat " + (lastHostSeen ? fmtAgo(lastHostSeen) : "never") + ". The room stays in Firebase; keep this page open, and if the host doesn't come back, leave and rejoin once their room is live again.", "quiet");
+              if (!hostQuietWarned){
+                hostQuietWarned = true;
+                setOnlineStatus("The host's phone went quiet — last heartbeat " + (lastHostSeen ? fmtAgo(lastHostSeen) : "never") + ". Their phone may have slept, gone offline, or closed the game. Your board is safe in Firebase.", "err");
+              }
+            } else {
+              hostQuietWarned = false;
+              setHeartbeat("Host live — heartbeat " + fmtAgo(lastHostSeen || Date.now()) + " • room " + net.code, "");
+            }
+          }
+        }
+        function startHeartbeat(){
+          stopHeartbeat();
+          writePresence();
+          heartbeatTick();
+          heartbeatTimer = setInterval(heartbeatTick, 1000);
+          pingTimer = setInterval(writePresence, 4000);
+        }
+        function stopHeartbeat(){
+          if (heartbeatTimer) clearInterval(heartbeatTimer);
+          if (pingTimer) clearInterval(pingTimer);
+          heartbeatTimer = null; pingTimer = null;
+        }
 
         function snapshot(){
+          /* Flat fields only — Realtime Database mangles nested arrays
+             and empty objects, so letters travel as strings. */
           return {
+            seq: ++net.seq,
             quote: state.quote, lastQuoteIdx: state.lastQuoteIdx,
-            guessed: state.guessed, wrong: state.wrong,
-            wrongLetters: state.wrongLetters, turn: state.turn,
-            wins: state.wins, round: state.round,
-            over: state.over, winner: state.winner, mode: state.mode, dbLabel: state.dbLabel,
-            names: [el("name0").value, el("name1").value],
-            banner: net.lastBanner
+            guessed: Object.keys(state.guessed).join(""),
+            wrong: state.wrong,
+            wrongLetters: state.wrongLetters.join(""),
+            wins0: state.wins[0], wins1: state.wins[1],
+            round: state.round,
+            over: state.over, winner: state.winner,
+            mode: state.mode, dbLabel: state.dbLabel,
+            name0: el("name0").value, name1: el("name1").value,
+            bannerHtml: net.lastBanner ? net.lastBanner.html : "",
+            bannerKind: net.lastBanner ? net.lastBanner.kind : ""
           };
         }
         function broadcast(){
-          if (net.role === "host" && net.conn && net.conn.open){
-            try { net.conn.send({ type: "state", state: snapshot() }); } catch (e) {}
+          if (net.role === "host" && net.online && net.roomRef){
+            try {
+              net.roomRef.child("state").set(snapshot()).catch(function(err){
+                setOnlineStatus(fbErrorText(err, "deal the board to room " + net.code), "err");
+              });
+            } catch (e) {}
           }
         }
         function sendAction(action){
-          if (net.role === "guest" && net.conn && net.conn.open){
-            try { net.conn.send(action); return true; } catch (e) {}
+          if (net.role === "guest" && net.online && net.roomRef){
+            action.id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9);
+            action.t = firebase.database.ServerValue.TIMESTAMP;
+            try {
+              net.roomRef.child("action").set(action).catch(function(){ guestConnLost(); });
+              return true;
+            } catch (e) {}
           }
           return false;
         }
         function guestConnLost(){
-          setOnlineStatus("The connection to the host dropped — your taps can't reach the game right now. Leave the room and rejoin with the same code once the host is back.", "err");
-          setBanner("Connection to the <b>host</b> dropped — that guess didn't reach the game. Leave the room and rejoin to keep playing.", "bad");
+          setOnlineStatus("That tap didn't reach Firebase — check this phone's connection. The room and board are still there; guess again once you're back online.", "err");
+          setBanner("That guess didn't reach the <b>host</b> through Firebase — check this phone's connection and guess again.", "bad");
+          heartbeatTick();
         }
         function applyState(s){
           if (!s) return;
@@ -1084,15 +1378,15 @@
           var prevWrong = state.wrong, prevOver = state.over, hadBoard = !!state.quote;
           state.quote = String(s.quote || ""); state.lastQuoteIdx = s.lastQuoteIdx;
           state.guessed = {};
-          if (s.guessed && typeof s.guessed === "object"){
-            for (var k in s.guessed){ if (/^[A-Z]$/.test(k)) state.guessed[k] = true; }
-          }
+          String(s.guessed || "").split("").forEach(function(c){
+            if (/^[A-Z]$/.test(c)) state.guessed[c] = true;
+          });
           state.wrong = s.wrong || 0;
-          state.wrongLetters = (Array.isArray(s.wrongLetters) ? s.wrongLetters : [])
+          state.wrongLetters = String(s.wrongLetters || "").split("")
             .filter(function(c){ return /^[A-Z]$/.test(c); });
           state.turn = 1;
           state.dbLabel = String(s.dbLabel || "");
-          state.wins = s.wins || [0,0]; state.round = s.round;
+          state.wins = [s.wins0 || 0, s.wins1 || 0]; state.round = s.round || 1;
           state.over = !!s.over; state.winner = (typeof s.winner === "number") ? s.winner : -1;
           if (s.mode && s.mode !== state.mode){
             state.mode = s.mode;
@@ -1102,16 +1396,14 @@
               ? "Vowelless — vowels locked, solve to win"
               : "Regular — every letter in play";
           }
-          if (s.names){
-            for (var i = 0; i < 2; i++){
-              var inp = el("name" + i);
-              if (document.activeElement !== inp) inp.value = s.names[i];
-            }
-          }
+          [["name0", s.name0], ["name1", s.name1]].forEach(function(pair){
+            var inp = el(pair[0]);
+            if (pair[1] != null && document.activeElement !== inp) inp.value = String(pair[1]).slice(0, 18);
+          });
           renderAll();
-          if (s.banner){
-            var kind = (s.banner.kind === "good" || s.banner.kind === "bad") ? s.banner.kind : "";
-            var cleanHtml = sanitizeBannerHtml(s.banner.html || "");
+          if (s.bannerHtml){
+            var kind = (s.bannerKind === "good" || s.bannerKind === "bad") ? s.bannerKind : "";
+            var cleanHtml = sanitizeBannerHtml(s.bannerHtml || "");
             net.lastBanner = { html: cleanHtml, kind: kind };
             bannerEl.className = "banner" + (kind ? " " + kind : "");
             bannerEl.innerHTML = cleanHtml;
@@ -1147,7 +1439,7 @@
           var v = el("name"+i).value.trim();
           return escapeHtml(v || (i === 0 ? "Host" : "Player"));
         }
-        /* Banner HTML received from a peer is never trusted raw: escape everything,
+        /* Banner HTML received through Firebase is never trusted raw: escape everything,
            then allow back only the <b> tags our own banner templates use. */
         function sanitizeBannerHtml(html){
           return escapeHtml(html)
@@ -1178,22 +1470,17 @@
           s.className = "db-status" + (kind ? " " + kind : "");
         }
         function setOppDbStatus(text, kind){
-          ["oppDbStatus", "oppDbStatusSingle"].forEach(function(id){
-            var s = el(id);
-            if (!s) return;
-            s.textContent = text;
-            s.className = "db-status" + (kind ? " " + kind : "");
-          });
+          var s = el("oppDbStatusSingle");
+          if (!s) return;
+          s.textContent = text;
+          s.className = "db-status" + (kind ? " " + kind : "");
         }
         function refreshOppStatus(){
-          if (oppSource === "mine"){
-            setOppDbStatus("Player puzzles come from King's database (king-quotes.json) — " + (myDb ? myDb.length : (bundledDb ? bundledDb.length : 0)) + " quote(s). queen-quotes.json stays separate and untouched.", "live");
-          } else if (oppSource === "opponent"){
-            if (oppDb) setOppDbStatus("Player puzzles come from Queen's database (queen-quotes.json) — " + oppDb.length + " quote(s). King's list is untouched.", "live");
-            else setOppDbStatus("You picked queen-quotes.json, but none is loaded yet — load it from the Single Player screen, or puzzles fall back to the King's built-in list until you do.", "err");
-          } else {
-            setOppDbStatus("Player puzzles come from the King's built-in list (king-quotes.json)" + (bundledDb ? " — " + bundledDb.length + " quote(s)" : "") + ". King's and Queen's slots stay separate.", oppDb || myDb ? "live" : "");
-          }
+          /* Queen's slot status on the Single Player screen only — the
+             Dual Device box carries no database text; the room button
+             itself is the choice. */
+          if (oppDb) setOppDbStatus("Queen's database (queen-quotes.json) loaded: " + oppDb.length + " quote" + (oppDb.length === 1 ? "" : "s") + " ready. King's list is untouched.", "live");
+          else setOppDbStatus("Queen's slot: load queen-quotes.json to play her own list, or to open a Queen's Host Room. Until then Queen-only solo play falls back to the King's list, and Mixed plays from the King alone.", "");
         }
         /* Pure parser: returns a parsed array or null. It never writes to
            any slot — callers assign the result to exactly one slot, which
@@ -1219,7 +1506,7 @@
         /* Startup: fetch the King's quote list from data:application/json;base64,eyJhYm91dCI6IlRoZSBLaW5nJ3MgcXVvdGVzIGRhdGFiYXNlIGZvciBIYW5nbW92IChraW5nLXF1b3Rlcy5qc29uKS4gVGhlIGdhbWUgbG9hZHMgdGhpcyBmaWxlIGF1dG9tYXRpY2FsbHkgb24gc3RhcnR1cCBhbmQgZGVhbHMgdGhlIGZpcnN0IHB1enpsZSByaWdodCBhd2F5LiBBZGQgeW91ciBvd24gZW50cmllcyB0byB0aGUgcXVvdGVzIGFycmF5IHRvIGdyb3cgdGhlIEtpbmcncyBsaXN0LiBUaGlzIGlzIG9uZSBvZiBvbmx5IHR3byBkYXRhYmFzZSBmaWxlcyDigJQgdGhlIG90aGVyIGlzIHF1ZWVuLXF1b3Rlcy5qc29uLCB0aGUgUXVlZW4ncyBzZXBhcmF0ZSBsaXN0LiBCb3RoIHVzZSB0aGlzIGV4YWN0IHNhbWUgZm9ybWF0IHNvIHRoZXkgc3RheSBjb21wYXRpYmxlIGFuZCBuZXZlciBtaXguIiwiZXhhbXBsZV9lbnRyeSI6eyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiIiLCJxdW90ZSI6IllPVVIgUVVPVEUgR09FUyBIRVJFLiIsInllYXIiOm51bGx9LCJmaWVsZHMiOnsiZGlmZmljdWx0eSI6Ik9wdGlvbmFsLiBPbmUgb2Y6IGVhc3ksIG1lZGl1bSwgaGFyZC4gTm90ZTogaW4gaGFuZ21hbiBTSE9SVEVSIHF1b3RlcyBhcmUgSEFSREVSIChmZXdlciBsZXR0ZXJzIHRvIGhpdCwgbGVzcyBjb250ZXh0KSwgYW5kIExPTkdFUiBxdW90ZXMgYXJlIEVBU0lFUiAobW9yZSBjaGFuY2VzIGZvciBsZXR0ZXJzIHRvIGxhbmQpLiBSYXRlIGJ5IGxlbmd0aCBhbmQgZmFtaWxpYXJpdHksIG5vdCBsZW5ndGggYWxvbmUuIiwibW92aWUiOiJPcHRpb25hbC4gVGhlIGZpbG0gdGhlIHF1b3RlIGlzIGZyb20uIExlYXZlIGFzIGFuIGVtcHR5IHN0cmluZyBpZiB1bmtub3duLiBTaG93biBvbmx5IGFmdGVyIGEgcm91bmQgZW5kcywgbmV2ZXIgZHVyaW5nIHBsYXkuIiwicXVvdGUiOiJSRVFVSVJFRC4gVGhlIGZ1bGwgcXVvdGUgdGV4dCwgZXhhY3RseSBhcyBpdCBzaG91bGQgYXBwZWFyIG9uIHRoZSBib2FyZC4gUHVuY3R1YXRpb24gaXMgc2hvd24gYXV0b21hdGljYWxseTsgb25seSBBLVogbGV0dGVycyBhcmUgZ3Vlc3NlZC4iLCJ5ZWFyIjoiT3B0aW9uYWwuIFRoZSBmaWxtJ3MgcmVsZWFzZSB5ZWFyIGFzIGEgbnVtYmVyLCBvciBudWxsIGlmIHVua25vd24uIn0sIm5hbWUiOiJLaW5nJ3MgSGFuZ21vdiBRdW90ZXMiLCJxdW90ZXMiOlt7ImRpZmZpY3VsdHkiOiJlYXN5IiwibW92aWUiOiJCZWRhenpsZWQiLCJxdW90ZSI6IlRoZSBkZXZpbCBjaGVhdGVkIG1lIG91dCBvZiBhIGhhbWJ1cmdlciEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6IkV2b2x1dGlvbiIsInF1b3RlIjoiVGFrZSBpdCEgVGFrZSB0aGUgbGVnISIsInllYXIiOm51bGx9LHsiZGlmZmljdWx0eSI6ImVhc3kiLCJtb3ZpZSI6IkV2b2x1dGlvbiIsInF1b3RlIjoiRnJ1aXQgYmFza2V0IGZvciBHZW5lcmFsIFdpbHNvbiEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJoYXJkIiwibW92aWUiOiJUaGUgR29sZGVuIENoaWxkIiwicXVvdGUiOiJDaHVua3kgYXNzZXM/IiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiZWFzeSIsIm1vdmllIjoiVGhlIEdvbGRlbiBDaGlsZCIsInF1b3RlIjoiVGhhdCdzIHRoZSBkdWRlIHRoYXQgdG9vayBteSBtb25leSEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6Ik1lbiBpbiBCbGFjayAzIiwicXVvdGUiOiJQZW9wbGUgd2lsbCBiZSBtb3ZlZC4iLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6IlJ1c2ggSG91ciIsInF1b3RlIjoiWW91IHdhbnQgYW55IGZpdmVzIHdpdGggdGhhdD8iLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJlYXN5IiwibW92aWUiOiJTcGFjZSBCYWxscyIsInF1b3RlIjoiV2hhdD8gWW91IHdlbnQgb3ZlciBteSBoZWxtZXQ/IiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiJTcGFjZSBCYWxscyIsInF1b3RlIjoiU21va2UgaWYgeW91IGdvdCAnZW0uIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiU3BhY2UgQmFsbHMiLCJxdW90ZSI6Ikx1ZGljcm91cyBzcGVlZCwgZ28hIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiVGl0YW4gQS5FLiIsInF1b3RlIjoiU3RvcCBmaWRnZXRpbmcsIHdvcm0hIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiVHJvcGljIFRodW5kZXIiLCJxdW90ZSI6IlN0dXBpZCBhc3MgSmFjay4uLiIsInllYXIiOm51bGx9XSwidmVyc2lvbiI6MX0=
            beside the game. When it loads, the first puzzle is dealt
            immediately — no file picking first. The Queen's bundled file
-           (data:application/json;base64,ewogICJ2ZXJzaW9uIjogMSwKICAibmFtZSI6ICJRdWVlbidzIEhhbmdtb3YgUXVvdGVzIiwKICAiYWJvdXQiOiAiVGhlIFF1ZWVuJ3MgcXVvdGVzIGRhdGFiYXNlIGZvciBIYW5nbW92IChxdWVlbi1xdW90ZXMuanNvbikuIEFkZCB0aGUgUXVlZW4ncyBvd24gZW50cmllcyB0byB0aGUgcXVvdGVzIGFycmF5IHRvIGJ1aWxkIGhlciBsaXN0LiBUaGUgaG9zdCBjYW4gbG9hZCB0aGlzIGZpbGUgaW50byB0aGUgUXVlZW4ncyBzbG90IHNvIHRoZSBQbGF5ZXIncyBwdXp6bGVzIGNvbWUgZnJvbSBpdC4gVGhpcyBpcyBvbmUgb2Ygb25seSB0d28gZGF0YWJhc2UgZmlsZXMg4oCUIHRoZSBvdGhlciBpcyBraW5nLXF1b3Rlcy5qc29uLCB0aGUgS2luZydzIHNlcGFyYXRlIGxpc3QuIEJvdGggdXNlIHRoaXMgZXhhY3Qgc2FtZSBmb3JtYXQgc28gdGhleSBzdGF5IGNvbXBhdGlibGUgYW5kIG5ldmVyIG1peC4iLAogICJmaWVsZHMiOiB7CiAgICAiZGlmZmljdWx0eSI6ICJPcHRpb25hbC4gT25lIG9mOiBlYXN5LCBtZWRpdW0sIGhhcmQuIE5vdGU6IGluIGhhbmdtYW4gU0hPUlRFUiBxdW90ZXMgYXJlIEhBUkRFUiAoZmV3ZXIgbGV0dGVycyB0byBoaXQsIGxlc3MgY29udGV4dCksIGFuZCBMT05HRVIgcXVvdGVzIGFyZSBFQVNJRVIgKG1vcmUgY2hhbmNlcyBmb3IgbGV0dGVycyB0byBsYW5kKS4gUmF0ZSBieSBsZW5ndGggYW5kIGZhbWlsaWFyaXR5LCBub3QgbGVuZ3RoIGFsb25lLiIsCiAgICAibW92aWUiOiAiT3B0aW9uYWwuIFRoZSBmaWxtIHRoZSBxdW90ZSBpcyBmcm9tLiBMZWF2ZSBhcyBhbiBlbXB0eSBzdHJpbmcgaWYgdW5rbm93bi4gU2hvd24gb25seSBhZnRlciBhIHJvdW5kIGVuZHMsIG5ldmVyIGR1cmluZyBwbGF5LiIsCiAgICAicXVvdGUiOiAiUkVRVUlSRUQuIFRoZSBmdWxsIHF1b3RlIHRleHQsIGV4YWN0bHkgYXMgaXQgc2hvdWxkIGFwcGVhciBvbiB0aGUgYm9hcmQuIFB1bmN0dWF0aW9uIGlzIHNob3duIGF1dG9tYXRpY2FsbHk7IG9ubHkgQS1aIGxldHRlcnMgYXJlIGd1ZXNzZWQuIiwKICAgICJ5ZWFyIjogIk9wdGlvbmFsLiBUaGUgZmlsbSdzIHJlbGVhc2UgeWVhciBhcyBhIG51bWJlciwgb3IgbnVsbCBpZiB1bmtub3duLiIKICB9LAogICJleGFtcGxlX2VudHJ5IjogewogICAgImRpZmZpY3VsdHkiOiAibWVkaXVtIiwKICAgICJtb3ZpZSI6ICIiLAogICAgInF1b3RlIjogIllPVVIgUVVPVEUgR09FUyBIRVJFLiIsCiAgICAieWVhciI6IG51bGwKICB9LAogICJxdW90ZXMiOiBbXQp9Cg==) is loaded separately into her slot
+           (data:application/json;base64,ewogICAgImFib3V0IjogIlF1b3RlIGRhdGFiYXNlIGZvciBIYW5nTW92LiBUaGUgZ2FtZSAoaW5kZXguaHRtbCkgbG9hZHMgdGhpcyBmaWxlIGF0IHN0YXJ0dXAgXHUyMDE0IHRoZSBxdW90ZXMgdGhlbXNlbHZlcyBhcmUgTk9UIHN0b3JlZCBpbiB0aGUgZ2FtZSBjb2RlLiBUbyBzdGF5IGNvbXBhdGlibGUsIGV2ZXJ5IGRhdGFiYXNlIG11c3QgdXNlIHRoaXMgZXhhY3Qgc2FtZSBmb3JtYXQ6IGEgdG9wLWxldmVsIG9iamVjdCB3aXRoIGEgJ3F1b3RlcycgYXJyYXksIGFuZCBlYWNoIGVudHJ5IGFuIG9iamVjdCB3aXRoIHRoZSBmaWVsZHMgYmVsb3cuIENvcHkgdGhpcyBmaWxlLCBrZWVwIHRoZSBzdHJ1Y3R1cmUsIGFuZCBqdXN0IGFkZCwgY2hhbmdlLCBvciByZW1vdmUgZW50cmllcyBpbiB0aGUgJ3F1b3RlcycgYXJyYXkuIiwKICAgICJleGFtcGxlX2VudHJ5IjogewogICAgICAgICJkaWZmaWN1bHR5IjogIm1lZGl1bSIsCiAgICAgICAgIm1vdmllIjogIiIsCiAgICAgICAgInF1b3RlIjogIllPVVIgUVVPVEUgR09FUyBIRVJFLiIKICAgIH0sCiAgICAiZmllbGRzIjogewogICAgICAgICJkaWZmaWN1bHR5IjogIk9QVElPTkFMLiBPbmUgb2Y6IGVhc3ksIG1lZGl1bSwgaGFyZC4gTm90ZTogaW4gaGFuZ21hbiBTSE9SVEVSIHF1b3RlcyBhcmUgSEFSREVSIChmZXdlciBsZXR0ZXJzIHRvIGhpdCwgbGVzcyBjb250ZXh0KSwgYW5kIExPTkdFUiBxdW90ZXMgYXJlIEVBU0lFUiAobW9yZSBjaGFuY2VzIGZvciBsZXR0ZXJzIHRvIGxhbmQpLiBSYXRlIGJ5IGxlbmd0aCBhbmQgZmFtaWxpYXJpdHksIG5vdCBsZW5ndGggYWxvbmUuIiwKICAgICAgICAibW92aWUiOiAiUkVRVUlSRUQuIFRoZSBmaWxtIHRoZSBxdW90ZSBpcyBmcm9tLiBTaG93biBvbmx5IGFmdGVyIGEgcm91bmQgZW5kcywgbmV2ZXIgZHVyaW5nIHBsYXkuIiwKICAgICAgICAicXVvdGUiOiAiUkVRVUlSRUQuIFRoZSBmdWxsIHF1b3RlIHRleHQsIGV4YWN0bHkgYXMgaXQgc2hvdWxkIGFwcGVhciBvbiB0aGUgYm9hcmQuIFB1bmN0dWF0aW9uIGlzIHNob3duIGF1dG9tYXRpY2FsbHk7IG9ubHkgQS1aIGxldHRlcnMgYXJlIGd1ZXNzZWQuIgogICAgfSwKICAgICJuYW1lIjogIkhhbmdNb3YgUXVlZW4gUXVvdGVzIERhdGFiYXNlIiwKICAgICJxdW90ZXMiOiBbCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJlYXN5IiwKICAgICAgICAgICAgIm1vdmllIjogIlN0YXIgV2FycyIsCiAgICAgICAgICAgICJxdW90ZSI6ICJNYXkgdGhlIEZvcmNlIGJlIHdpdGggeW91LiIKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICAgImRpZmZpY3VsdHkiOiAiZWFzeSIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJGb3JyZXN0IEd1bXAiLAogICAgICAgICAgICAicXVvdGUiOiAiTGlmZSBpcyBsaWtlIGEgYm94IG9mIGNob2NvbGF0ZXMuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJlYXN5IiwKICAgICAgICAgICAgIm1vdmllIjogIlRpdGFuaWMiLAogICAgICAgICAgICAicXVvdGUiOiAiSSdtIHRoZSBraW5nIG9mIHRoZSB3b3JsZCEiCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogImVhc3kiLAogICAgICAgICAgICAibW92aWUiOiAiR29uZSB3aXRoIHRoZSBXaW5kIiwKICAgICAgICAgICAgInF1b3RlIjogIkZyYW5rbHksIG15IGRlYXIsIEkgZG9uJ3QgZ2l2ZSBhIGRhbW4uIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJlYXN5IiwKICAgICAgICAgICAgIm1vdmllIjogIlRvcCBHdW4iLAogICAgICAgICAgICAicXVvdGUiOiAiSSBmZWVsIHRoZSBuZWVkLCB0aGUgbmVlZCBmb3Igc3BlZWQuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJlYXN5IiwKICAgICAgICAgICAgIm1vdmllIjogIlNjYXJmYWNlIiwKICAgICAgICAgICAgInF1b3RlIjogIlNheSBoZWxsbyB0byBteSBsaXR0bGUgZnJpZW5kISIKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICAgImRpZmZpY3VsdHkiOiAiZWFzeSIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJUaGUgR29kZmF0aGVyIFBhcnQgSUkiLAogICAgICAgICAgICAicXVvdGUiOiAiS2VlcCB5b3VyIGZyaWVuZHMgY2xvc2UsIGJ1dCB5b3VyIGVuZW1pZXMgY2xvc2VyLiIKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICAgImRpZmZpY3VsdHkiOiAibWVkaXVtIiwKICAgICAgICAgICAgIm1vdmllIjogIkNhc2FibGFuY2EiLAogICAgICAgICAgICAicXVvdGUiOiAiSGVyZSdzIGxvb2tpbmcgYXQgeW91LCBraWQuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJtZWRpdW0iLAogICAgICAgICAgICAibW92aWUiOiAiQSBGZXcgR29vZCBNZW4iLAogICAgICAgICAgICAicXVvdGUiOiAiWW91IGNhbid0IGhhbmRsZSB0aGUgdHJ1dGghIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJtZWRpdW0iLAogICAgICAgICAgICAibW92aWUiOiAiVGhlIFdpemFyZCBvZiBPeiIsCiAgICAgICAgICAgICJxdW90ZSI6ICJUaGVyZSdzIG5vIHBsYWNlIGxpa2UgaG9tZS4iCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogIm1lZGl1bSIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJUZXJtaW5hdG9yIDI6IEp1ZGdtZW50IERheSIsCiAgICAgICAgICAgICJxdW90ZSI6ICJIYXN0YSBsYSB2aXN0YSwgYmFieS4iCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogIm1lZGl1bSIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJUYXhpIERyaXZlciIsCiAgICAgICAgICAgICJxdW90ZSI6ICJZb3UgdGFsa2luJyB0byBtZT8iCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogIm1lZGl1bSIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJUaGUgU2l4dGggU2Vuc2UiLAogICAgICAgICAgICAicXVvdGUiOiAiSSBzZWUgZGVhZCBwZW9wbGUuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJtZWRpdW0iLAogICAgICAgICAgICAibW92aWUiOiAiVG95IFN0b3J5IiwKICAgICAgICAgICAgInF1b3RlIjogIlRvIGluZmluaXR5IGFuZCBiZXlvbmQhIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJtZWRpdW0iLAogICAgICAgICAgICAibW92aWUiOiAiSmVycnkgTWFndWlyZSIsCiAgICAgICAgICAgICJxdW90ZSI6ICJZb3UgaGFkIG1lIGF0IGhlbGxvLiIKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICAgImRpZmZpY3VsdHkiOiAiaGFyZCIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJUaGUgVGVybWluYXRvciIsCiAgICAgICAgICAgICJxdW90ZSI6ICJJJ2xsIGJlIGJhY2suIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJoYXJkIiwKICAgICAgICAgICAgIm1vdmllIjogIkRyLiBObyIsCiAgICAgICAgICAgICJxdW90ZSI6ICJCb25kLiBKYW1lcyBCb25kLiIKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICAgImRpZmZpY3VsdHkiOiAiaGFyZCIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJFLlQuIHRoZSBFeHRyYS1UZXJyZXN0cmlhbCIsCiAgICAgICAgICAgICJxdW90ZSI6ICJFLlQuIHBob25lIGhvbWUuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJoYXJkIiwKICAgICAgICAgICAgIm1vdmllIjogIkZvcnJlc3QgR3VtcCIsCiAgICAgICAgICAgICJxdW90ZSI6ICJSdW4sIEZvcnJlc3QsIHJ1biEiCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogImhhcmQiLAogICAgICAgICAgICAibW92aWUiOiAiRmluZGluZyBOZW1vIiwKICAgICAgICAgICAgInF1b3RlIjogIkp1c3Qga2VlcCBzd2ltbWluZy4iCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogIm1lZGl1bSIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJJcm9uIE1hbiIsCiAgICAgICAgICAgICJxdW90ZSI6ICJJIGFtIElyb24gTWFuLiIKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICAgImRpZmZpY3VsdHkiOiAibWVkaXVtIiwKICAgICAgICAgICAgIm1vdmllIjogIkF2ZW5nZXJzOiBFbmRnYW1lIiwKICAgICAgICAgICAgInF1b3RlIjogIkkgbG92ZSB5b3UgMzAwMC4iCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogIm1lZGl1bSIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJUaGUgQXZlbmdlcnMiLAogICAgICAgICAgICAicXVvdGUiOiAiR2VuaXVzLCBiaWxsaW9uYWlyZSwgcGxheWJveSwgcGhpbGFudGhyb3Bpc3QuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJlYXN5IiwKICAgICAgICAgICAgIm1vdmllIjogIklyb24gTWFuIiwKICAgICAgICAgICAgInF1b3RlIjogIlNvbWV0aW1lcyB5b3UgZ290dGEgcnVuIGJlZm9yZSB5b3UgY2FuIHdhbGsuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJoYXJkIiwKICAgICAgICAgICAgIm1vdmllIjogIkRlYWRwb29sIiwKICAgICAgICAgICAgInF1b3RlIjogIk1heGltdW0gZWZmb3J0ISIKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICAgImRpZmZpY3VsdHkiOiAiZWFzeSIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJEZWFkcG9vbCIsCiAgICAgICAgICAgICJxdW90ZSI6ICJXaXRoIGdyZWF0IHBvd2VyIGNvbWVzIGdyZWF0IGlycmVzcG9uc2liaWxpdHkuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJlYXN5IiwKICAgICAgICAgICAgIm1vdmllIjogIkRlYWRwb29sIiwKICAgICAgICAgICAgInF1b3RlIjogIllvdSBtYXkgYmUgd29uZGVyaW5nIHdoeSB0aGUgcmVkIHN1aXQuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJlYXN5IiwKICAgICAgICAgICAgIm1vdmllIjogIlNwaWRlci1NYW4iLAogICAgICAgICAgICAicXVvdGUiOiAiV2l0aCBncmVhdCBwb3dlciBjb21lcyBncmVhdCByZXNwb25zaWJpbGl0eS4iCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogImVhc3kiLAogICAgICAgICAgICAibW92aWUiOiAiU3BpZGVyLU1hbiAyIiwKICAgICAgICAgICAgInF1b3RlIjogIkkgYmVsaWV2ZSB0aGVyZSdzIGEgaGVybyBpbiBhbGwgb2YgdXMuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJtZWRpdW0iLAogICAgICAgICAgICAibW92aWUiOiAiU3BpZGVyLU1hbjogSW50byB0aGUgU3BpZGVyLVZlcnNlIiwKICAgICAgICAgICAgInF1b3RlIjogIkFueW9uZSBjYW4gd2VhciB0aGUgbWFzay4iCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogImVhc3kiLAogICAgICAgICAgICAibW92aWUiOiAiQnVsbGV0IFRyYWluIiwKICAgICAgICAgICAgInF1b3RlIjogIllvdSBwdXQgcGVhY2Ugb3V0IGluIHRoZSB3b3JsZCwgeW91IGdldCBwZWFjZSBiYWNrLiIKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICAgImRpZmZpY3VsdHkiOiAibWVkaXVtIiwKICAgICAgICAgICAgIm1vdmllIjogIkJ1bGxldCBUcmFpbiIsCiAgICAgICAgICAgICJxdW90ZSI6ICJIdXJ0IHBlb3BsZSBodXJ0IHBlb3BsZS4iCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogIm1lZGl1bSIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJCdWxsZXQgVHJhaW4iLAogICAgICAgICAgICAicXVvdGUiOiAiTXkgYmFkIGx1Y2sgaXMgYmlibGljYWwuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJoYXJkIiwKICAgICAgICAgICAgIm1vdmllIjogIlRoZSBNYXNrIiwKICAgICAgICAgICAgInF1b3RlIjogIlNtb2tpbichIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJoYXJkIiwKICAgICAgICAgICAgIm1vdmllIjogIlRoZSBNYXNrIiwKICAgICAgICAgICAgInF1b3RlIjogIlNvbWVib2R5IHN0b3AgbWUhIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJlYXN5IiwKICAgICAgICAgICAgIm1vdmllIjogIlRoZSBNYXNrIiwKICAgICAgICAgICAgInF1b3RlIjogIkl0J3MgcGFydHkgdGltZSEgUC1BLVItVC1ZPyBCZWNhdXNlIEkgZ290dGEhIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJtZWRpdW0iLAogICAgICAgICAgICAibW92aWUiOiAiSmVycnkgTWFndWlyZSIsCiAgICAgICAgICAgICJxdW90ZSI6ICJIZWxwIG1lIGhlbHAgeW91LiIKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICAgImRpZmZpY3VsdHkiOiAiaGFyZCIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJKZXJyeSBNYWd1aXJlIiwKICAgICAgICAgICAgInF1b3RlIjogIllvdSBjb21wbGV0ZSBtZS4iCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogImVhc3kiLAogICAgICAgICAgICAibW92aWUiOiAiSmVycnkgTWFndWlyZSIsCiAgICAgICAgICAgICJxdW90ZSI6ICJEaWQgeW91IGtub3cgdGhlIGh1bWFuIGhlYWQgd2VpZ2hzIDggcG91bmRzPyIKICAgICAgICB9CiAgICBdLAogICAgInZlcnNpb24iOiAxCn0=) is loaded separately into her slot
            when it contains quotes. There is no other database file. */
         function loadBundledQuotes(){
           var paths = ["data:application/json;base64,eyJhYm91dCI6IlRoZSBLaW5nJ3MgcXVvdGVzIGRhdGFiYXNlIGZvciBIYW5nbW92IChraW5nLXF1b3Rlcy5qc29uKS4gVGhlIGdhbWUgbG9hZHMgdGhpcyBmaWxlIGF1dG9tYXRpY2FsbHkgb24gc3RhcnR1cCBhbmQgZGVhbHMgdGhlIGZpcnN0IHB1enpsZSByaWdodCBhd2F5LiBBZGQgeW91ciBvd24gZW50cmllcyB0byB0aGUgcXVvdGVzIGFycmF5IHRvIGdyb3cgdGhlIEtpbmcncyBsaXN0LiBUaGlzIGlzIG9uZSBvZiBvbmx5IHR3byBkYXRhYmFzZSBmaWxlcyDigJQgdGhlIG90aGVyIGlzIHF1ZWVuLXF1b3Rlcy5qc29uLCB0aGUgUXVlZW4ncyBzZXBhcmF0ZSBsaXN0LiBCb3RoIHVzZSB0aGlzIGV4YWN0IHNhbWUgZm9ybWF0IHNvIHRoZXkgc3RheSBjb21wYXRpYmxlIGFuZCBuZXZlciBtaXguIiwiZXhhbXBsZV9lbnRyeSI6eyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiIiLCJxdW90ZSI6IllPVVIgUVVPVEUgR09FUyBIRVJFLiIsInllYXIiOm51bGx9LCJmaWVsZHMiOnsiZGlmZmljdWx0eSI6Ik9wdGlvbmFsLiBPbmUgb2Y6IGVhc3ksIG1lZGl1bSwgaGFyZC4gTm90ZTogaW4gaGFuZ21hbiBTSE9SVEVSIHF1b3RlcyBhcmUgSEFSREVSIChmZXdlciBsZXR0ZXJzIHRvIGhpdCwgbGVzcyBjb250ZXh0KSwgYW5kIExPTkdFUiBxdW90ZXMgYXJlIEVBU0lFUiAobW9yZSBjaGFuY2VzIGZvciBsZXR0ZXJzIHRvIGxhbmQpLiBSYXRlIGJ5IGxlbmd0aCBhbmQgZmFtaWxpYXJpdHksIG5vdCBsZW5ndGggYWxvbmUuIiwibW92aWUiOiJPcHRpb25hbC4gVGhlIGZpbG0gdGhlIHF1b3RlIGlzIGZyb20uIExlYXZlIGFzIGFuIGVtcHR5IHN0cmluZyBpZiB1bmtub3duLiBTaG93biBvbmx5IGFmdGVyIGEgcm91bmQgZW5kcywgbmV2ZXIgZHVyaW5nIHBsYXkuIiwicXVvdGUiOiJSRVFVSVJFRC4gVGhlIGZ1bGwgcXVvdGUgdGV4dCwgZXhhY3RseSBhcyBpdCBzaG91bGQgYXBwZWFyIG9uIHRoZSBib2FyZC4gUHVuY3R1YXRpb24gaXMgc2hvd24gYXV0b21hdGljYWxseTsgb25seSBBLVogbGV0dGVycyBhcmUgZ3Vlc3NlZC4iLCJ5ZWFyIjoiT3B0aW9uYWwuIFRoZSBmaWxtJ3MgcmVsZWFzZSB5ZWFyIGFzIGEgbnVtYmVyLCBvciBudWxsIGlmIHVua25vd24uIn0sIm5hbWUiOiJLaW5nJ3MgSGFuZ21vdiBRdW90ZXMiLCJxdW90ZXMiOlt7ImRpZmZpY3VsdHkiOiJlYXN5IiwibW92aWUiOiJCZWRhenpsZWQiLCJxdW90ZSI6IlRoZSBkZXZpbCBjaGVhdGVkIG1lIG91dCBvZiBhIGhhbWJ1cmdlciEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6IkV2b2x1dGlvbiIsInF1b3RlIjoiVGFrZSBpdCEgVGFrZSB0aGUgbGVnISIsInllYXIiOm51bGx9LHsiZGlmZmljdWx0eSI6ImVhc3kiLCJtb3ZpZSI6IkV2b2x1dGlvbiIsInF1b3RlIjoiRnJ1aXQgYmFza2V0IGZvciBHZW5lcmFsIFdpbHNvbiEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJoYXJkIiwibW92aWUiOiJUaGUgR29sZGVuIENoaWxkIiwicXVvdGUiOiJDaHVua3kgYXNzZXM/IiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiZWFzeSIsIm1vdmllIjoiVGhlIEdvbGRlbiBDaGlsZCIsInF1b3RlIjoiVGhhdCdzIHRoZSBkdWRlIHRoYXQgdG9vayBteSBtb25leSEiLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6Ik1lbiBpbiBCbGFjayAzIiwicXVvdGUiOiJQZW9wbGUgd2lsbCBiZSBtb3ZlZC4iLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJtZWRpdW0iLCJtb3ZpZSI6IlJ1c2ggSG91ciIsInF1b3RlIjoiWW91IHdhbnQgYW55IGZpdmVzIHdpdGggdGhhdD8iLCJ5ZWFyIjpudWxsfSx7ImRpZmZpY3VsdHkiOiJlYXN5IiwibW92aWUiOiJTcGFjZSBCYWxscyIsInF1b3RlIjoiV2hhdD8gWW91IHdlbnQgb3ZlciBteSBoZWxtZXQ/IiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoibWVkaXVtIiwibW92aWUiOiJTcGFjZSBCYWxscyIsInF1b3RlIjoiU21va2UgaWYgeW91IGdvdCAnZW0uIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiU3BhY2UgQmFsbHMiLCJxdW90ZSI6Ikx1ZGljcm91cyBzcGVlZCwgZ28hIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiVGl0YW4gQS5FLiIsInF1b3RlIjoiU3RvcCBmaWRnZXRpbmcsIHdvcm0hIiwieWVhciI6bnVsbH0seyJkaWZmaWN1bHR5IjoiaGFyZCIsIm1vdmllIjoiVHJvcGljIFRodW5kZXIiLCJxdW90ZSI6IlN0dXBpZCBhc3MgSmFjay4uLiIsInllYXIiOm51bGx9XSwidmVyc2lvbiI6MX0=", "king-quotes.json"];
@@ -1238,7 +1525,7 @@
           return tryPath(0);
         }
         function loadQueenBundledQuotes(){
-          return fetch("data:application/json;base64,ewogICJ2ZXJzaW9uIjogMSwKICAibmFtZSI6ICJRdWVlbidzIEhhbmdtb3YgUXVvdGVzIiwKICAiYWJvdXQiOiAiVGhlIFF1ZWVuJ3MgcXVvdGVzIGRhdGFiYXNlIGZvciBIYW5nbW92IChxdWVlbi1xdW90ZXMuanNvbikuIEFkZCB0aGUgUXVlZW4ncyBvd24gZW50cmllcyB0byB0aGUgcXVvdGVzIGFycmF5IHRvIGJ1aWxkIGhlciBsaXN0LiBUaGUgaG9zdCBjYW4gbG9hZCB0aGlzIGZpbGUgaW50byB0aGUgUXVlZW4ncyBzbG90IHNvIHRoZSBQbGF5ZXIncyBwdXp6bGVzIGNvbWUgZnJvbSBpdC4gVGhpcyBpcyBvbmUgb2Ygb25seSB0d28gZGF0YWJhc2UgZmlsZXMg4oCUIHRoZSBvdGhlciBpcyBraW5nLXF1b3Rlcy5qc29uLCB0aGUgS2luZydzIHNlcGFyYXRlIGxpc3QuIEJvdGggdXNlIHRoaXMgZXhhY3Qgc2FtZSBmb3JtYXQgc28gdGhleSBzdGF5IGNvbXBhdGlibGUgYW5kIG5ldmVyIG1peC4iLAogICJmaWVsZHMiOiB7CiAgICAiZGlmZmljdWx0eSI6ICJPcHRpb25hbC4gT25lIG9mOiBlYXN5LCBtZWRpdW0sIGhhcmQuIE5vdGU6IGluIGhhbmdtYW4gU0hPUlRFUiBxdW90ZXMgYXJlIEhBUkRFUiAoZmV3ZXIgbGV0dGVycyB0byBoaXQsIGxlc3MgY29udGV4dCksIGFuZCBMT05HRVIgcXVvdGVzIGFyZSBFQVNJRVIgKG1vcmUgY2hhbmNlcyBmb3IgbGV0dGVycyB0byBsYW5kKS4gUmF0ZSBieSBsZW5ndGggYW5kIGZhbWlsaWFyaXR5LCBub3QgbGVuZ3RoIGFsb25lLiIsCiAgICAibW92aWUiOiAiT3B0aW9uYWwuIFRoZSBmaWxtIHRoZSBxdW90ZSBpcyBmcm9tLiBMZWF2ZSBhcyBhbiBlbXB0eSBzdHJpbmcgaWYgdW5rbm93bi4gU2hvd24gb25seSBhZnRlciBhIHJvdW5kIGVuZHMsIG5ldmVyIGR1cmluZyBwbGF5LiIsCiAgICAicXVvdGUiOiAiUkVRVUlSRUQuIFRoZSBmdWxsIHF1b3RlIHRleHQsIGV4YWN0bHkgYXMgaXQgc2hvdWxkIGFwcGVhciBvbiB0aGUgYm9hcmQuIFB1bmN0dWF0aW9uIGlzIHNob3duIGF1dG9tYXRpY2FsbHk7IG9ubHkgQS1aIGxldHRlcnMgYXJlIGd1ZXNzZWQuIiwKICAgICJ5ZWFyIjogIk9wdGlvbmFsLiBUaGUgZmlsbSdzIHJlbGVhc2UgeWVhciBhcyBhIG51bWJlciwgb3IgbnVsbCBpZiB1bmtub3duLiIKICB9LAogICJleGFtcGxlX2VudHJ5IjogewogICAgImRpZmZpY3VsdHkiOiAibWVkaXVtIiwKICAgICJtb3ZpZSI6ICIiLAogICAgInF1b3RlIjogIllPVVIgUVVPVEUgR09FUyBIRVJFLiIsCiAgICAieWVhciI6IG51bGwKICB9LAogICJxdW90ZXMiOiBbXQp9Cg==", { cache: "no-cache" }).then(function(r){
+          return fetch("data:application/json;base64,ewogICAgImFib3V0IjogIlF1b3RlIGRhdGFiYXNlIGZvciBIYW5nTW92LiBUaGUgZ2FtZSAoaW5kZXguaHRtbCkgbG9hZHMgdGhpcyBmaWxlIGF0IHN0YXJ0dXAgXHUyMDE0IHRoZSBxdW90ZXMgdGhlbXNlbHZlcyBhcmUgTk9UIHN0b3JlZCBpbiB0aGUgZ2FtZSBjb2RlLiBUbyBzdGF5IGNvbXBhdGlibGUsIGV2ZXJ5IGRhdGFiYXNlIG11c3QgdXNlIHRoaXMgZXhhY3Qgc2FtZSBmb3JtYXQ6IGEgdG9wLWxldmVsIG9iamVjdCB3aXRoIGEgJ3F1b3RlcycgYXJyYXksIGFuZCBlYWNoIGVudHJ5IGFuIG9iamVjdCB3aXRoIHRoZSBmaWVsZHMgYmVsb3cuIENvcHkgdGhpcyBmaWxlLCBrZWVwIHRoZSBzdHJ1Y3R1cmUsIGFuZCBqdXN0IGFkZCwgY2hhbmdlLCBvciByZW1vdmUgZW50cmllcyBpbiB0aGUgJ3F1b3RlcycgYXJyYXkuIiwKICAgICJleGFtcGxlX2VudHJ5IjogewogICAgICAgICJkaWZmaWN1bHR5IjogIm1lZGl1bSIsCiAgICAgICAgIm1vdmllIjogIiIsCiAgICAgICAgInF1b3RlIjogIllPVVIgUVVPVEUgR09FUyBIRVJFLiIKICAgIH0sCiAgICAiZmllbGRzIjogewogICAgICAgICJkaWZmaWN1bHR5IjogIk9QVElPTkFMLiBPbmUgb2Y6IGVhc3ksIG1lZGl1bSwgaGFyZC4gTm90ZTogaW4gaGFuZ21hbiBTSE9SVEVSIHF1b3RlcyBhcmUgSEFSREVSIChmZXdlciBsZXR0ZXJzIHRvIGhpdCwgbGVzcyBjb250ZXh0KSwgYW5kIExPTkdFUiBxdW90ZXMgYXJlIEVBU0lFUiAobW9yZSBjaGFuY2VzIGZvciBsZXR0ZXJzIHRvIGxhbmQpLiBSYXRlIGJ5IGxlbmd0aCBhbmQgZmFtaWxpYXJpdHksIG5vdCBsZW5ndGggYWxvbmUuIiwKICAgICAgICAibW92aWUiOiAiUkVRVUlSRUQuIFRoZSBmaWxtIHRoZSBxdW90ZSBpcyBmcm9tLiBTaG93biBvbmx5IGFmdGVyIGEgcm91bmQgZW5kcywgbmV2ZXIgZHVyaW5nIHBsYXkuIiwKICAgICAgICAicXVvdGUiOiAiUkVRVUlSRUQuIFRoZSBmdWxsIHF1b3RlIHRleHQsIGV4YWN0bHkgYXMgaXQgc2hvdWxkIGFwcGVhciBvbiB0aGUgYm9hcmQuIFB1bmN0dWF0aW9uIGlzIHNob3duIGF1dG9tYXRpY2FsbHk7IG9ubHkgQS1aIGxldHRlcnMgYXJlIGd1ZXNzZWQuIgogICAgfSwKICAgICJuYW1lIjogIkhhbmdNb3YgUXVlZW4gUXVvdGVzIERhdGFiYXNlIiwKICAgICJxdW90ZXMiOiBbCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJlYXN5IiwKICAgICAgICAgICAgIm1vdmllIjogIlN0YXIgV2FycyIsCiAgICAgICAgICAgICJxdW90ZSI6ICJNYXkgdGhlIEZvcmNlIGJlIHdpdGggeW91LiIKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICAgImRpZmZpY3VsdHkiOiAiZWFzeSIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJGb3JyZXN0IEd1bXAiLAogICAgICAgICAgICAicXVvdGUiOiAiTGlmZSBpcyBsaWtlIGEgYm94IG9mIGNob2NvbGF0ZXMuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJlYXN5IiwKICAgICAgICAgICAgIm1vdmllIjogIlRpdGFuaWMiLAogICAgICAgICAgICAicXVvdGUiOiAiSSdtIHRoZSBraW5nIG9mIHRoZSB3b3JsZCEiCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogImVhc3kiLAogICAgICAgICAgICAibW92aWUiOiAiR29uZSB3aXRoIHRoZSBXaW5kIiwKICAgICAgICAgICAgInF1b3RlIjogIkZyYW5rbHksIG15IGRlYXIsIEkgZG9uJ3QgZ2l2ZSBhIGRhbW4uIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJlYXN5IiwKICAgICAgICAgICAgIm1vdmllIjogIlRvcCBHdW4iLAogICAgICAgICAgICAicXVvdGUiOiAiSSBmZWVsIHRoZSBuZWVkLCB0aGUgbmVlZCBmb3Igc3BlZWQuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJlYXN5IiwKICAgICAgICAgICAgIm1vdmllIjogIlNjYXJmYWNlIiwKICAgICAgICAgICAgInF1b3RlIjogIlNheSBoZWxsbyB0byBteSBsaXR0bGUgZnJpZW5kISIKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICAgImRpZmZpY3VsdHkiOiAiZWFzeSIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJUaGUgR29kZmF0aGVyIFBhcnQgSUkiLAogICAgICAgICAgICAicXVvdGUiOiAiS2VlcCB5b3VyIGZyaWVuZHMgY2xvc2UsIGJ1dCB5b3VyIGVuZW1pZXMgY2xvc2VyLiIKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICAgImRpZmZpY3VsdHkiOiAibWVkaXVtIiwKICAgICAgICAgICAgIm1vdmllIjogIkNhc2FibGFuY2EiLAogICAgICAgICAgICAicXVvdGUiOiAiSGVyZSdzIGxvb2tpbmcgYXQgeW91LCBraWQuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJtZWRpdW0iLAogICAgICAgICAgICAibW92aWUiOiAiQSBGZXcgR29vZCBNZW4iLAogICAgICAgICAgICAicXVvdGUiOiAiWW91IGNhbid0IGhhbmRsZSB0aGUgdHJ1dGghIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJtZWRpdW0iLAogICAgICAgICAgICAibW92aWUiOiAiVGhlIFdpemFyZCBvZiBPeiIsCiAgICAgICAgICAgICJxdW90ZSI6ICJUaGVyZSdzIG5vIHBsYWNlIGxpa2UgaG9tZS4iCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogIm1lZGl1bSIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJUZXJtaW5hdG9yIDI6IEp1ZGdtZW50IERheSIsCiAgICAgICAgICAgICJxdW90ZSI6ICJIYXN0YSBsYSB2aXN0YSwgYmFieS4iCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogIm1lZGl1bSIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJUYXhpIERyaXZlciIsCiAgICAgICAgICAgICJxdW90ZSI6ICJZb3UgdGFsa2luJyB0byBtZT8iCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogIm1lZGl1bSIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJUaGUgU2l4dGggU2Vuc2UiLAogICAgICAgICAgICAicXVvdGUiOiAiSSBzZWUgZGVhZCBwZW9wbGUuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJtZWRpdW0iLAogICAgICAgICAgICAibW92aWUiOiAiVG95IFN0b3J5IiwKICAgICAgICAgICAgInF1b3RlIjogIlRvIGluZmluaXR5IGFuZCBiZXlvbmQhIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJtZWRpdW0iLAogICAgICAgICAgICAibW92aWUiOiAiSmVycnkgTWFndWlyZSIsCiAgICAgICAgICAgICJxdW90ZSI6ICJZb3UgaGFkIG1lIGF0IGhlbGxvLiIKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICAgImRpZmZpY3VsdHkiOiAiaGFyZCIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJUaGUgVGVybWluYXRvciIsCiAgICAgICAgICAgICJxdW90ZSI6ICJJJ2xsIGJlIGJhY2suIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJoYXJkIiwKICAgICAgICAgICAgIm1vdmllIjogIkRyLiBObyIsCiAgICAgICAgICAgICJxdW90ZSI6ICJCb25kLiBKYW1lcyBCb25kLiIKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICAgImRpZmZpY3VsdHkiOiAiaGFyZCIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJFLlQuIHRoZSBFeHRyYS1UZXJyZXN0cmlhbCIsCiAgICAgICAgICAgICJxdW90ZSI6ICJFLlQuIHBob25lIGhvbWUuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJoYXJkIiwKICAgICAgICAgICAgIm1vdmllIjogIkZvcnJlc3QgR3VtcCIsCiAgICAgICAgICAgICJxdW90ZSI6ICJSdW4sIEZvcnJlc3QsIHJ1biEiCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogImhhcmQiLAogICAgICAgICAgICAibW92aWUiOiAiRmluZGluZyBOZW1vIiwKICAgICAgICAgICAgInF1b3RlIjogIkp1c3Qga2VlcCBzd2ltbWluZy4iCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogIm1lZGl1bSIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJJcm9uIE1hbiIsCiAgICAgICAgICAgICJxdW90ZSI6ICJJIGFtIElyb24gTWFuLiIKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICAgImRpZmZpY3VsdHkiOiAibWVkaXVtIiwKICAgICAgICAgICAgIm1vdmllIjogIkF2ZW5nZXJzOiBFbmRnYW1lIiwKICAgICAgICAgICAgInF1b3RlIjogIkkgbG92ZSB5b3UgMzAwMC4iCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogIm1lZGl1bSIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJUaGUgQXZlbmdlcnMiLAogICAgICAgICAgICAicXVvdGUiOiAiR2VuaXVzLCBiaWxsaW9uYWlyZSwgcGxheWJveSwgcGhpbGFudGhyb3Bpc3QuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJlYXN5IiwKICAgICAgICAgICAgIm1vdmllIjogIklyb24gTWFuIiwKICAgICAgICAgICAgInF1b3RlIjogIlNvbWV0aW1lcyB5b3UgZ290dGEgcnVuIGJlZm9yZSB5b3UgY2FuIHdhbGsuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJoYXJkIiwKICAgICAgICAgICAgIm1vdmllIjogIkRlYWRwb29sIiwKICAgICAgICAgICAgInF1b3RlIjogIk1heGltdW0gZWZmb3J0ISIKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICAgImRpZmZpY3VsdHkiOiAiZWFzeSIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJEZWFkcG9vbCIsCiAgICAgICAgICAgICJxdW90ZSI6ICJXaXRoIGdyZWF0IHBvd2VyIGNvbWVzIGdyZWF0IGlycmVzcG9uc2liaWxpdHkuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJlYXN5IiwKICAgICAgICAgICAgIm1vdmllIjogIkRlYWRwb29sIiwKICAgICAgICAgICAgInF1b3RlIjogIllvdSBtYXkgYmUgd29uZGVyaW5nIHdoeSB0aGUgcmVkIHN1aXQuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJlYXN5IiwKICAgICAgICAgICAgIm1vdmllIjogIlNwaWRlci1NYW4iLAogICAgICAgICAgICAicXVvdGUiOiAiV2l0aCBncmVhdCBwb3dlciBjb21lcyBncmVhdCByZXNwb25zaWJpbGl0eS4iCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogImVhc3kiLAogICAgICAgICAgICAibW92aWUiOiAiU3BpZGVyLU1hbiAyIiwKICAgICAgICAgICAgInF1b3RlIjogIkkgYmVsaWV2ZSB0aGVyZSdzIGEgaGVybyBpbiBhbGwgb2YgdXMuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJtZWRpdW0iLAogICAgICAgICAgICAibW92aWUiOiAiU3BpZGVyLU1hbjogSW50byB0aGUgU3BpZGVyLVZlcnNlIiwKICAgICAgICAgICAgInF1b3RlIjogIkFueW9uZSBjYW4gd2VhciB0aGUgbWFzay4iCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogImVhc3kiLAogICAgICAgICAgICAibW92aWUiOiAiQnVsbGV0IFRyYWluIiwKICAgICAgICAgICAgInF1b3RlIjogIllvdSBwdXQgcGVhY2Ugb3V0IGluIHRoZSB3b3JsZCwgeW91IGdldCBwZWFjZSBiYWNrLiIKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICAgImRpZmZpY3VsdHkiOiAibWVkaXVtIiwKICAgICAgICAgICAgIm1vdmllIjogIkJ1bGxldCBUcmFpbiIsCiAgICAgICAgICAgICJxdW90ZSI6ICJIdXJ0IHBlb3BsZSBodXJ0IHBlb3BsZS4iCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogIm1lZGl1bSIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJCdWxsZXQgVHJhaW4iLAogICAgICAgICAgICAicXVvdGUiOiAiTXkgYmFkIGx1Y2sgaXMgYmlibGljYWwuIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJoYXJkIiwKICAgICAgICAgICAgIm1vdmllIjogIlRoZSBNYXNrIiwKICAgICAgICAgICAgInF1b3RlIjogIlNtb2tpbichIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJoYXJkIiwKICAgICAgICAgICAgIm1vdmllIjogIlRoZSBNYXNrIiwKICAgICAgICAgICAgInF1b3RlIjogIlNvbWVib2R5IHN0b3AgbWUhIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJlYXN5IiwKICAgICAgICAgICAgIm1vdmllIjogIlRoZSBNYXNrIiwKICAgICAgICAgICAgInF1b3RlIjogIkl0J3MgcGFydHkgdGltZSEgUC1BLVItVC1ZPyBCZWNhdXNlIEkgZ290dGEhIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgICAiZGlmZmljdWx0eSI6ICJtZWRpdW0iLAogICAgICAgICAgICAibW92aWUiOiAiSmVycnkgTWFndWlyZSIsCiAgICAgICAgICAgICJxdW90ZSI6ICJIZWxwIG1lIGhlbHAgeW91LiIKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICAgImRpZmZpY3VsdHkiOiAiaGFyZCIsCiAgICAgICAgICAgICJtb3ZpZSI6ICJKZXJyeSBNYWd1aXJlIiwKICAgICAgICAgICAgInF1b3RlIjogIllvdSBjb21wbGV0ZSBtZS4iCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAgICJkaWZmaWN1bHR5IjogImVhc3kiLAogICAgICAgICAgICAibW92aWUiOiAiSmVycnkgTWFndWlyZSIsCiAgICAgICAgICAgICJxdW90ZSI6ICJEaWQgeW91IGtub3cgdGhlIGh1bWFuIGhlYWQgd2VpZ2hzIDggcG91bmRzPyIKICAgICAgICB9CiAgICBdLAogICAgInZlcnNpb24iOiAxCn0=", { cache: "no-cache" }).then(function(r){
             if (!r.ok) throw new Error("not found");
             return r.json();
           }).then(function(data){
@@ -1269,8 +1556,9 @@
             refreshOppStatus(); updateMenuCounts();
             if (net.role === "guest" && state.quote){ renderAll(); return; }
             if (net.role === "host"){
-              /* King's own list only affects Player puzzles if host chose King's database for them */
-              if (oppSource === "mine") newRound(); else renderAll();
+              /* A loaded King file only redeals a King's Host Room —
+                 it never switches another room type mid-game. */
+              if (hostRoomKind === "king"){ oppSource = "mine"; newRound(); } else renderAll();
               return;
             }
             newRound();
@@ -1278,14 +1566,16 @@
             setDbStatus(kind === "empty" ? "That file has no quotes yet — add entries under \"quotes\" and load it again." : "That file could not be read as a valid quotes .json file — check the format and try again.", "err");
           });
         }
-        /* Queen's slot loader — writes ONLY to oppDb (queen-quotes.json), and selects it for the Player. */
+        /* Queen's slot loader — writes ONLY to oppDb (queen-quotes.json). */
         function loadOppQuotesFile(file){
           readQuotesFile(file, function(parsed){
-            oppDb = parsed; oppSource = "opponent";
-            var sel = el("oppSource"); if (sel) sel.value = "opponent";
+            oppDb = parsed;
+            if (!(net.role === "host" && net.online && hostRoomKind !== "queen")) oppSource = "opponent";
             refreshOppStatus(); updateMenuCounts();
-            setOppDbStatus("Queen's database (queen-quotes.json) loaded: " + parsed.length + " quote" + (parsed.length === 1 ? "" : "s") + " ready for the Player. King's list (" + (myDb ? myDb.length + " quotes" : "built-in list") + ") was not touched.", "live");
-            if (net.role === "host" && net.online) newRound();
+            setOppDbStatus("Queen's database (queen-quotes.json) loaded: " + parsed.length + " quote" + (parsed.length === 1 ? "" : "s") + " ready for a Queen's Host Room. King's list (" + (myDb ? myDb.length + " quotes" : "built-in list") + ") was not touched.", "live");
+            /* Only a Queen's Host Room redeals from a fresh Queen file —
+               loading one never hijacks a King's or Custom room. */
+            if (net.role === "host" && net.online && hostRoomKind === "queen") newRound();
           }, function(kind){
             setOppDbStatus(kind === "empty" ? "That queen-quotes.json file has no quotes yet — add entries under \"quotes\" and load it again." : "That queen-quotes.json file could not be read as a valid quotes .json file.", "err");
           });
@@ -1298,16 +1588,15 @@
           loadOppQuotesFile(ev.target.files && ev.target.files[0]);
           ev.target.value = "";
         });
-        el("oppSource").addEventListener("change", function(){
-          oppSource = this.value;
-          refreshOppStatus();
-          if (net.role === "host" && net.online) newRound();
-        });
         el("useOppBtn").addEventListener("click", function(){
-          if (net.role === "guest"){ setOppDbStatus("You're the Player — the host picks your database. Your choice here only affects games you host.", "err"); return; }
-          refreshOppStatus();
-          if (net.role === "host") newRound();
-          else setOppDbStatus("Saved for hosting: when you create a room, Player puzzles will come from " + (oppSource === "mine" ? "King's database (king-quotes.json)" : oppSource === "opponent" ? "Queen's database (queen-quotes.json)" : "the King's built-in list (king-quotes.json)") + ".", "live");
+          if (net.role === "guest"){ setOppDbStatus("You're the Player — the host's room type picks your database. Your choice here only affects games you host.", "err"); return; }
+          if (net.role === "host" && net.online){
+            if (hostRoomKind === "queen"){ oppSource = "opponent"; newRound(); }
+            else setOppDbStatus("This room's type is locked in. Leave it and tap Create Queen's Host Room to play from the Queen's database.", "err");
+            return;
+          }
+          if (oppDb){ oppSource = "opponent"; setOppDbStatus("Queen's database ready — tap Create Queen's Host Room on the menu and the Player plays from it. No database picker needed.", "live"); }
+          else setOppDbStatus("No Queen's list loaded yet — load queen-quotes.json above first, then Create Queen's Host Room will open from it.", "err");
         });
         function downloadTemplate(){
           var template = {
@@ -1451,7 +1740,7 @@
           if (note){
             if (isSpectatorHost()) note.innerHTML = "<b>Your role: Host — watching.</b> You set the round, mode and the Player's database (King's or Queen's). Only <b>" + playerName(1) + "</b> can pick letters or solve on their phone.";
             else if (net.online && net.role === "guest") note.innerHTML = "<b>Your role: Player.</b> You're the only one who can pick letters or solve. The host is watching this same board live and chose the database this puzzle came from" + (state.dbLabel ? " (" + escapeHtml(state.dbLabel) + ")" : "") + ".";
-            else note.innerHTML = "<b>Your role: Player (solo).</b> Pick letters and solve to save Mov. Return to the menu to host a two-phone room instead.";
+            else note.innerHTML = "<b>Your role: Player (solo).</b> Pick letters and solve to save Mov. Return to the menu to host a Dual Device room instead.";
           }
         }
 
@@ -1501,11 +1790,12 @@
           var isGuest = net.role === "guest";
           var isHost = net.role === "host";
           el("newRoundBtn").disabled = isGuest;
-          el("newRoundBtn").textContent = isHost ? "New quote (host)" : isGuest ? "New quote — host deals" : "New quote";
+          el("newRoundBtn").textContent = isGuest ? "New quote — host deals"
+            : playMode === "custom" ? (isHost ? "Replay custom quote (host)" : "Replay custom quote")
+            : isHost ? "New quote (host)" : "New quote";
           el("resetBtn").disabled = isGuest;
           el("modeRegular").disabled = isGuest;
           el("modeVowelless").disabled = isGuest;
-          var oppSel = el("oppSource"); if (oppSel) oppSel.disabled = isGuest;
           var useOpp = el("useOppBtn"); if (useOpp) useOpp.disabled = isGuest;
           broadcast();
         }
@@ -1611,12 +1901,12 @@
         function newRound(){
           var active = activeDbForRound();
           var pool = active.data;
-          /* Host fallback: if Queen's database was chosen but not loaded, use the King's built-in list rather than mixing in a loaded King file */
-          if (net.role === "host" && oppSource === "opponent" && !oppDb) pool = bundledDb;
+          /* No cross-database fallback while hosting: a Queen's room with
+             no Queen quotes deals nothing rather than King's quotes. */
           if (!pool || !pool.length){
             renderAll();
             setBanner(net.role === "host"
-              ? "No quotes in the database you picked for the Player — open Single Player to load king-quotes.json or queen-quotes.json, or choose a different source on the menu, then deal again."
+              ? "No quotes in this room's database — open Single Player to load king-quotes.json or queen-quotes.json, then deal again. Nothing was substituted from the other list."
               : "No quote list loaded yet — open Single Player and load king-quotes.json to deal a puzzle.", "");
             return;
           }
@@ -1635,7 +1925,7 @@
           var idx = candidates[Math.floor(Math.random() * candidates.length)];
           state.lastQuoteIdx = idx;
           state.lastQuote = poolQuotes[idx];
-          state.dbLabel = (net.role === "host" && oppSource === "opponent" && !oppDb) ? "King's built-in list (queen-quotes.json not loaded yet)" : active.label;
+          state.dbLabel = active.label;
           state.quote = poolQuotes[idx];
           state.guessed = {}; state.wrong = 0; state.wrongLetters = [];
           state.over = false; state.winner = -1;
@@ -1715,7 +2005,7 @@
               ? "Now playing · <b>Queen's quotes</b>"
               : "Now playing · <b>King's quotes</b>";
           var nr = el("newRoundBtn");
-          if (nr && playMode === "custom" && net.role !== "guest") nr.textContent = "Replay custom quote";
+          if (nr && net.role !== "guest") nr.textContent = playMode === "custom" ? "Replay custom quote" : "New quote";
         }
         function updateMenuCounts(){
           var kc = el("kingCount"), qc = el("queenCount"), mc = el("mixedCount");
@@ -1733,14 +2023,10 @@
         }
         function startGame(source){
           playMode = source;
-          if (source === "king"){
-            oppSource = myDb ? "mine" : "bundled";
-            var selK = el("oppSource"); if (selK) selK.value = oppSource;
-          } else if (source === "queen"){
-            oppSource = "opponent";
-            var selQ = el("oppSource"); if (selQ) selQ.value = "opponent";
-          }
-          /* mixed: leave oppSource alone — it's the multiplayer picker. Solo mixed reads both slots directly. */
+          if (source === "king") oppSource = myDb ? "mine" : "bundled";
+          else if (source === "queen") oppSource = "opponent";
+          /* mixed: solo only, reads both slots directly. Hosting pools
+             come from the room button tapped, never from solo choices. */
           refreshOppStatus();
           updateNowPlaying();
           showView("game");
@@ -1776,12 +2062,19 @@
           status.className = "custom-status";
           customDb = [{ quote: raw, movie: el("customMovieInput").value.trim(), year: null, difficulty: "" }];
           state.lastQuoteIdx = -1;
+          if (net.role === "host" && net.online) hostRoomKind = "custom";
           startGame("custom");
         });
 
-        /* ---------- Rooms: create / join / leave ---------- */
+        /* ---------- Rooms: create / join / leave (Firebase) ----------
+           One room node per code. The host creates it and writes board
+           state; the Player joins it and writes actions. Leaving as
+           host deletes the room; leaving as Player just vacates the
+           Player seat, so either phone can rejoin the same code after
+           a drop and pick the board up where it left off. */
         function setOnlineStatus(text, kind){
           var s = el("onlineStatus");
+          s.hidden = !text;
           s.textContent = text;
           s.className = "online-status" + (kind ? " " + kind : "");
         }
@@ -1790,14 +2083,38 @@
           for (var i = 0; i < 5; i++) code += alphabet.charAt(Math.floor(Math.random() * alphabet.length));
           return code;
         }
+        var HOST_ROOM_LABELS = {
+          king: "Create King's Host Room",
+          queen: "Create Queen's Host Room",
+          custom: "Create Custom Quote Room"
+        };
+        function hostRoomBtn(kind){
+          return el(kind === "queen" ? "createQueenRoomBtn"
+            : kind === "custom" ? "createCustomRoomBtn" : "createKingRoomBtn");
+        }
+        function setHostButtonsEnabled(enabled){
+          ["king", "queen", "custom"].forEach(function(kind){
+            var b = hostRoomBtn(kind);
+            b.disabled = !enabled;
+            if (enabled) b.textContent = HOST_ROOM_LABELS[kind];
+          });
+          el("startCustomRoomBtn").disabled = !enabled;
+          if (enabled) el("startCustomRoomBtn").textContent = "Create room with this quote";
+        }
+        function roomKindLabel(kind){
+          return kind === "queen" ? "Queen's Host Room"
+            : kind === "custom" ? "Custom Quote Room" : "King's Host Room";
+        }
         function roomUI(inRoom){
-          el("createRoomBtn").hidden = inRoom;
+          el("hostRoomActions").hidden = inRoom;
           el("joinBtn").hidden = inRoom;
           el("joinCode").hidden = inRoom;
           if (!inRoom){
             el("joinBtn").disabled = false;
             el("joinBtn").textContent = "Join room — I'll play";
-            el("createRoomBtn").disabled = false;
+            setHostButtonsEnabled(true);
+            /* A typed custom quote survives a failed create/join — the
+               form stays as the host left it instead of vanishing. */
           }
           el("leaveBtn").hidden = !inRoom;
           /* The code stays on the menu for both phones, with the way back
@@ -1815,17 +2132,37 @@
           el("name0").disabled = inRoom && net.myIdx !== 0;
           el("name1").disabled = inRoom && net.myIdx !== 1;
         }
-        function teardownPeer(){
-          try { if (net.conn) net.conn.close(); } catch (e) {}
-          try { if (net.peer) net.peer.destroy(); } catch (e) {}
-          net.peer = null; net.conn = null;
+        function teardownRoom(){
+          stopHeartbeat();
+          if (net.roomRef){
+            try { net.roomRef.off(); } catch (e) {}
+            try { net.roomRef.onDisconnect().cancel(); } catch (e) {}
+          }
+          net.roomRef = null;
           net.online = false; net.role = ""; net.myIdx = -1; net.code = "";
+          net.lastActionId = ""; net.lastStateSeq = -1;
+          net.playerPresent = false; net.hostPresent = false;
+          hostRoomKind = "";
+          hostLiveSince = 0; lastHostSeen = 0; lastPlayerSeen = 0;
+          hostQuietWarned = false; playerQuietWarned = false;
+          hideHeartbeat();
         }
         function leaveRoom(silent){
-          var wasHost = net.role === "host";
-          teardownPeer();
+          var wasHost = net.role === "host", ref = net.roomRef;
+          net.leaving = true;
+          if (ref){
+            try {
+              if (wasHost) ref.remove();
+              else ref.update({ playerOnline: false,
+                playerHeartbeat: firebase.database.ServerValue.TIMESTAMP });
+            } catch (e) {}
+          }
+          teardownRoom();
+          net.leaving = false;
           roomUI(false);
-          if (!silent) setOnlineStatus("You left the room. You're back to solo play on this device.", "");
+          if (!silent) setOnlineStatus(wasHost
+            ? "You left and closed the room. You're back to solo play on this device."
+            : "You left the room. You're back to solo play on this device — rejoin with the same code any time the host's room is still open.", "");
           renderAll();
           if (!wasHost && !state.quote) newRound();
         }
@@ -1844,90 +2181,181 @@
             }
           } finally { net.applyingRemote = false; }
         }
-        function wireConn(conn, isHost){
-          net.conn = conn;
-          conn.on("data", function(msg){
-            if (isHost) hostHandleAction(msg);
-            else if (msg && msg.type === "state"){
-              /* Never yank the Player off the menu or How To page when a
-                 state update lands — joining already puts them on the
-                 board, and the menu's Enter button brings them back. */
-              applyState(msg.state);
-              /* Guest's "now playing" label follows the host's chosen source */
-              var lbl = String((msg.state && msg.state.dbLabel) || "");
-              playMode = /Custom/i.test(lbl) ? "custom" : /Queen/i.test(lbl) ? "queen" : "king";
-              updateNowPlaying();
+        /* One listener per phone on the whole room node: presence for
+           the heartbeat, state for the Player, actions for the host. */
+        function watchRoom(){
+          net.roomRef.on("value", function(snap){
+            var room = snap.val();
+            if (!room){
+              if (net.online && !net.leaving && net.role === "guest"){
+                var code = net.code;
+                teardownRoom();
+                roomUI(false);
+                setOnlineStatus("The host closed room " + code + ". Ask them to create a fresh room and send the new code, then tap Join room.", "err");
+                setHeartbeat("Room " + code + " closed by the host — no room is open.", "quiet");
+                renderAll();
+              }
+              return;
             }
-          });
-          conn.on("close", function(){
-            if (!net.online) return;
-            net.conn = null;
-            setOnlineStatus(isHost
-              ? "The Player's phone disconnected. The room is still open — they can rejoin with the same code and keep playing."
-              : "The host's phone disconnected. Leave the room and join again once they're back.", "err");
-            if (isHost) el("enterRoomBtn").textContent = "Enter the game — host & watch";
+            if (net.role === "host"){
+              var wasPresent = net.playerPresent;
+              net.playerPresent = !!room.playerOnline;
+              if (room.playerHeartbeat) lastPlayerSeen = room.playerHeartbeat;
+              if (net.playerPresent && !wasPresent){
+                playerQuietWarned = false;
+                setOnlineStatus("Player connected — you're hosting and watching live! They do all the playing; you deal new quotes and set the mode. Tap Enter the game to watch the board.", "live");
+                el("enterRoomBtn").textContent = "Player's in — enter the game";
+                if (room.playerName) el("name1").value = String(room.playerName).slice(0, 18);
+                broadcast(); /* make sure their first board is current */
+              } else if (!net.playerPresent && wasPresent){
+                setOnlineStatus("The Player's phone disconnected. Your room is still open in Firebase — they can rejoin with the same code and keep playing.", "err");
+                el("enterRoomBtn").textContent = "Enter the game — host & watch";
+              }
+              if (room.action && room.action.id && room.action.id !== net.lastActionId){
+                net.lastActionId = room.action.id;
+                hostHandleAction(room.action);
+              }
+            } else if (net.role === "guest"){
+              net.hostPresent = !!room.hostOnline;
+              if (room.hostHeartbeat) lastHostSeen = room.hostHeartbeat;
+              if (room.state && room.state.seq !== net.lastStateSeq){
+                net.lastStateSeq = room.state.seq;
+                /* Never yank the Player off the menu or How To page when a
+                   state update lands — joining already puts them on the
+                   board, and the menu's Enter button brings them back. */
+                applyState(room.state);
+                var lbl = String(room.state.dbLabel || "");
+                playMode = /Custom/i.test(lbl) ? "custom" : /Queen/i.test(lbl) ? "queen" : "king";
+                updateNowPlaying();
+              }
+            }
+            heartbeatTick();
+          }, function(err){
+            setOnlineStatus(fbErrorText(err, "watch room " + net.code), "err");
           });
         }
-        el("createRoomBtn").addEventListener("click", function(){
-          if (typeof Peer === "undefined"){
-            setOnlineStatus("Couldn't load the multiplayer connection library — check your internet connection and reload the page.", "err");
+        function createRoom(attempt, kind){
+          attempt = attempt || 1;
+          kind = kind || "king";
+          var code = makeCode();
+          var ref = fbDb.ref("hangmovRooms/" + code);
+          setOnlineStatus("Creating your " + roomKindLabel(kind) + " " + code + " in Firebase…", "");
+          setHeartbeat("Opening room " + code + " in Firebase…", "quiet");
+          ref.once("value").then(function(snap){
+            var existing = snap.val();
+            var fresh = existing && existing.hostOnline &&
+              existing.hostHeartbeat && (Date.now() - existing.hostHeartbeat < 30000);
+            if (fresh && attempt < 6){ createRoom(attempt + 1, kind); return; }
+            return ref.set({
+              createdAt: firebase.database.ServerValue.TIMESTAMP,
+              hostName: el("name0").value.slice(0, 18),
+              hostOnline: true,
+              hostHeartbeat: firebase.database.ServerValue.TIMESTAMP,
+              playerName: "", playerOnline: false, playerHeartbeat: 0,
+              state: null, action: null
+            }).then(function(){
+              teardownRoom();
+              net.role = "host"; net.myIdx = 0; net.code = code;
+              net.roomRef = ref; net.online = true; net.seq = 0;
+              hostRoomKind = kind;
+              hostLiveSince = Date.now();
+              try {
+                ref.onDisconnect().update({ hostOnline: false,
+                  hostHeartbeat: firebase.database.ServerValue.TIMESTAMP });
+              } catch (e) {}
+              el("roomCode").textContent = code;
+              roomUI(true);
+              watchRoom();
+              startHeartbeat();
+              setOnlineStatus("Your " + roomKindLabel(kind) + " " + code + " is live — you're the host and watcher. Send that code to the Player first, then tap Enter the game when you're ready. Waiting for the Player to connect…", "live");
+              /* Deal from this room type's database, so the first puzzle
+                 uses it — but stay on the menu. The host has to see and
+                 send the code before going to the board; entering the
+                 game is their tap, never automatic. */
+              updateNowPlaying();
+              newRound();
+            });
+          }).catch(function(err){
+            teardownRoom();
+            roomUI(false);
+            setOnlineStatus(fbErrorText(err, "create room " + code), "err");
+            setHeartbeat("Host side quiet — room " + code + " never opened in Firebase.", "quiet");
+          });
+        }
+        /* One tap on a room button is the whole database choice: King's
+           loads the King's list, Queen's loads the Queen's, Custom uses
+           the quote typed before any code exists. The Player only ever
+           needs the code — no picker on either phone. */
+        function beginCreateRoom(kind){
+          if (net.online) return;
+          if (!navigator.onLine){
+            setOnlineStatus("THIS PHONE IS OFFLINE — the host phone has no connection, so no room can open yet. Reconnect Wi-Fi or mobile data, then tap " + HOST_ROOM_LABELS[kind] + " again.", "err");
+            setHeartbeat("Host phone offline — no room is open. Reconnect, then create the room.", "offline");
             return;
           }
-          teardownPeer();
-          net.role = "host"; net.myIdx = 0; net.code = makeCode();
-          setOnlineStatus("Creating your room…", "");
-          var peer = new Peer(PEER_PREFIX + net.code.toLowerCase(), PEER_CONFIG);
-          net.peer = peer;
-          peer.on("open", function(){
-            net.online = true;
-            el("roomCode").textContent = net.code;
-            roomUI(true);
-            setOnlineStatus("Room " + net.code + " is live — you're the host and watcher. Send that code to the Player first, then tap Enter the game when you're ready. You stay right here until you do, and you can come back to this menu any time without leaving the room. Waiting for the Player to connect…", "live");
-            /* Deal from the database the host picked for the Player, so the
-               Player's first puzzle uses it — but stay on the menu. The host
-               has to see and send the code before going to the board;
-               entering the game is their tap, never automatic. */
+          if (!firebaseReadyOrExplain("create")) return;
+          setHostButtonsEnabled(false);
+          hostRoomBtn(kind).textContent = "Creating room…";
+          if (kind === "custom") el("startCustomRoomBtn").textContent = "Creating room…";
+          var ensureDb = kind === "king" && !bundledDb && !myDb ? loadBundledQuotes()
+            : kind === "queen" && !oppDb ? loadQueenBundledQuotes()
+            : Promise.resolve(true);
+          ensureDb.then(function(){
+            var pool = kind === "queen" ? oppDb
+              : kind === "custom" ? customDb
+              : (myDb || bundledDb);
+            if (!pool || !pool.length){
+              setHostButtonsEnabled(true);
+              if (kind === "queen"){
+                setOnlineStatus("No Queen's quotes are loaded yet, so a Queen's Host Room can't open — and it will never substitute King's quotes. Load queen-quotes.json from the Single Player screen first, then tap Create Queen's Host Room again.", "err");
+                setHeartbeat("Queen's database is empty — no room opened. Load queen-quotes.json in Single Player first.", "quiet");
+              } else {
+                setOnlineStatus("The King's list couldn't be loaded, so no room opened. Load king-quotes.json from the Single Player screen, then tap Create King's Host Room again.", "err");
+                setHeartbeat("King's database isn't loaded — no room opened.", "quiet");
+              }
+              return;
+            }
+            playMode = kind;
+            oppSource = kind === "queen" ? "opponent"
+              : kind === "king" ? (myDb ? "mine" : "bundled") : oppSource;
+            state.lastQuoteIdx = -1;
             updateNowPlaying();
-            newRound();
+            createRoom(1, kind);
           });
-          peer.on("connection", function(conn){
-            /* Wire the data handler straight away, not after "open" — the
-               Player's first hello can arrive before open fires here, and
-               a message with no listener yet is simply lost. */
-            wireConn(conn, true);
-            conn.on("open", function(){
-              setOnlineStatus("Player connected — you're hosting and watching live! They do all the playing; you deal new quotes, set the mode, and control the Player's database (King's or Queen's). Tap Enter the game to watch the board.", "live");
-              el("enterRoomBtn").textContent = "Player's in — enter the game";
-              broadcast();
-            });
-          });
-          peer.on("disconnected", function(){
-            /* Signaling dropped while the room waits — reconnect so the
-               code stays joinable instead of silently going dead. */
-            if (net.peer === peer && net.role === "host" && !peer.destroyed){
-              try { peer.reconnect(); } catch (e) {}
-            }
-          });
-          peer.on("error", function(err){
-            if (err && err.type === "unavailable-id"){
-              setOnlineStatus("That room code was taken — tap Create a room again for a fresh one.", "err");
-            } else {
-              setOnlineStatus("Connection problem (" + (err && err.type ? err.type : "unknown") + "). Check your internet and try again.", "err");
-            }
-            if (!net.online) { net.role = ""; net.myIdx = -1; }
-          });
+        }
+        el("createKingRoomBtn").addEventListener("click", function(){ beginCreateRoom("king"); });
+        el("createQueenRoomBtn").addEventListener("click", function(){ beginCreateRoom("queen"); });
+        el("createCustomRoomBtn").addEventListener("click", function(){
+          var form = el("customRoomForm");
+          var opening = form.hidden;
+          form.hidden = !opening;
+          this.setAttribute("aria-expanded", opening ? "true" : "false");
+          if (opening) el("hostCustomQuoteInput").focus();
+        });
+        el("customRoomForm").addEventListener("submit", function(ev){
+          ev.preventDefault();
+          var raw = el("hostCustomQuoteInput").value.trim().toUpperCase();
+          var status = el("hostCustomStatus");
+          if (!raw || raw.replace(/[^A-Z]/g, "").length < 3){
+            status.textContent = "Type a quote with at least 3 letters first — the room code is only created once your quote is ready to deal.";
+            status.className = "custom-status err";
+            el("hostCustomQuoteInput").focus();
+            return;
+          }
+          status.textContent = "";
+          status.className = "custom-status";
+          customDb = [{ quote: raw, movie: el("hostCustomMovieInput").value.trim(), year: null, difficulty: "" }];
+          beginCreateRoom("custom");
         });
         /* Joining is a plain button tap, never a form submit: some in-app
            browsers and sandboxed frames silently swallow form submissions,
            which left the Player tapping Join Room with literally nothing
            happening. Enter in the code box still works via the submit
-           handler below, which just calls the same function. Every path
-           out of here — success, bad code, no such room, unreachable
-           host — says so on screen and on the button itself; a join tap
-           must never be silent again. */
-        var joining = false;
+           handler below, which just calls the same function. Firebase
+           answers definitively — room there or not — so no retry loop:
+           one tap, one honest answer naming the quiet side. */
         function joinRoom(){
-          if (joining || net.online) return;
+          if (net.online) return;
           var code = el("joinCode").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
           el("joinCode").value = code;
           if (code.length !== 5){
@@ -1935,90 +2363,69 @@
             el("joinCode").focus();
             return;
           }
-          if (typeof Peer === "undefined"){
-            setOnlineStatus("Couldn't load the multiplayer connection library — check your internet connection and reload the page.", "err");
+          if (!navigator.onLine){
+            setOnlineStatus("THIS PHONE IS OFFLINE — reconnect Wi-Fi or mobile data, then tap Join room again. The host may be fine.", "err");
+            setHeartbeat("This phone is offline — Join can't reach Firebase yet.", "offline");
             return;
           }
-          joining = true;
+          if (!firebaseReadyOrExplain("join")) return;
           el("joinBtn").disabled = true;
           el("joinBtn").textContent = "Joining room " + code + "…";
-          el("createRoomBtn").disabled = true;
-          teardownPeer();
-          net.role = "guest"; net.myIdx = 1; net.code = code;
-          setOnlineStatus("Joining room " + code + " — connecting to the host's phone…", "");
-          var peer = new Peer(PEER_PREFIX + "guest-" + makeCode().toLowerCase() + makeCode().toLowerCase(), PEER_CONFIG);
-          net.peer = peer;
-          var joinTimer = null;
-          function joinFailed(message){
-            if (!joining) return;
-            joining = false;
-            if (joinTimer) clearTimeout(joinTimer);
-            teardownPeer();
-            roomUI(false);
-            setOnlineStatus(message, "err");
-          }
-          /* If the phones can't reach each other, PeerJS may never fire
-             open OR error — without this, the Player waits forever on a
-             dead tap. Give it 25 seconds (relay connections can be slow
-             to negotiate), then say so and hand the button back. */
-          joinTimer = setTimeout(function(){
-            joinFailed("Couldn't reach room " + code + " — the host's phone didn't answer. Make sure the host still has the room open with that exact code, both phones are online, then tap Join room again.");
-          }, 25000);
-          peer.on("open", function(){
-            if (!joining) return;
-            var conn = peer.connect(PEER_PREFIX + code.toLowerCase(), { reliable: true });
-            /* Wire data handling before open, same as the host — the
-               host's first board can arrive the instant the channel
-               opens, and it must not land before anyone is listening. */
-            wireConn(conn, false);
-            conn.on("open", function(){
-              if (!joining) return;
-              joining = false;
-              if (joinTimer) clearTimeout(joinTimer);
-              net.online = true;
+          setOnlineStatus("Joining room " + code + " — asking Firebase for the host's room…", "");
+          setHeartbeat("Joining room " + code + " • asking Firebase…", "quiet");
+          var ref = fbDb.ref("hangmovRooms/" + code);
+          ref.once("value").then(function(snap){
+            var room = snap.val();
+            if (!room){
+              roomUI(false);
+              setOnlineStatus("HOST SIDE QUIET — No room " + code + " exists in Firebase. The host hasn't created it yet, the code is wrong or old, or the host left and closed it. Tap Join again only after the host creates a fresh room and their heartbeat says “Host is waiting — room live.”", "err");
+              setHeartbeat("Host side quiet — no room " + code + " in Firebase. Host: create the room first.", "quiet");
+              return;
+            }
+            return ref.update({
+              playerName: el("name1").value.slice(0, 18),
+              playerOnline: true,
+              playerHeartbeat: firebase.database.ServerValue.TIMESTAMP
+            }).then(function(){
+              teardownRoom();
+              net.role = "guest"; net.myIdx = 1; net.code = code;
+              net.roomRef = ref; net.online = true;
+              net.hostPresent = !!room.hostOnline;
+              lastHostSeen = room.hostHeartbeat || Date.now();
+              hostQuietWarned = false;
+              try {
+                ref.onDisconnect().update({ playerOnline: false,
+                  playerHeartbeat: firebase.database.ServerValue.TIMESTAMP });
+              } catch (e) {}
               el("roomCode").textContent = code;
               roomUI(true);
-              setOnlineStatus("You're in room " + code + " — you're the Player! Every letter and solve is yours; the host is watching the same board live and chose the database this puzzle came from.", "live");
+              watchRoom();
+              startHeartbeat();
+              setOnlineStatus("You're in room " + code + " — you're the Player! Every letter and solve is yours; the host is watching the same board live.", "live");
               sendAction({ type: "hello", name: el("name1").value });
               showView("game");
               renderAll();
-              /* If the host's first board didn't make it, ask again —
-                 the host answers every hello with the full board. */
-              setTimeout(function(){
-                if (net.online && net.role === "guest" && !state.quote){
-                  sendAction({ type: "hello", name: el("name1").value });
-                }
-              }, 1500);
             });
-            conn.on("error", function(){
-              joinFailed("The connection to room " + code + " failed. Check both phones are online and the host still has the room open, then tap Join room again.");
-            });
-            conn.on("iceStateChanged", function(iceState){
-              if (iceState === "failed"){
-                joinFailed("Couldn't connect to room " + code + " — the two phones couldn't reach each other. Try again, or put both phones on the same Wi-Fi for the join.");
-              }
-            });
-          });
-          peer.on("error", function(err){
-            if (net.online) return;
-            if (err && err.type === "peer-unavailable"){
-              joinFailed("No room found with code " + code + ". Make sure the host has created the room, the code is exact, and then tap Join room again.");
-            } else {
-              joinFailed("Connection problem (" + (err && err.type ? err.type : "unknown") + ") joining room " + code + ". Check your internet and tap Join room again.");
-            }
-          });
-          peer.on("disconnected", function(){
-            if (joining){
-              joinFailed("Lost the connection service while joining room " + code + ". Check your internet and tap Join room again.");
-            } else if (net.peer === peer && net.online && !peer.destroyed){
-              try { peer.reconnect(); } catch (e) {}
-            }
+          }).catch(function(err){
+            teardownRoom();
+            roomUI(false);
+            setOnlineStatus(fbErrorText(err, "join room " + code), "err");
+            setHeartbeat("Join didn't land — room " + code + " wasn't joined. See the message above.", "quiet");
           });
         }
         el("joinBtn").addEventListener("click", joinRoom);
+        el("joinCode").addEventListener("input", function(){
+          /* A stale failure heartbeat shouldn't haunt a fresh code. */
+          if (!net.online) hideHeartbeat();
+        });
         el("joinForm").addEventListener("submit", function(ev){
           ev.preventDefault();
           joinRoom();
+        });
+        window.addEventListener("offline", function(){ heartbeatTick(); });
+        window.addEventListener("online", function(){ writePresence(); heartbeatTick(); });
+        document.addEventListener("visibilitychange", function(){
+          if (document.visibilityState === "visible"){ writePresence(); heartbeatTick(); }
         });
         el("leaveBtn").addEventListener("click", function(){ leaveRoom(false); });
         /* The one way into the board from the menu while in a room — host
