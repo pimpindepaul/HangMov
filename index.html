@@ -818,7 +818,7 @@
             <li><b>Any — Mixed (single player)</b> — puzzles are picked <b>at random from both databases combined</b> — King and Queen alike, in one pool.</li>
             <li><b>Custom quote</b> — type any quote in Single Player and it becomes the puzzle immediately, no database needed. Add the movie name if you like; it's only shown after the round ends, never during play. Hosting instead? <b>Create Custom Quote Room</b> in Dual Device Mode does the same for your Player — you type the quote before the code is created.</li>
           </ul>
-          <p><b>How random works:</b> every New Quote pick is a fresh random draw from the chosen pool (using <code>Math.random()</code>), with only the immediately previous quote held out so it can't repeat back-to-back. There's no fixed order and no cycling through the list. In <b>Dual Device Mode</b>, the room type the host tapped is the pool for the whole room — King <i>or</i> Queen, never mixed, never substituted — or the one Custom Quote the host typed. In <b>single player</b>, King-only and Queen-only stay separate too; only <b>Any — Mixed</b> combines them.</p>
+          <p><b>How random works:</b> random all the way — the first deal in a brand new room, every New Quote, and every solo start is a fresh random draw from the chosen pool. There's no starter puzzle, no fixed order, and no cycling through the list. The quote just played is held out of the next deal, so it can't repeat back-to-back — even if you leave and start a new room, or the page reloads. In <b>Dual Device Mode</b>, the room type the host tapped is the pool for the whole room — King <i>or</i> Queen, never mixed, never substituted — or the one Custom Quote the host typed. In <b>single player</b>, King-only and Queen-only stay separate too; only <b>Any — Mixed</b> combines them.</p>
           <p>Once a game starts, the screen shows <b>only the game</b> — Mov, the board, the keyboard, and the controls. Tap <b>Return to Menu</b> at the top any time to go back and pick a different way to play.</p>
 
           <h2>Game <span class="neon">modes</span></h2>
@@ -998,6 +998,72 @@
           dbLabel: ""
         };
 
+        /* ---------- Random quote picker: random all the way ----------
+           Every deal goes through pickRandomQuoteIndex — the first
+           puzzle in a brand new room, New Quote, a mode switch, a
+           solo start, a redeal after loading a file. There is no
+           starter quote and no fixed order: each pick is a fresh
+           draw from the pool's distinct quotes, with the quote just
+           played held out so it can never repeat back-to-back.
+           "Just played" is tracked three ways, because the phones
+           change roles: state.lastQuote (last deal on this phone),
+           state.quote (the board right now — e.g. the quote this
+           phone just played as the Player before hosting its own
+           room), and lastPlayedKey, a fingerprint of the last quote
+           kept in the page address (see rememberLastPlayed) so the
+           hold-out survives leaving a room and the browser
+           reloading the page. */
+        var lastPlayedKey = "";
+        function quoteKey(text){
+          var s = String(text || "").trim().toUpperCase().replace(/\s+/g, " ");
+          if (!s) return "";
+          var h = 0x811c9dc5;
+          for (var i = 0; i < s.length; i++){
+            h ^= s.charCodeAt(i);
+            h = Math.imul(h, 0x01000193);
+          }
+          return ("0000000" + (h >>> 0).toString(16)).slice(-8);
+        }
+        /* Unbiased random index in [0, n): crypto randomness with
+           rejection sampling where available, Math.random() as the
+           fallback. Either way every candidate is equally likely. */
+        function randomIndex(n){
+          if (!(n > 1)) return 0;
+          try {
+            if (window.crypto && window.crypto.getRandomValues){
+              var limit = Math.floor(4294967296 / n) * n;
+              var buf = new Uint32Array(1);
+              do { window.crypto.getRandomValues(buf); } while (buf[0] >= limit);
+              return buf[0] % n;
+            }
+          } catch (e) { /* fall through to Math.random() */ }
+          return Math.min(n - 1, Math.floor(Math.random() * n));
+        }
+        function pickRandomQuoteIndex(poolQuotes){
+          var distinct = [], seen = {};
+          for (var i = 0; i < poolQuotes.length; i++){
+            var key = quoteKey(poolQuotes[i]);
+            if (seen[key]) continue; /* duplicate entries don't double a quote's odds */
+            seen[key] = 1;
+            distinct.push({ idx: i, text: poolQuotes[i], key: key });
+          }
+          if (!distinct.length) return -1;
+          function heldOut(excludeLastQuote){
+            return distinct.filter(function(d){
+              if (lastPlayedKey && d.key === lastPlayedKey) return false;
+              if (state.quote && d.text === state.quote) return false;
+              if (excludeLastQuote && state.lastQuote && d.text === state.lastQuote) return false;
+              return true;
+            });
+          }
+          var candidates = heldOut(true);
+          if (!candidates.length) candidates = heldOut(false);
+          /* Only one distinct quote in the pool (a Custom Quote):
+             replaying it is the only deal there is. */
+          if (!candidates.length) candidates = distinct;
+          return candidates[randomIndex(candidates.length)].idx;
+        }
+
         var el = function(id){ return document.getElementById(id); };
         var boardEl = el("board"), kbEl = el("keyboard"), bannerEl = el("banner");
 
@@ -1175,10 +1241,40 @@
            so nobody else reclaims the host seat from it. */
         function writeUrlHash(params){
           try {
+            var p = params || "";
+            /* The last-played fingerprint rides along with every
+               address rewrite — room, join code, or cleared — so
+               leaving a room or reloading never forgets which quote
+               was just played. */
+            if (lastPlayedKey && !/(^|&)last=/.test(p)){
+              p = p ? p + "&last=" + lastPlayedKey : "last=" + lastPlayedKey;
+            }
             var base = window.location.pathname + window.location.search;
-            var hash = params ? "#" + params : "";
+            var hash = p ? "#" + p : "";
             window.history.replaceState(null, "", base + hash);
           } catch (e) { /* address can't be rewritten here — the game still works, it just can't auto-restore */ }
+        }
+        /* Remember the quote just played as a fingerprint in the
+           page address — never the quote itself, so the address
+           gives nothing away. The picker holds that fingerprint
+           out of the next deal, even in a brand new room after a
+           reload. Existing address params (room, role, join code)
+           are preserved. */
+        function rememberLastPlayed(text){
+          var key = quoteKey(text);
+          if (!key) return;
+          var raw = String(window.location.hash || "").replace(/^#/, "");
+          if (key === lastPlayedKey && new RegExp("(^|&)last=" + key + "(&|$)").test(raw)) return;
+          lastPlayedKey = key;
+          var parts = raw ? raw.split("&").filter(function(pair){
+            return pair && pair.indexOf("last=") !== 0;
+          }) : [];
+          parts.push("last=" + key);
+          writeUrlHash(parts.join("&"));
+        }
+        function readLastPlayedFromUrl(){
+          var m = String(window.location.hash || "").match(/(?:^|[#&])last=([0-9a-f]{8})(?:&|$)/);
+          if (m) lastPlayedKey = m[1];
         }
         function savedRoomHash(room, role, kind, name){
           var parts = ["room=" + encodeURIComponent(room), "role=" + encodeURIComponent(role)];
@@ -1385,7 +1481,7 @@
              and empty objects, so letters travel as strings. */
           return {
             seq: ++net.seq,
-            quote: state.quote, lastQuoteIdx: state.lastQuoteIdx,
+            quote: state.quote, lastQuote: state.lastQuote, lastQuoteIdx: state.lastQuoteIdx,
             guessed: Object.keys(state.guessed).join(""),
             wrong: state.wrong,
             wrongLetters: state.wrongLetters.join(""),
@@ -1429,6 +1525,11 @@
           try {
           var prevWrong = state.wrong, prevOver = state.over, hadBoard = !!state.quote;
           state.quote = String(s.quote || ""); state.lastQuoteIdx = s.lastQuoteIdx;
+          /* This phone now knows the quote it just played, so if it
+             hosts or plays solo next, that quote is held out of the
+             first deal instead of repeating straight away. */
+          state.lastQuote = String(s.lastQuote || s.quote || "");
+          rememberLastPlayed(state.quote);
           state.guessed = {};
           String(s.guessed || "").split("").forEach(function(c){
             if (/^[A-Z]$/.test(c)) state.guessed[c] = true;
@@ -1963,20 +2064,15 @@
             return;
           }
           var poolQuotes = dbToQuotes(pool);
-          /* Truly random pick (verified): a fresh Math.random() draw on every
-             round — no order, no cycling. The only hold-out is the exact quote
-             just played (matched by text, so switching King / Queen / Mixed
-             pools can't leak a repeat), and the candidate list is built in one
-             bounded pass so dealing can never spin or freeze the page. */
-          var candidates = [];
-          for (var ci = 0; ci < poolQuotes.length; ci++){
-            if (poolQuotes.length > 1 && poolQuotes[ci] === state.lastQuote) continue;
-            candidates.push(ci);
-          }
-          if (!candidates.length) candidates = poolQuotes.map(function(_, i){ return i; });
-          var idx = candidates[Math.floor(Math.random() * candidates.length)];
+          /* Random all the way: the same picker deals the first
+             puzzle in a brand new room and every New Quote after
+             it — a fresh random draw from the pool's distinct
+             quotes, no starter, no order, no cycling, and the
+             quote just played held out (see pickRandomQuoteIndex). */
+          var idx = pickRandomQuoteIndex(poolQuotes);
           state.lastQuoteIdx = idx;
           state.lastQuote = poolQuotes[idx];
+          rememberLastPlayed(state.lastQuote);
           state.dbLabel = active.label;
           state.quote = poolQuotes[idx];
           state.guessed = {}; state.wrong = 0; state.wrongLetters = [];
@@ -2376,6 +2472,10 @@
             playMode = kind;
             oppSource = kind === "queen" ? "opponent"
               : kind === "king" ? (myDb ? "mine" : "bundled") : oppSource;
+            /* Only the pool index resets — lastQuote and the
+               last-played fingerprint deliberately carry over, so
+               a brand new room's first deal is random and never
+               repeats the quote just played. */
             state.lastQuoteIdx = -1;
             updateNowPlaying();
             createRoom(1, kind);
@@ -2506,6 +2606,7 @@
         var restoringRoom = false, joinCodeRestored = false;
         function restoreRoomFromUrl(){
           if (restoringRoom || joiningRoom || net.online) return;
+          if (!lastPlayedKey) readLastPlayedFromUrl();
           var saved = readRoomFromUrl();
           if (!saved) return;
           if (saved.join){
