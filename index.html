@@ -237,7 +237,7 @@
       }
       .online-actions input:focus{ border-color:var(--purple); box-shadow:0 0 0 1px var(--purple), 0 0 14px rgba(188,61,255,.25); }
       .room-code-box{
-        display:flex; align-items:center; gap:10px; border:1px dashed var(--purple); border-radius:10px;
+        display:flex; flex-wrap:wrap; align-items:center; gap:10px; border:1px dashed var(--purple); border-radius:10px;
         padding:6px 8px 6px 14px; background:rgba(188,61,255,.08);
       }
       .room-code-box[hidden]{ display:none; }
@@ -496,6 +496,7 @@
           <div class="room-code-box" id="roomCodeBox" hidden>
             <span class="rc-lbl">Room code</span>
             <span class="rc" id="roomCode">-----</span>
+            <button type="button" id="shareCodeBtn">Share code</button>
             <button type="button" id="copyCodeBtn">Copy code</button>
           </div>
           <button class="btn neon" type="button" id="enterRoomBtn" hidden>Enter the game — host &amp; watch</button>
@@ -830,9 +831,9 @@
           <h2>Dual Device Mode: <span class="purp">host &amp; player</span></h2>
           <ol>
             <li>On the host's phone, tap one room button — that tap <b>is</b> the database choice, locked in for the whole room. <b>Create King's Host Room</b> loads the King's database automatically. <b>Create Queen's Host Room</b> loads the Queen's database automatically (if her list were ever empty, it would say so and open nothing — it never substitutes King's quotes). <b>Create Custom Quote Room</b> lets you type your quote first, and only then creates the code. Load King / Queen files from the Single Player screen first if you want to host from a loaded file.</li>
-            <li>The host stays on the menu with a <b>5-letter room code</b> on screen — send or read it to the Player first, then tap <b>Enter the game — host &amp; watch</b> when ready. The code also shows at the top of the game screen.</li>
+            <li>The host stays on the menu with a <b>5-letter room code</b> on screen — tap <b>Share code</b> to send it without leaving the game (or <b>Copy code</b> and paste it), then tap <b>Enter the game — host &amp; watch</b> when ready. The code also shows at the top of the game screen. Send the code itself, not the page address — the address is your own phone's way back into the room.</li>
             <li>On the Player's phone, open this same page, type the code, and tap <b>Join room — I'll play</b>. The Player never picks a database — the room already knows.</li>
-            <li><b>Return to Menu</b> doesn't leave the room — the code and an <b>Enter the game</b> button wait on the menu to take you straight back to the board. Only <b>Leave room</b> ends it.</li>
+            <li><b>Switching apps doesn't end the session.</b> If the browser reloads the page while you're off sending the code, the page remembers its room and picks the same code and board back up on its own — host or Player. <b>Return to Menu</b> doesn't leave the room either; the code and an <b>Enter the game</b> button wait on the menu. Only <b>Leave room</b> ends it.</li>
             <li>From then on the board, Mov, lost limbs, and saves sync live to both phones — but the keyboard and solve box only work on the Player's phone.</li>
             <li>The host deals each new quote with <b>New quote</b>, sets the mode, and can reset the scores. The Player just plays.</li>
           </ol>
@@ -843,7 +844,7 @@
           <ul>
             <li><b>“Host is waiting — room CODE live”</b> (pulsing green dot, with how long the room has been live) means the room really is open in Firebase. That's the moment for the Player to tap Join. The room stays open even if the host phone sleeps — but the host has to be back on the page to deal new quotes.</li>
             <li>Once connected, both phones show <b>“Host live / Player live — heartbeat Xs ago.”</b> If that climbs past a few seconds, the other phone has gone quiet — asleep, offline, or closed — and the game says which one and how long ago it was last heard from.</li>
-            <li>If a phone drops and comes back, it rejoins the same room with the same code and picks the board up where it left off. <b>Leave room</b> is the only thing that ends a room (host leaving closes it for both).</li>
+            <li>If a phone drops, sleeps, switches apps, or the browser reloads the page, coming back to this page rejoins the same room with the same code automatically and picks the board up where it left off. <b>Leave room</b> is the only thing that ends a room (host leaving closes it for both).</li>
           </ul>
           <p>If joining fails, the error names the quiet side and what to do next:</p>
           <ul>
@@ -1162,6 +1163,57 @@
           lastActionId: "", lastStateSeq: -1,
           playerPresent: false, hostPresent: false, leaving: false
         };
+        /* ---------- Surviving an app switch ----------
+           Mobile browsers often discard and reload the page while the
+           host is off in a messaging app sending the room code. The
+           room itself is safe in Firebase — what used to be lost was
+           this phone's memory of being in it. So the room (code, role,
+           room type, name) is kept in the page address itself: a
+           reload lands on the same address, and restoreRoomFromUrl
+           picks the session back up. Only Leave room clears it. The
+           code is what gets shared with the Player, never the address,
+           so nobody else reclaims the host seat from it. */
+        function writeUrlHash(params){
+          try {
+            var base = window.location.pathname + window.location.search;
+            var hash = params ? "#" + params : "";
+            window.history.replaceState(null, "", base + hash);
+          } catch (e) { /* address can't be rewritten here — the game still works, it just can't auto-restore */ }
+        }
+        function savedRoomHash(room, role, kind, name){
+          var parts = ["room=" + encodeURIComponent(room), "role=" + encodeURIComponent(role)];
+          if (kind) parts.push("kind=" + encodeURIComponent(kind));
+          if (name) parts.push("name=" + encodeURIComponent(name));
+          return parts.join("&");
+        }
+        function rememberRoomInUrl(){
+          if (!net.online || !net.code || !net.role) return;
+          writeUrlHash(savedRoomHash(net.code, net.role,
+            net.role === "host" ? hostRoomKind : "",
+            el(net.role === "host" ? "name0" : "name1").value.slice(0, 18)));
+        }
+        function rememberJoinCodeInUrl(code){
+          writeUrlHash(code ? "join=" + encodeURIComponent(code) : "");
+        }
+        function forgetRoomInUrl(){ writeUrlHash(""); }
+        function readRoomFromUrl(){
+          var raw = String(window.location.hash || "").replace(/^#/, "");
+          if (!raw) return null;
+          var out = {};
+          raw.split("&").forEach(function(pair){
+            var i = pair.indexOf("=");
+            if (i < 1) return;
+            try { out[pair.slice(0, i)] = decodeURIComponent(pair.slice(i + 1)); } catch (e) {}
+          });
+          var code = String(out.room || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+          if (code.length === 5 && (out.role === "host" || out.role === "guest")){
+            return { room: code, role: out.role,
+              kind: /^(king|queen|custom)$/.test(out.kind || "") ? out.kind : "",
+              name: String(out.name || "").slice(0, 18) };
+          }
+          var join = String(out.join || code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+          return join ? { join: join } : null;
+        }
         function setFbStatus(text, kind){
           var f = el("fbStatus");
           if (f){ f.textContent = text; f.className = "fb-status" + (kind ? " " + kind : ""); }
@@ -1976,6 +2028,7 @@
         });
         function onNameInput(i){
           renderPlayers();
+          if (net.online && i === net.myIdx) rememberRoomInUrl();
           if (net.role === "host") broadcast();
           else if (net.role === "guest" && i === net.myIdx) sendAction({ type: "name", name: el("name" + i).value });
         }
@@ -2132,7 +2185,11 @@
           el("name0").disabled = inRoom && net.myIdx !== 0;
           el("name1").disabled = inRoom && net.myIdx !== 1;
         }
-        function teardownRoom(){
+        function teardownRoom(keepRoomUrl){
+          /* Leaving / closing a room forgets it, so a reload doesn't
+             resurrect a session somebody ended. keepRoomUrl is only
+             for the moment a restored session re-attaches. */
+          if (!keepRoomUrl) forgetRoomInUrl();
           stopHeartbeat();
           if (net.roomRef){
             try { net.roomRef.off(); } catch (e) {}
@@ -2265,9 +2322,10 @@
               } catch (e) {}
               el("roomCode").textContent = code;
               roomUI(true);
+              rememberRoomInUrl();
               watchRoom();
               startHeartbeat();
-              setOnlineStatus("Your " + roomKindLabel(kind) + " " + code + " is live — you're the host and watcher. Send that code to the Player first, then tap Enter the game when you're ready. Waiting for the Player to connect…", "live");
+              setOnlineStatus("Your " + roomKindLabel(kind) + " " + code + " is live — you're the host and watcher. Tap Share code to send it to the Player; switching apps or the browser reloading won't lose this room. Then tap Enter the game when you're ready. Waiting for the Player to connect…", "live");
               /* Deal from this room type's database, so the first puzzle
                  uses it — but stay on the menu. The host has to see and
                  send the code before going to the board; entering the
@@ -2354,8 +2412,9 @@
            handler below, which just calls the same function. Firebase
            answers definitively — room there or not — so no retry loop:
            one tap, one honest answer naming the quiet side. */
-        function joinRoom(){
-          if (net.online) return;
+        var joiningRoom = false;
+        function joinRoom(fromRestore){
+          if (net.online || joiningRoom) return;
           var code = el("joinCode").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
           el("joinCode").value = code;
           if (code.length !== 5){
@@ -2369,6 +2428,7 @@
             return;
           }
           if (!firebaseReadyOrExplain("join")) return;
+          joiningRoom = true;
           el("joinBtn").disabled = true;
           el("joinBtn").textContent = "Joining room " + code + "…";
           setOnlineStatus("Joining room " + code + " — asking Firebase for the host's room…", "");
@@ -2377,6 +2437,8 @@
           ref.once("value").then(function(snap){
             var room = snap.val();
             if (!room){
+              joiningRoom = false;
+              forgetRoomInUrl(); /* a dead code shouldn't auto-retry on every reload */
               roomUI(false);
               setOnlineStatus("HOST SIDE QUIET — No room " + code + " exists in Firebase. The host hasn't created it yet, the code is wrong or old, or the host left and closed it. Tap Join again only after the host creates a fresh room and their heartbeat says “Host is waiting — room live.”", "err");
               setHeartbeat("Host side quiet — no room " + code + " in Firebase. Host: create the room first.", "quiet");
@@ -2387,7 +2449,8 @@
               playerOnline: true,
               playerHeartbeat: firebase.database.ServerValue.TIMESTAMP
             }).then(function(){
-              teardownRoom();
+              joiningRoom = false;
+              teardownRoom(true);
               net.role = "guest"; net.myIdx = 1; net.code = code;
               net.roomRef = ref; net.online = true;
               net.hostPresent = !!room.hostOnline;
@@ -2399,33 +2462,173 @@
               } catch (e) {}
               el("roomCode").textContent = code;
               roomUI(true);
+              rememberRoomInUrl();
               watchRoom();
               startHeartbeat();
-              setOnlineStatus("You're in room " + code + " — you're the Player! Every letter and solve is yours; the host is watching the same board live.", "live");
+              setOnlineStatus(fromRestore
+                ? "Welcome back — room " + code + " picked back up, same board. Switching apps or the browser reloading won't lose your seat; only Leave room ends it."
+                : "You're in room " + code + " — you're the Player! Every letter and solve is yours; the host is watching the same board live.", "live");
               sendAction({ type: "hello", name: el("name1").value });
               showView("game");
               renderAll();
             });
           }).catch(function(err){
-            teardownRoom();
+            joiningRoom = false;
+            teardownRoom(true);
             roomUI(false);
+            /* Keep the way back: a restored seat retries on the next
+               reload, a fresh join keeps its typed code. */
+            if (fromRestore) writeUrlHash(savedRoomHash(code, "guest", "", el("name1").value.slice(0, 18)));
+            else rememberJoinCodeInUrl(code);
             setOnlineStatus(fbErrorText(err, "join room " + code), "err");
             setHeartbeat("Join didn't land — room " + code + " wasn't joined. See the message above.", "quiet");
           });
         }
-        el("joinBtn").addEventListener("click", joinRoom);
+        el("joinBtn").addEventListener("click", function(){ joinRoom(false); });
         el("joinCode").addEventListener("input", function(){
-          /* A stale failure heartbeat shouldn't haunt a fresh code. */
-          if (!net.online) hideHeartbeat();
+          /* A stale failure heartbeat shouldn't haunt a fresh code.
+             The typed code rides in the address, so switching apps to
+             check it and getting reloaded doesn't lose it. */
+          if (!net.online){
+            hideHeartbeat();
+            rememberJoinCodeInUrl(el("joinCode").value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8));
+          }
         });
         el("joinForm").addEventListener("submit", function(ev){
           ev.preventDefault();
-          joinRoom();
+          joinRoom(false);
         });
+        /* ---------- Pick the session back up after a reload ----------
+           Runs on load, on reconnect, and when the page comes back to
+           the front. A Player simply rejoins; a host reclaims the same
+           room and restores the board from Firebase instead of dealing
+           a new one — the app switch that sent the code costs nothing. */
+        var restoringRoom = false, joinCodeRestored = false;
+        function restoreRoomFromUrl(){
+          if (restoringRoom || joiningRoom || net.online) return;
+          var saved = readRoomFromUrl();
+          if (!saved) return;
+          if (saved.join){
+            if (!joinCodeRestored){
+              joinCodeRestored = true;
+              if (el("joinCode").value !== saved.join){
+                el("joinCode").value = saved.join;
+                setOnlineStatus("Your typed code " + saved.join + " is still here — tap Join room when the host's room is live.", "");
+              }
+            }
+            return;
+          }
+          if (!fbReady){
+            setOnlineStatus("Firebase didn't load on this phone, so room " + saved.room + " can't be picked back up yet. It's still saved in this page's address — check the connection and reload, and you'll land back in the same room.", "err");
+            return;
+          }
+          if (!navigator.onLine){
+            setOnlineStatus("This phone is offline — room " + saved.room + " is saved in this page's address and will be picked back up as soon as you're back online.", "err");
+            setHeartbeat("Offline — room " + saved.room + " will be picked back up when this phone reconnects.", "offline");
+            return;
+          }
+          if (saved.role === "guest"){
+            if (saved.name) el("name1").value = saved.name;
+            el("joinCode").value = saved.room;
+            joinRoom(true);
+            return;
+          }
+          /* Host reclaim: same room, same board, no redeal. */
+          restoringRoom = true;
+          if (saved.name) el("name0").value = saved.name;
+          setOnlineStatus("Picking your room " + saved.room + " back up…", "");
+          setHeartbeat("Picking room " + saved.room + " back up in Firebase…", "quiet");
+          var ref = fbDb.ref("hangmovRooms/" + saved.room);
+          ref.once("value").then(function(snap){
+            var room = snap.val();
+            if (!room){
+              restoringRoom = false;
+              forgetRoomInUrl();
+              roomUI(false);
+              setOnlineStatus("Room " + saved.room + " is gone — it was closed, so there's no session to pick back up. Create a fresh room and send the new code.", "err");
+              setHeartbeat("Room " + saved.room + " closed — no room is open.", "quiet");
+              return;
+            }
+            var lbl = room.state ? String(room.state.dbLabel || "") : "";
+            var kind = saved.kind || (/Custom/i.test(lbl) ? "custom" : /Queen/i.test(lbl) ? "queen" : "king");
+            var ensureDb = kind === "king" && !bundledDb && !myDb ? loadBundledQuotes()
+              : kind === "queen" && !oppDb ? loadQueenBundledQuotes()
+              : Promise.resolve(true);
+            return ensureDb.then(function(){
+              restoringRoom = false;
+              teardownRoom(true);
+              net.role = "host"; net.myIdx = 0; net.code = saved.room;
+              net.roomRef = ref; net.online = true;
+              net.seq = room.state && typeof room.state.seq === "number" ? room.state.seq : 0;
+              /* Never replay the Player's last action on reclaim — a
+                 replayed wrong solve would cost Mov another limb. */
+              net.lastActionId = room.action && room.action.id ? room.action.id : "";
+              net.playerPresent = !!room.playerOnline;
+              lastPlayerSeen = room.playerHeartbeat || 0;
+              hostRoomKind = kind;
+              playMode = kind;
+              oppSource = kind === "queen" ? "opponent" : kind === "king" ? (myDb ? "mine" : "bundled") : oppSource;
+              hostLiveSince = typeof room.createdAt === "number" ? room.createdAt : Date.now();
+              if (!saved.name && room.hostName) el("name0").value = String(room.hostName).slice(0, 18);
+              if (room.playerName) el("name1").value = String(room.playerName).slice(0, 18);
+              if (kind === "custom" && room.state && room.state.quote && !(customDb && customDb.length)){
+                customDb = [{ quote: String(room.state.quote), movie: "", year: null, difficulty: "" }];
+              }
+              try {
+                ref.update({ hostOnline: true,
+                  hostHeartbeat: firebase.database.ServerValue.TIMESTAMP,
+                  hostName: el("name0").value.slice(0, 18) });
+                ref.onDisconnect().update({ hostOnline: false,
+                  hostHeartbeat: firebase.database.ServerValue.TIMESTAMP });
+              } catch (e) {}
+              el("roomCode").textContent = saved.room;
+              roomUI(true);
+              rememberRoomInUrl();
+              watchRoom();
+              startHeartbeat();
+              updateNowPlaying();
+              if (room.state && room.state.quote){
+                /* Seed the banner first: applying state rebroadcasts it
+                   to the Player, and it must be the room's banner, not
+                   this fresh page's solo one. */
+                net.lastBanner = room.state.bannerHtml
+                  ? { html: sanitizeBannerHtml(room.state.bannerHtml),
+                      kind: (room.state.bannerKind === "good" || room.state.bannerKind === "bad") ? room.state.bannerKind : "" }
+                  : null;
+                applyState(room.state);
+                state.lastQuote = state.quote;
+              } else {
+                newRound();
+              }
+              var midGame = !!room.playerOnline ||
+                !!(room.state && (room.state.guessed || room.state.wrong || room.state.over));
+              showView(midGame ? "game" : "menu");
+              setOnlineStatus("Welcome back — your " + roomKindLabel(kind) + " " + saved.room +
+                " is picked back up, same code, same board. Switching apps or the browser reloading won't lose it; only Leave room ends it." +
+                (midGame ? "" : " Tap Share code to send the code, then Enter the game when you're ready."), "live");
+              heartbeatTick();
+            });
+          }).catch(function(err){
+            restoringRoom = false;
+            setOnlineStatus(fbErrorText(err, "pick room " + saved.room + " back up") +
+              " The room is still saved in this page's address — reload to try again.", "err");
+            setHeartbeat("Room " + saved.room + " couldn't be picked back up yet — see the message above.", "quiet");
+          });
+        }
         window.addEventListener("offline", function(){ heartbeatTick(); });
-        window.addEventListener("online", function(){ writePresence(); heartbeatTick(); });
+        window.addEventListener("online", function(){
+          writePresence(); heartbeatTick();
+          if (!net.online) restoreRoomFromUrl();
+        });
+        window.addEventListener("pageshow", function(){
+          if (net.online){ writePresence(); heartbeatTick(); }
+          else restoreRoomFromUrl();
+        });
         document.addEventListener("visibilitychange", function(){
-          if (document.visibilityState === "visible"){ writePresence(); heartbeatTick(); }
+          if (document.visibilityState === "visible"){
+            writePresence(); heartbeatTick();
+            if (!net.online) restoreRoomFromUrl();
+          }
         });
         el("leaveBtn").addEventListener("click", function(){ leaveRoom(false); });
         /* The one way into the board from the menu while in a room — host
@@ -2436,11 +2639,52 @@
           showView("game");
           if (state.quote) renderAll(); else newRound();
         });
-        el("copyCodeBtn").addEventListener("click", function(){
-          var code = net.code, btn = el("copyCodeBtn");
-          function done(){ btn.textContent = "Copied!"; setTimeout(function(){ btn.textContent = "Copy code"; }, 1600); }
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, done);
-          else done();
+        /* Share opens the phone's share sheet over the game, so the
+           code goes out without switching apps by hand. It shares the
+           code as text only — never the page address, which is this
+           phone's own way back into the room. Copy is the fallback,
+           and it only claims success when the copy really landed. */
+        function copyRoomCode(btn){
+          var code = net.code;
+          if (!code) return;
+          var original = btn.textContent;
+          function done(ok){
+            btn.textContent = ok ? "Copied!" : "Copy failed — code is " + code;
+            setTimeout(function(){ btn.textContent = original; }, 2000);
+          }
+          function fallback(){
+            try {
+              var ta = document.createElement("textarea");
+              ta.value = code;
+              ta.setAttribute("readonly", "");
+              ta.style.position = "fixed"; ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select(); ta.setSelectionRange(0, code.length);
+              var ok = document.execCommand("copy");
+              document.body.removeChild(ta);
+              done(!!ok);
+            } catch (e) { done(false); }
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(code).then(function(){ done(true); }, fallback);
+          } else fallback();
+        }
+        el("copyCodeBtn").addEventListener("click", function(){ copyRoomCode(this); });
+        el("shareCodeBtn").addEventListener("click", function(){
+          var code = net.code, btn = this;
+          if (!code) return;
+          if (navigator.share){
+            try {
+              var p = navigator.share({ title: "HangMov", text: "Join my HangMov room — code: " + code });
+              if (p && typeof p.catch === "function"){
+                p.catch(function(err){
+                  if (!err || err.name !== "AbortError") copyRoomCode(btn);
+                });
+              }
+              return;
+            } catch (e) { /* fall through to copy */ }
+          }
+          copyRoomCode(btn);
         });
 
         document.addEventListener("keydown", function(ev){
@@ -2455,6 +2699,9 @@
         setBanner("Open Single Player to pick King's quotes, Queen's quotes, Any — Mixed, or a custom quote to start.", "");
         refreshOppStatus();
         updateMenuCounts();
+        /* If the browser reloaded this page mid-session (app switch,
+           tab discard), land back in the same room before anything else. */
+        restoreRoomFromUrl();
         loadBundledQuotes().then(function(loaded){
           return loadQueenBundledQuotes().then(function(){ return loaded; });
         }).then(function(loaded){
